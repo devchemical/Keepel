@@ -1,15 +1,12 @@
 # Google OAuth manual verification
 
-Automated tests cover server initiation, PKCE callback exchange, cancellation, stable error mapping, exact scopes, trusted origins, and authenticated UI return. Run them with `bun run test` and `bun run test:e2e`. The real Google consent screen and provider dashboards still require this check.
+Automated tests cover server initiation, PKCE state, cancellation, forged callbacks, stable error mapping, trusted origins, and session confirmation in Keepel's callback. Run them with `bun run test` and `bun run test:e2e`. The real Google consent screen, the code exchange with Google and the provider dashboard still require this check.
 
 ## Prerequisites
 
-- Enable Google in Supabase Auth.
-- Set the Supabase production Site URL to `https://keepel.chemicaldev.com`.
-- Add `https://keepel.chemicaldev.com/auth/callback` to the Supabase redirect allow list; keep localhost entries only for development.
-- Add the Supabase Auth callback URL shown by the provider settings to the Google OAuth client.
-- Configure `APP_BASE_URL=https://keepel.chemicaldev.com` in production.
-- Configure Supabase environment variables and start local development with `bun run dev`.
+- In the Google Cloud OAuth client, add `https://keepel.chemicaldev.com/api/auth/callback/google` as an authorized redirect URI (and `http://localhost:3000/api/auth/callback/google` only for development).
+- Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` and `APP_BASE_URL=https://keepel.chemicaldev.com` in production.
+- Start local development with `bun run dev` and a local `DATABASE_URL`.
 
 ## Successful sign-in
 
@@ -17,9 +14,9 @@ Automated tests cover server initiation, PKCE callback exchange, cancellation, s
 2. Select **Continuar con Google** and complete the Google screen.
 3. Confirm that the requested scopes are exactly `openid`, `email`, and `profile`; Keepel must not request offline access, Drive, Calendar, contacts, or other Google services.
 4. Confirm that the browser returns to `/vehicles` and the authenticated UI is visible.
-5. Reload `/vehicles` and confirm that the session remains authenticated through the necessary Supabase SSR cookie.
+5. Reload `/vehicles` and confirm that the session remains authenticated through the `HttpOnly` `__Secure-keepel.session_token` cookie (`keepel.session_token` over plain HTTP in development).
 6. In developer tools, confirm the flow starts with `GET /auth/google`, no redirect points to localhost in production, and no access token, refresh token, or session appears in local storage, a response body, or a URL.
-7. Confirm the PKCE verifier is short-lived, `HttpOnly`, `Secure` in production, and removed after the callback.
+7. Confirm the `keepel.oauth_state` cookie is short-lived, `HttpOnly`, `Secure` in production, and removed after the callback.
 
 ## Cancellation
 
@@ -31,4 +28,4 @@ Automated tests cover server initiation, PKCE callback exchange, cancellation, s
 
 ## Production callback verification
 
-Request `https://keepel.chemicaldev.com/auth/google` and inspect the Supabase authorization redirect. The encoded `redirect_to` value must begin with `https://keepel.chemicaldev.com/auth/callback`, never `localhost`, an internal container host, or an untrusted origin.
+Request `https://keepel.chemicaldev.com/auth/google` and inspect the redirect to `accounts.google.com`. The encoded `redirect_uri` value must be exactly `https://keepel.chemicaldev.com/api/auth/callback/google`, never `localhost`, an internal container host, or an untrusted origin.

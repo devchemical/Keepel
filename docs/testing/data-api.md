@@ -1,3 +1,7 @@
+> **Historical (Supabase era).** Since ADR 0005 the browser uses the server Data API and the
+> database suite lives in `tests/db` (`bun run test:db`). The contracts below (receipts, rejection
+> versus unknown outcomes) still hold; the PostgREST/Supabase CLI harness they describe was removed.
+
 # Disposable local data API tests (issue #91)
 
 These tests exercise real Supabase Auth and PostgREST with two ordinary, synthetic accounts.

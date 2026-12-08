@@ -1,5 +1,7 @@
 # Make authentication server-authoritative
 
+> Status: amended by [ADR 0005](0005-self-hosted-postgres-and-better-auth.md). The principle stands; Supabase SSR is replaced by Better Auth, and the browser no longer holds any session material or database client.
+
 Keepel treats the server-side Supabase SSR integration as the authority for creating, refreshing, validating, and destroying authentication sessions. The browser receives only a reactive `CurrentUser` projection from application commands, while necessary Supabase SSR cookies hold session material for the existing browser data client to perform RLS-protected CRUD. Tokens are never returned in command results, placed in URLs or local storage, or broadcast between tabs.
 
 ## Consequences

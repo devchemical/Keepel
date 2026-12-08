@@ -1,3 +1,6 @@
+> **Note (ADR 0005).** Commands that mention Supabase, PostgREST or `data-api:*` refer to the removed
+> Supabase-era harness. Run the equivalent checks with `bun run test:db` and `bun run test:e2e`.
+
 # Issue #90 acceptance matrix
 
 Current source: integration `934de21` plus ticket #97. Execute the serial commands in

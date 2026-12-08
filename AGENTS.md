@@ -11,7 +11,7 @@ vehicles, maintenance records, schedules, costs, and reports.
 - **Runtime:** Node.js 20.9+ and Bun 1.3+
 - **Application:** Next.js 16 App Router, React 19, strict TypeScript
 - **UI:** Tailwind CSS 4, shadcn/ui and Radix primitives
-- **Backend:** Supabase Auth, PostgreSQL, Storage, and Row Level Security
+- **Backend:** self-hosted PostgreSQL 17 with Row Level Security, Better Auth, and a server-only Data API (ADR 0005)
 - **Validation and forms:** Zod and React Hook Form
 - **Tests:** Vitest for unit/integration tests and Playwright for end-to-end tests
 - **Quality tools:** Oxlint and Oxfmt
@@ -30,8 +30,11 @@ cp .env.example .env.local
 bun dev
 ```
 
-Populate `.env.local` from a development Supabase/Upstash environment. Never copy credentials,
-tokens, production data, or a populated environment file into source control.
+Populate `.env.local` with a local Postgres (`DATABASE_URL` as `keepel_app`), a Better Auth secret and a
+development Upstash environment, then apply the schema with
+`MIGRATION_DATABASE_URL=<owner url> bun run db:migrate`. Without SMTP settings, development prints
+verification emails to the server console. Never copy credentials, tokens, production data, or a
+populated environment file into source control.
 
 ## Commands
 
@@ -51,7 +54,9 @@ bun run test               # Run all Vitest unit/integration tests
 bun run test:unit          # Run unit tests
 bun run test:integration   # Run integration tests
 bun run test:e2e           # Run Playwright tests
+bun run test:db            # Run tests/db against a disposable Postgres container (Docker)
 bun run test:watch         # Run Vitest in watch mode
+bun run db:migrate         # Apply db/migrations (MIGRATION_DATABASE_URL = owner connection)
 ```
 
 For a focused Vitest run, pass the relevant file after `--`:
@@ -70,7 +75,8 @@ bun run test
 bun run build
 ```
 
-Run `bun run test:e2e` when changing a user journey, auth flow, privacy flow, routing behavior, or
+Run `bun run test:db` when changing SQL, `db/migrations`, `lib/db`, `lib/data/server` or the Data API
+contract. Run `bun run test:e2e` when changing a user journey, auth flow, privacy flow, routing behavior, or
 Playwright support code. The Playwright configuration starts controlled local services and the app;
 do not point E2E tests at production.
 
@@ -78,15 +84,17 @@ do not point E2E tests at production.
 
 - `app/` — App Router pages, layouts, route handlers, and Server Actions
 - `components/` — feature and reusable UI components
-- `contexts/` — auth projection, Supabase data client, and application data providers
+- `contexts/` — auth projection, Data API client, and application data providers
 - `hooks/` — reusable client hooks
 - `lib/auth/` — server-auth boundary, typed contracts, redirects, and invalidation
-- `lib/supabase/` — browser/server clients, SSR cookie behavior, and proxy logic
+- `lib/db/` — Postgres pools and the per-request `withUserTransaction`
+- `lib/data/server/` — Data API route handler and its SQL operations
+- `db/migrations/` — schema source of truth, applied with `bun run db:migrate`
 - `lib/privacy/` — signed consent contract and server adapter
 - `lib/analytics/` — consent-gated, server-only analytics transport
 - `lib/security/` — HMAC and client-IP helpers
 - `proxy.ts` — top-level Next.js proxy entry point
-- `scripts/` — database SQL and maintenance scripts
+- `scripts/` — migration runner, Supabase import tooling and the historical Supabase-era SQL
 - `tests/unit/` — isolated behavior tests
 - `tests/integration/` — boundary and multi-module tests
 - `tests/e2e/` — Playwright journeys with controlled services
@@ -102,7 +110,7 @@ records in `docs/adr/`. Do not silently contradict an ADR.
 
 Authentication is server-authoritative.
 
-1. `proxy.ts` delegates to `lib/supabase/proxy.ts` to refresh SSR cookies and protect routes.
+1. `proxy.ts` delegates to `lib/auth/proxy.ts`, which verifies the Better Auth session and protects routes.
 2. Login, signup, Google OAuth, callback exchange, and logout cross server boundaries.
 3. Browser-facing auth outcomes use typed contracts and never expose sessions or tokens.
 4. `AuthProjectionProvider` seeds the UI with the minimal `AuthState`/`CurrentUser` projection.
@@ -115,12 +123,15 @@ messages.
 
 ### Data
 
-- Server Components use the server Supabase client.
-- Client Components access the single browser Supabase client through `useSupabase()`.
-- Feature state and optimistic mutations belong in `DataContext`; do not create extra browser
-  Supabase clients.
-- Every new table requires RLS, policies scoped with `auth.uid()`, appropriate constraints, and
-  indexes justified by its query patterns.
+- The browser never connects to the database. Client Components reach private data only through the
+  single Data API client from `useDataApi()`; add an operation to `lib/data/data-api-contract.ts` and
+  `lib/data/server/data-operations.ts` instead of a new endpoint or client.
+- Server code runs private SQL only inside `withUserTransaction` with a verified account id; never
+  query application tables from the auth pool or accept an account id from the browser.
+- Feature state and optimistic mutations belong in `DataContext`.
+- Every new table requires RLS, policies scoped with `auth.uid()`, grants to `authenticated` only for
+  what the Data API needs, appropriate constraints, and indexes justified by its query patterns.
+  Schema changes are new files in `db/migrations/`, covered by `tests/db`.
 
 ### Privacy and analytics
 
@@ -164,7 +175,7 @@ messages.
 - Sanitize same-origin redirects with the shared auth redirect utility; do not implement ad hoc
   redirect validation.
 - Preserve rate limiting on auth actions and privacy-preserving rate-limit identifiers.
-- Do not expose Supabase sessions, access/refresh tokens, provider error text, or analytics secrets
+- Do not expose sessions, tokens, database or provider error text, or analytics secrets
   in browser-facing results or logs.
 - Treat RLS as defense in depth, not a substitute for authenticating private server operations.
 - Report vulnerabilities privately rather than opening a public issue.

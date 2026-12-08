@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Una aplicación web moderna y completa para gestionar el mantenimiento de vehículos, construida con Next.js, TailwindCSS y Supabase.
+  Una aplicación web moderna y completa para gestionar el mantenimiento de vehículos, construida con Next.js, TailwindCSS, PostgreSQL y Better Auth.
 </p>
 
 <p align="center">
@@ -22,7 +22,8 @@
 [![Next.js](https://img.shields.io/badge/Next.js-16.2.9-black?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-blue?logo=react&logoColor=white)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase_JS-2.108.1-green?logo=supabase&logoColor=white)](https://supabase.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Better Auth](https://img.shields.io/badge/Better_Auth-1.7-black)](https://www.better-auth.com/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-blue?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -35,8 +36,8 @@ Keepel mantiene la sesión y los comandos de autenticación en el servidor:
 - ✅ **Proyección Tipada**: El navegador recibe solo `AuthState` y `CurrentUser`
 - ✅ **Comandos en el Servidor**: Login, registro, OAuth y logout no exponen tokens al cliente
 - ✅ **Sincronización Cross-Tab**: BroadcastChannel transmite únicamente invalidaciones semánticas
-- ✅ **Proxy con Claims Verificados**: Protección temprana y refresh de cookies SSR en el servidor
-- ✅ **Cliente de Datos Único**: Supabase en el navegador se conserva solo para operaciones de datos
+- ✅ **Proxy con Sesión Verificada**: Cada navegación comprueba la sesión en la base de datos
+- ✅ **Sin Base de Datos en el Navegador**: Los datos privados pasan por una única Data API del servidor (`/api/data`)
 
 ## 📸 Demo
 
@@ -101,7 +102,7 @@ Keepel mantiene la sesión y los comandos de autenticación en el servidor:
 
 ### 🔐 **Seguridad Avanzada**
 
-- Autenticación con Supabase
+- Autenticación propia con Better Auth
 - Protección de rutas
 - Row Level Security (RLS)
 - Sesiones seguras
@@ -122,12 +123,12 @@ Keepel mantiene la sesión y los comandos de autenticación en el servidor:
 
 <div align="center">
 
-|                                             Frontend                                             |                                        Backend & Database                                         |                                       Tools & Utilities                                       |
-| :----------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------: |
-|    ![Next.js](https://img.shields.io/badge/Next.js-16.2.9-black?logo=next.js&logoColor=white)    | ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green?logo=supabase&logoColor=white) | ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white) |
-|         ![React](https://img.shields.io/badge/React-19-blue?logo=react&logoColor=white)          | ![Supabase Auth](https://img.shields.io/badge/Auth-Supabase-green?logo=supabase&logoColor=white)  |                    ![Zod](https://img.shields.io/badge/Zod-Validation-red)                    |
-| ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-blue?logo=tailwindcss&logoColor=white) |               ![Row Level Security](https://img.shields.io/badge/RLS-Enabled-green)               |            ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7-pink)            |
-|              ![shadcn/ui](https://img.shields.io/badge/shadcn/ui-Components-black)               |                ![PostgREST](https://img.shields.io/badge/PostgREST-Data_API-green)                |                ![Lucide React](https://img.shields.io/badge/Lucide-Icons-blue)                |
+|                                             Frontend                                             |                                        Backend & Database                                        |                                       Tools & Utilities                                       |
+| :----------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------: |
+|    ![Next.js](https://img.shields.io/badge/Next.js-16.2.9-black?logo=next.js&logoColor=white)    | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white) | ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white) |
+|         ![React](https://img.shields.io/badge/React-19-blue?logo=react&logoColor=white)          |               ![Better Auth](https://img.shields.io/badge/Auth-Better_Auth-black)                |                    ![Zod](https://img.shields.io/badge/Zod-Validation-red)                    |
+| ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-blue?logo=tailwindcss&logoColor=white) |              ![Row Level Security](https://img.shields.io/badge/RLS-Enabled-green)               |            ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7-pink)            |
+|              ![shadcn/ui](https://img.shields.io/badge/shadcn/ui-Components-black)               |               ![Data API](https://img.shields.io/badge/Data_API-Server_only-green)               |                ![Lucide React](https://img.shields.io/badge/Lucide-Icons-blue)                |
 
 </div>
 
@@ -137,14 +138,15 @@ Keepel mantiene la sesión y los comandos de autenticación en el servidor:
 graph TD
     A[Next.js App Router] --> B[Server Components and Actions]
     A --> C[React Client Components]
-    B --> D[Server Supabase Client]
-    D --> E[Authentication]
-    D --> F[PostgreSQL Database]
+    B --> D[Better Auth]
+    D --> F[PostgreSQL 17]
     C --> G[Auth Projection]
-    C --> H[Browser Data Client]
-    H --> F
+    C --> H[Data API client]
+    H --> L["POST /api/data"]
+    L --> M["withUserTransaction (role authenticated)"]
+    M --> F
     F --> I[Row Level Security]
-    J[Next.js Proxy] --> E
+    J[Next.js Proxy] --> D
     K[Semantic Invalidation] --> G
 ```
 
@@ -155,14 +157,14 @@ sequenceDiagram
     participant User
     participant UI
     participant ServerAction
-    participant Supabase
+    participant BetterAuth
     participant Projection
     participant OtherTabs
 
     User->>UI: Login
     UI->>ServerAction: loginAction(credentials)
-    ServerAction->>Supabase: auth.signInWithPassword()
-    Supabase-->>ServerAction: SSR cookies
+    ServerAction->>BetterAuth: auth.api.signInEmail()
+    BetterAuth-->>ServerAction: HttpOnly session cookie
     ServerAction-->>UI: Typed result without session data
     UI->>Projection: Invalidate and refresh
     Projection->>OtherTabs: auth-invalidated
@@ -184,11 +186,11 @@ sequenceDiagram
 
 Antes de comenzar, asegúrate de tener instalado:
 
-| Requisito                                                                                     | Versión           | Enlace                                        |
-| --------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------- |
-| ![Node.js](https://img.shields.io/badge/Node.js-20.9+-green?logo=node.js&logoColor=white)     | 20.9.0 o superior | [Descargar](https://nodejs.org/)              |
-| ![bun](https://img.shields.io/badge/bun-Recomendado-orange?logo=bun&logoColor=white)          | 1.3.9 (CI)        | [Instalar](https://bun.com/docs/installation) |
-| ![Supabase](https://img.shields.io/badge/Cuenta-Supabase-green?logo=supabase&logoColor=white) | Cuenta gratuita   | [Registrarse](https://supabase.com/)          |
+| Requisito                                                                                        | Versión           | Enlace                                            |
+| ------------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------- |
+| ![Node.js](https://img.shields.io/badge/Node.js-20.9+-green?logo=node.js&logoColor=white)        | 20.9.0 o superior | [Descargar](https://nodejs.org/)                  |
+| ![bun](https://img.shields.io/badge/bun-Recomendado-orange?logo=bun&logoColor=white)             | 1.3.9 (CI)        | [Instalar](https://bun.com/docs/installation)     |
+| ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white) | 17 (o Docker)     | [Descargar](https://www.postgresql.org/download/) |
 
 ## 🚀 Instalación
 
@@ -204,7 +206,7 @@ bun install --frozen-lockfile
 
 # 3. Configurar variables de entorno
 cp .env.example .env.local
-# Edita .env.local con tus credenciales de Supabase
+# Edita .env.local con tu Postgres local, BETTER_AUTH_SECRET y Upstash
 
 # 4. Ejecutar la aplicación
 bun dev
@@ -230,34 +232,27 @@ cd Keepel
 bun install --frozen-lockfile
 ```
 
-#### 3. Configurar Supabase
+#### 3. Configurar Variables de Entorno
 
-1. **Crear proyecto en Supabase**
-   - Ve a [supabase.com](https://supabase.com)
-   - Crea una nueva organización y proyecto
-   - Anota la URL y las claves API
-
-2. **Configurar variables de entorno**
-
-   Crea un archivo `.env.local` en la raíz del proyecto:
-
-Copia `.env.example` y configura, como mínimo:
+Copia `.env.example` a `.env.local` y configura, como mínimo:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=tu_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_supabase_anon_key
 APP_BASE_URL=http://localhost:3000
+DATABASE_URL=postgres://keepel_app:tu_password@localhost:5432/keepel
+BETTER_AUTH_SECRET=un_secreto_aleatorio_de_al_menos_32_caracteres
 
 UPSTASH_REDIS_REST_URL=tu_upstash_url
 UPSTASH_REDIS_REST_TOKEN=tu_upstash_token
 KEEPEL_RATE_LIMIT_HMAC_SECRET=un_secreto_independiente_de_al_menos_32_caracteres
 
 KEEPEL_CONSENT_SIGNING_SECRET=otro_secreto_independiente_de_al_menos_32_caracteres
-
-OPENPANEL_API_URL=https://openpanel.chemicaldev.com/api
-OPENPANEL_SERVER_CLIENT_ID=
-OPENPANEL_SERVER_CLIENT_SECRET=
 ```
+
+Opcionales: `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (URI de redirección autorizada:
+`<APP_BASE_URL>/api/auth/callback/google`), SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+`SMTP_PASSWORD`, `EMAIL_FROM`; Resend, Brevo, Cloudflare Email Service…) y OpenPanel. Sin SMTP,
+el entorno de desarrollo imprime los correos de verificación en la consola del servidor; en
+producción es obligatorio.
 
 `KEEPEL_CONSENT_SIGNING_SECRET` es obligatorio y debe tener al menos 32 caracteres. Genera un valor aleatorio independiente para cada entorno (local, preview y producción), por ejemplo:
 
@@ -269,15 +264,19 @@ Guarda el valor local en `.env.local` y los valores de preview/producción en el
 
 Rotar el secreto invalida las preferencias firmadas anteriormente. Tras una rotación, el banner volverá a mostrarse y la analítica permanecerá desactivada hasta que la persona usuaria elija de nuevo.
 
-Las credenciales de OpenPanel son exclusivamente de servidor. Keepel no utiliza una clave `SUPABASE_SERVICE_ROLE_KEY` en la aplicación.
+Las credenciales de OpenPanel son exclusivamente de servidor.
 
 #### 4. Configurar Base de Datos
 
-Para una base nueva, ejecute todos los scripts canónicos `scripts/001`–`010` en orden.
-Lea [Configuración de Base de Datos](#️-configuración-de-base-de-datos) y el
-[contrato de migraciones](docs/testing/data-api.md) antes de actualizar una base existente.
-Los scripts de este repositorio no se aplican mediante `supabase db push`.
-Para probar, use exclusivamente `bun run data-api:start` y el arnés local documentado abajo.
+Keepel necesita PostgreSQL 17. Aplica el esquema con el usuario propietario; la aplicación se
+conecta después con el rol sin privilegios `keepel_app`:
+
+```bash
+MIGRATION_DATABASE_URL=postgres://propietario:password@localhost:5432/keepel bun run db:migrate
+psql "postgres://propietario:password@localhost:5432/keepel" -c "ALTER ROLE keepel_app PASSWORD 'tu_password'"
+```
+
+Véase [Configuración de Base de Datos](#️-configuración-de-base-de-datos).
 
 #### 5. Ejecutar la Aplicación
 
@@ -293,18 +292,22 @@ bun start
 </details>
 ### 🗄️ Configuración de Base de Datos
 
-Los contratos actuales requieren ejecutar los scripts canónicos `scripts/001`–`010` en orden
-en una base nueva. No copie fragmentos antiguos del README: `004` crea previsiones explícitas,
-`005` migra los campos heredados **antes** de que `006` los elimine; `007`–`010` añaden
-transacciones, confirmaciones y totales completos. Una base existente requiere revisar su
-versión y respaldos antes de migrar. Esta aceptación solo ensaya una base local desechable.
-Véase [contrato de migraciones](docs/testing/data-api.md).
+`db/migrations/` es la fuente de verdad del esquema y `bun run db:migrate` aplica, una sola vez
+y en orden, las migraciones pendientes (`MIGRATION_DATABASE_URL` = conexión del propietario). La
+migración base consolida el estado final de los antiguos `scripts/001`–`010` de Supabase, que se
+conservan solo como historial. Véase [ADR 0005](docs/adr/0005-self-hosted-postgres-and-better-auth.md).
+
+- La aplicación se conecta como `keepel_app`, sin privilegios sobre las tablas. Cada petición
+  privada corre en una transacción `SET LOCAL ROLE authenticated` con el usuario verificado, que
+  las políticas RLS y las funciones leen mediante `auth.uid()`.
+- Toda escritura pasa por las funciones con recibo (`mutate_data`, `create_maintenance_batch`).
+- `scripts/supabase-export.sql` y `scripts/import-supabase-export.ts` migraron una sola vez los
+  datos del proyecto de Supabase, conservando ids de usuario y hashes bcrypt.
 
 ### Verificación reproducible
 
-Node.js >=20.9, Bun >=1.3 (CI fija 1.3.9), Docker y Supabase CLI 2.75.0.
+Node.js >=20.9, Bun >=1.3 (CI fija 1.3.9) y Docker.
 Instale Chromium con `bun x playwright install --with-deps chromium`.
-Ejecute estos comandos en serie, desde el checkout propietario de la pila local:
 
 ```bash
 bun install --frozen-lockfile
@@ -312,24 +315,19 @@ bun fmt:check
 bun lint
 bun type-check
 bun run test
-bun run data-api:start
-bun run test:data-api
+bun run test:db
 bun run test:e2e
-bun run test:data-browser
-bun run test:schema
-bun run build:local
-# Solo al terminar todos los consumidores:
-bun run data-api:stop
+bun run build
+# Al terminar, elimina el contenedor desechable de Postgres:
+bun run test:db:stop
 ```
 
 `bun run test` invoca Vitest; el comando nativo `bun test` no sustituye esta suite.
-`test:data-api` ensaya SQL real con dos cuentas ordinarias y reinicia exclusivamente la pila
-local guardada. `test:data-browser` recorre 1007 registros con Auth/PostgREST/RLS reales.
-`test:schema` restaura 001–010, genera tipos del esquema real y exige coincidencia.
-`build:local` usa claves públicas de esa pila en memoria y marcadores sintéticos para las
-variables obligatorias de Redis, HMAC y consentimiento; no necesita secretos alojados.
-Los E2E controlados configuran sus propios servicios y secretos sintéticos.
-No ejecute consumidores que reinician la base ni consumidores de `.next` en paralelo.
+`test:db` arranca un Postgres 17 desechable (`keepel-test-pg`, solo en loopback), aplica las
+migraciones a una plantilla y da a cada fichero de `tests/db` su propia base clonada: ejecuta el
+handler real de la Data API, la transacción y el SQL con varias cuentas.
+`test:e2e` levanta la aplicación real contra otra base desechable de ese contenedor con Better
+Auth; solo Upstash y OpenPanel son servicios controlados. Ningún paso necesita secretos alojados.
 
 [Acceptance CI](.github/workflows/acceptance.yml) exige todos estos pasos sin omitir errores
 TypeScript ni reintentar pruebas fallidas. El estado **Complete data reliability gate** debe
@@ -365,7 +363,7 @@ bun dev
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template/your-template)
 
-**Variables de entorno necesarias:** consulta `.env.example`. Producción necesita Supabase, Upstash, `APP_BASE_URL`, dos secretos HMAC independientes y, si se habilita analítica consentida, el cliente de escritura de OpenPanel.
+**Variables de entorno necesarias:** consulta `.env.example`. Producción necesita PostgreSQL 17 (`DATABASE_URL`), `BETTER_AUTH_SECRET`, SMTP, Upstash, `APP_BASE_URL`, dos secretos HMAC independientes y, si se habilita analítica consentida, el cliente de escritura de OpenPanel.
 
 </details>
 
@@ -414,18 +412,17 @@ Keepel/
 │   ├── AppProviders.tsx             # Root provider tree
 │   ├── AuthProjectionContext.tsx    # Proyección de auth desde el servidor
 │   ├── DataContext.tsx              # App data + optimistic updates
-│   └── SupabaseContext.tsx          # Cliente de datos del navegador
+│   └── DataApiContext.tsx           # Cliente de la Data API del navegador
 ├── 📁 hooks/                        # Custom React hooks
 ├── 📁 lib/                          # Utilidades y configuración
 │   ├── auth/                        # Comandos, proyección e invalidación de auth
-│   ├── supabase/                    # Clientes y proxy de Supabase
-│   │   ├── client.ts                # Cliente del navegador
-│   │   ├── server.ts                # Cliente del servidor
-│   │   └── proxy.ts                 # Refresh de sesión y protección de rutas
+│   ├── data/server/                 # Handler y SQL de la Data API (/api/data)
+│   ├── db/                          # Pools de Postgres y withUserTransaction
 │   ├── formatters.ts                # Formateadores de datos
 │   ├── ratelimit.ts                 # Configuración de rate limiting
 │   └── utils.ts                     # Funciones de utilidad
-├── 📁 scripts/                      # Scripts SQL de base de datos
+├── 📁 db/migrations/                # Esquema (bun run db:migrate)
+├── 📁 scripts/                      # Migrador, importación desde Supabase y SQL histórico
 │   ├── 001_create_tables.sql        # Creación de tablas
 │   ├── 002_create_profile_trigger.sql # Triggers de perfiles
 │   ├── 003_maintenance_function.sql # Compatibilidad histórica
@@ -499,9 +496,9 @@ graph TD
 ```mermaid
 graph TD
     A[Usuario] --> B[Registro/Login]
-    B --> C[Supabase Auth]
-    C --> D[Verificación]
-    D --> E[Token JWT]
+    B --> C[Better Auth en el servidor]
+    C --> D[Verificación de email]
+    D --> E[Cookie de sesión HttpOnly]
     E --> F[Dashboard]
     F --> G[Rutas Protegidas]
 ```
@@ -614,7 +611,7 @@ El dashboard centraliza toda la información importante:
 |       🛡️ Característica       |                  📋 Descripción                   |  ✅ Estado   |
 | :---------------------------: | :-----------------------------------------------: | :----------: |
 | **Row Level Security (RLS)**  |       Cada persona solo accede a sus datos        | Implementado |
-|  **Autenticación Supabase**   |  Sesiones necesarias con validación del servidor  | Implementado |
+|   **Autenticación propia**    |  Sesiones necesarias con validación del servidor  | Implementado |
 | **Validación de Formularios** |       Validación cliente y servidor con Zod       | Implementado |
 |    **Proxy de Protección**    |   Rutas protegidas mediante claims verificados    | Implementado |
 |     **Transporte HTTPS**      |       HSTS y conexiones HTTPS en producción       | Implementado |
@@ -982,7 +979,7 @@ Este proyecto sigue la especificación de [all-contributors](https://github.com/
 
 ### 🎯 Versión Actual (v1.0)
 
-- ✅ Autenticación segura con Supabase
+- ✅ Autenticación segura en el servidor (Better Auth)
 - ✅ Gestión completa de vehículos
 - ✅ Sistema de mantenimiento
 - ✅ Dashboard con estadísticas
@@ -1090,7 +1087,8 @@ Ver el archivo [`LICENSE`](LICENSE) para más detalles.
 
 **📚 Recursos Externos**
 
-- [Documentación de Supabase](https://supabase.com/docs)
+- [Documentación de Better Auth](https://www.better-auth.com/docs)
+- [Documentación de PostgreSQL](https://www.postgresql.org/docs/17/)
 - [Documentación de Next.js](https://nextjs.org/docs)
 - [TailwindCSS Docs](https://tailwindcss.com/docs)
 - [shadcn/ui Components](https://ui.shadcn.com/)

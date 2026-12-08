@@ -10,7 +10,7 @@ Run this checklist on a preview first and repeat it on `https://keepel.chemicald
 - Confirm no real consent secret appears in the repository, logs, or release artifacts.
 - Configure `OPENPANEL_API_URL`, `OPENPANEL_SERVER_CLIENT_ID`, and `OPENPANEL_SERVER_CLIENT_SECRET` for the Spain-hosted writer.
 - Set `APP_BASE_URL=https://keepel.chemicaldev.com` in production.
-- Confirm Supabase and Upstash are in Frankfurt.
+- Confirm Upstash is in Frankfurt and the database runs on Keepel's own server in Spain.
 - Confirm OpenPanel event retention is at most 13 months, server logs 30 days, and backups 90 days.
 
 ## Cloudflare
@@ -46,18 +46,18 @@ With accepted consent, verify one property-free server event after each successf
 
 Check in a clean profile:
 
-- Anonymous visit: no Supabase session cookie.
+- Anonymous visit: no `keepel.session_token` cookie.
 - Email login: `sb-<project>-auth-token` and any chunk variants use `Secure`, `SameSite=Lax`, and `Path=/`.
 - Google initiation: the PKCE verifier is `HttpOnly`, `Secure`, `SameSite=Lax`, and expires within 10 minutes.
 - Google completion: the verifier is removed and the session cookie is established.
-- Logout: the Supabase session cookie is cleared.
+- Logout: the `keepel.session_token` cookie is cleared and its row in `auth."session"` is deleted.
 - Cloudflare challenge: conditional security cookies match the published description.
 
 ## Rights-process dry run
 
 - Send a test message to `privacidad@keepel.dev` from a test account email.
 - Produce and review a JSON/CSV export for that account.
-- Delete the test Supabase Auth user and verify cascaded removal from all user-owned tables.
+- Delete the test user from `auth."user"` and verify cascaded removal from all user-owned tables.
 - Record completion in the privacy operations log without retaining the exported personal data.
 
 ## Release gate
