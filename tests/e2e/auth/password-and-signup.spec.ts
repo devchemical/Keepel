@@ -27,7 +27,7 @@ test("invalid password credentials show stable user-facing feedback", async ({ p
 })
 
 test("a rate-limit outage blocks password login with an incident reference", async ({ page, request }) => {
-  await resetControlledServices(request, "success", "error")
+  await resetControlledServices(request, { rateLimitMode: "error" })
   await page.goto("/auth/login")
   await page.getByLabel("Email").fill("driver@keepel.test")
   await page.getByLabel("Contraseña").fill("correct-horse")
@@ -55,7 +55,7 @@ test("signup requiring email confirmation leads to the confirmation instructions
 })
 
 test("a rate-limit outage blocks signup with an incident reference", async ({ page, request }) => {
-  await resetControlledServices(request, "success", "error")
+  await resetControlledServices(request, { rateLimitMode: "error" })
   await page.goto("/auth/signup")
   await page.getByLabel("Nombre Completo").fill("Grace Mechanic")
   await page.getByLabel("Email").fill("grace@keepel.test")

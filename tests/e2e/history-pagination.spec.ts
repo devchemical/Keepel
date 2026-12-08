@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { resetControlledServices } from "./support/controlled-services-config"
+import { routeDataOperation, unavailable } from "./support/data-api-routes"
 
 const vehicleId = "00000000-0000-4000-8000-000000000093"
 const records = Array.from({ length: 53 }, (_, i) => ({
@@ -21,7 +22,7 @@ test("history pages reach every tied record once, keep complete totals, and reta
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true, records } })
+  await resetControlledServices(request, { maintenance: true, records })
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await expect(page.getByText("53 registro(s) de mantenimiento", { exact: true })).toBeVisible()
   await expect(page.getByText("Gasto total: 106,00", { exact: false })).toBeVisible()
@@ -33,35 +34,31 @@ test("history pages reach every tied record once, keep complete totals, and reta
   }
   expect(new Set(seen).size).toBe(53)
   expect(seen).toHaveLength(53)
-  await page.route("**/rest/v1/maintenance_records?**", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } })
-  )
+  const restoreHistory = await routeDataOperation(page, "history", (route) => route.fulfill(unavailable))
   await page.getByRole("button", { name: "Página anterior" }).click()
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toBeVisible()
   await expect(page.getByText("Página 3", { exact: true })).toBeVisible()
   await expect(page.getByText("Registro 0", { exact: true })).toBeVisible()
   const failedAgain = page.waitForResponse(
-    (response) => response.url().includes("/rest/v1/maintenance_records?") && response.status() === 503
+    (response) => response.url().endsWith("/api/data") && response.status() === 503
   )
   await page.getByRole("button", { name: "Página anterior" }).click()
   await failedAgain
-  await page.unroute("**/rest/v1/maintenance_records?**")
+  await restoreHistory()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByText("Página 2", { exact: true })).toBeVisible()
   await expect(page.getByText("53 registro(s) de mantenimiento", { exact: true })).toBeVisible()
 })
 
 test("initial history failure never becomes empty, retry loads the page", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true, records: [] } })
-  await page.route("**/rest/v1/maintenance_records?**", (route) =>
-    route.request().url().includes("vehicle_id=")
-      ? route.fulfill({ status: 503, json: { message: "Unavailable" } })
-      : route.continue()
+  await resetControlledServices(request, { maintenance: true, records: [] })
+  const restoreHistory = await routeDataOperation(page, "history", (route, args) =>
+    args.vehicleId ? route.fulfill(unavailable) : route.fallback()
   )
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toBeVisible()
   await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toHaveCount(0)
-  await page.unroute("**/rest/v1/maintenance_records?**")
+  await restoreHistory()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toBeVisible()
   await expect(page.getByText("0 registro(s) de mantenimiento", { exact: true })).toBeVisible()
@@ -71,7 +68,7 @@ test("confirmed edits invalidate a later page and totals even when refresh fails
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true, records } })
+  await resetControlledServices(request, { maintenance: true, records })
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await page.getByRole("button", { name: "Página siguiente" }).click()
   await expect(page.getByText("Página 2", { exact: true })).toBeVisible()
@@ -81,16 +78,17 @@ test("confirmed edits invalidate a later page and totals even when refresh fails
   await dialog.getByLabel("Descripción", { exact: true }).fill("Edited and reordered")
   await dialog.getByLabel("Costo (€)", { exact: true }).fill("10")
   await dialog.getByLabel("Fecha de Servicio", { exact: false }).fill("2026-04-01")
-  await page.route("**/rest/v1/maintenance_records?**", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } })
-  )
+  // Every read of maintenance records fails: the history page and the snapshot's latest records.
+  const restoreHistory = await routeDataOperation(page, "history", (route) => route.fulfill(unavailable))
+  const restoreSnapshot = await routeDataOperation(page, "snapshot", (route) => route.fulfill(unavailable))
   await dialog.getByRole("button", { name: "Actualizar Mantenimiento", exact: true }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toBeVisible()
   await expect(page.getByText("Página 2", { exact: true })).toHaveCount(0)
   await expect(page.getByText("Gasto total:", { exact: false })).toHaveCount(0)
   await expect(page.getByText(/^Registro \d+$/)).toHaveCount(0)
-  await page.unroute("**/rest/v1/maintenance_records?**")
+  await restoreHistory()
+  await restoreSnapshot()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByText("Página 1", { exact: true })).toBeVisible()
   await expect(page.getByText("Edited and reordered", { exact: true })).toBeVisible()
@@ -103,14 +101,12 @@ for (const timezoneId of ["America/Los_Angeles", "Pacific/Kiritimati"]) {
     browser,
     request,
   }) => {
-    await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-      data: {
-        maintenance: true,
-        records: [
-          { ...records[0], cost: 0, service_date: "2026-03-08" },
-          { ...records[1], cost: null, mileage: null, service_date: "2026-03-07" },
-        ],
-      },
+    await resetControlledServices(request, {
+      maintenance: true,
+      records: [
+        { ...records[0], cost: 0, service_date: "2026-03-08" },
+        { ...records[1], cost: null, mileage: null, service_date: "2026-03-07" },
+      ],
     })
     const context = await browser.newContext({ timezoneId })
     const page = await context.newPage()

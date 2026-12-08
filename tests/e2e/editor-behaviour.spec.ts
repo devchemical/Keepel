@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { resetControlledServices } from "./support/controlled-services-config"
+import { rejected, routeDataOperation } from "./support/data-api-routes"
 
 // D3 — one editor behaviour: every editor blocks close while submitting, confirmed writes show one
 // success toast, and errors stay inline (`role="alert"`) without a toast.
@@ -8,11 +9,11 @@ import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
 const toasts = (page: Page) => page.locator("[data-sonner-toast]")
 
 test("a CRUD editor stays open while its write is in flight and confirms with one toast", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles")
   let release!: () => void
   const released = new Promise<void>((resolve) => (release = resolve))
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
+  await routeDataOperation(page, "mutate_data", async (route) => {
     await released
     await route.continue()
   })
@@ -31,13 +32,9 @@ test("a CRUD editor stays open while its write is in flight and confirms with on
 })
 
 test("a rejected scheduled-service edit shows its error inline only", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: { maintenance: true, maintenanceSchedule: true },
-  })
+  await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
   await loginWithPassword(page)
-  await page.route("**/rest/v1/rpc/mutate_data", (route) =>
-    route.fulfill({ status: 400, json: { code: "P0001", message: "No affected schedule" } })
-  )
+  await routeDataOperation(page, "mutate_data", (route) => route.fulfill(rejected()))
   await page.getByRole("button", { name: "Acciones de Cambio de Aceite", exact: true }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Editar Servicio Programado" })
@@ -48,9 +45,7 @@ test("a rejected scheduled-service edit shows its error inline only", async ({ p
 })
 
 test("a confirmed scheduled-service edit shows exactly one success toast", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: { maintenance: true, maintenanceSchedule: true },
-  })
+  await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
   await loginWithPassword(page)
   await page.getByRole("button", { name: "Acciones de Cambio de Aceite", exact: true }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()

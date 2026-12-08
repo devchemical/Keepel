@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 import { APP_URL, CONTROLLED_SERVICES_URL } from "./tests/e2e/support/controlled-services-config"
+import { E2E_DATABASE_URL } from "./tests/support/test-postgres-config"
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -20,18 +21,21 @@ export default defineConfig({
   ],
   webServer: [
     {
+      // Starts the disposable Postgres container (Docker), migrates and seeds the e2e database.
       command: "bun tests/e2e/support/controlled-services.ts",
       url: `${CONTROLLED_SERVICES_URL}/health`,
       reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
     },
     {
       command: "bun run dev --hostname 127.0.0.1 --port 3100",
       url: APP_URL,
       reuseExistingServer: !process.env.CI,
       env: {
-        NEXT_PUBLIC_SUPABASE_URL: CONTROLLED_SERVICES_URL,
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-anon-key",
-        NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL: `${APP_URL}/`,
+        DATABASE_URL: E2E_DATABASE_URL,
+        BETTER_AUTH_SECRET: "e2e-better-auth-secret-that-is-long-enough",
+        GOOGLE_CLIENT_ID: "e2e-google-client",
+        GOOGLE_CLIENT_SECRET: "e2e-google-secret",
         APP_BASE_URL: APP_URL,
         UPSTASH_REDIS_REST_URL: CONTROLLED_SERVICES_URL,
         UPSTASH_REDIS_REST_TOKEN: "e2e-redis-token",

@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { readStoredData, resetControlledServices } from "./support/controlled-services-config"
+import { routeDataOperation, unavailable } from "./support/data-api-routes"
 
 const vehicleId = "00000000-0000-4000-8000-000000000093"
 
@@ -8,9 +9,7 @@ test("editing a forecast persists zero and actual NULL clears, and cancellation 
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: { maintenance: true, maintenanceSchedule: true },
-  })
+  await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
   await loginWithPassword(page)
   await page.getByRole("button", { name: "Acciones de Cambio de Aceite", exact: true }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
@@ -19,7 +18,7 @@ test("editing a forecast persists zero and actual NULL clears, and cancellation 
   await dialog.getByLabel("Kilometraje Programado").fill("0")
   await dialog.getByRole("button", { name: "Guardar Cambios" }).click()
   await expect(dialog).toBeHidden()
-  const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  const saved = await readStoredData(request)
   expect(saved.forecast).toMatchObject({ scheduled_date: null, scheduled_mileage: 0, description: null, notes: null })
   await expect(page.getByRole("listitem", { name: "Cambio de Aceite", exact: true })).toContainText("0 km")
   await page.getByRole("button", { name: "Acciones de Cambio de Aceite", exact: true }).click()
@@ -27,9 +26,7 @@ test("editing a forecast persists zero and actual NULL clears, and cancellation 
   await expect(page.getByRole("listitem", { name: "Cambio de Aceite", exact: true })).toHaveCount(0)
   await expect(page.getByText("No hay servicios programados", { exact: true })).toBeVisible()
   await expect(page.getByText("Próximos Servicios", { exact: true }).locator("../..")).toContainText("0")
-  expect((await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).forecast.status).toBe(
-    "cancelled"
-  )
+  expect((await readStoredData(request)).forecast.status).toBe("cancelled")
   await page.reload()
   await expect(page.getByText("No hay servicios programados", { exact: true })).toBeVisible()
 })
@@ -49,7 +46,8 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
         description: string,
         scheduled_date: string | null,
         scheduled_mileage: number | null,
-        status = "pending"
+        status = "pending",
+        completed_record_id: string | null = null
       ) => ({
         id: `00000000-0000-4000-8000-${String(id).padStart(12, "0")}`,
         vehicle_id: vehicleId,
@@ -60,26 +58,29 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
         scheduled_mileage,
         status,
         notes: null,
-        completed_record_id: null,
+        completed_record_id,
         created_at: "2026-01-01T00:00:00Z",
         updated_at: "2026-01-01T00:00:00Z",
       })
-      await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-        data: {
-          maintenance: true,
-          vehicleMileage: 100,
-          schedules: [
-            schedule(1, "Ayer", yesterday, null),
-            schedule(2, "Hoy local", today, null),
-            schedule(3, "Límite", horizon, null),
-            schedule(4, "Fuera", outside, null),
-            schedule(5, "Umbral", outside, 100),
-            schedule(6, "Sin estimación", null, 101),
-            schedule(7, "Cancelado", yesterday, null, "cancelled"),
-            schedule(8, "Completado", yesterday, null, "completed"),
-            schedule(9, "Sin odómetro previsto", null, null),
-          ],
-        },
+      // A completed forecast needs the record that completed it; a forecast without date or mileage
+      // cannot exist (scheduled_services_requires_criterion).
+      const completingRecord = "00000000-0000-4000-8000-000000000300"
+      await resetControlledServices(request, {
+        maintenance: true,
+        vehicleMileage: 100,
+        records: [
+          { id: completingRecord, type: "oil_change", service_date: yesterday, created_at: "2026-01-01T00:00:00Z" },
+        ],
+        schedules: [
+          schedule(1, "Ayer", yesterday, null),
+          schedule(2, "Hoy local", today, null),
+          schedule(3, "Límite", horizon, null),
+          schedule(4, "Fuera", outside, null),
+          schedule(5, "Umbral", outside, 100),
+          schedule(6, "Sin estimación", null, 101),
+          schedule(7, "Cancelado", yesterday, null, "cancelled"),
+          schedule(8, "Completado", yesterday, null, "completed", completingRecord),
+        ],
       })
       await page.clock.setFixedTime(new Date("2026-11-05T01:00:00Z"))
       await loginWithPassword(page)
@@ -102,9 +103,10 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
       await expect(dialog).toBeHidden()
       await expect(list.getByRole("listitem")).toHaveCount(3)
       await expect(page.getByText("Próximos Servicios", { exact: true }).locator("../..")).toContainText("3")
-      const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
-      expect(saved.records[0]).toMatchObject({ type: "other", service_date: yesterday })
-      expect(saved.schedules[0]).toMatchObject({ status: "completed", completed_record_id: saved.records[0].id })
+      const saved = await readStoredData(request)
+      const performed = saved.records.at(-1)
+      expect(performed).toMatchObject({ type: "other", service_date: yesterday })
+      expect(saved.schedules[0]).toMatchObject({ status: "completed", completed_record_id: performed.id })
       expect(saved.schedules[1].status).toBe("pending") // same type never implies completion
       await page.reload()
       await expect(page.getByRole("list", { name: "Previsiones" }).getByRole("listitem")).toHaveCount(3)
@@ -115,7 +117,7 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
             exact: true,
           })
           .filter({ visible: true })
-      ).toBeVisible()
+      ).toHaveCount(2) // the performed service and the seeded record that completed "Completado"
     })
   })
 }
@@ -124,7 +126,7 @@ test("creating and editing optional criteria validates the whole form and clears
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await page.getByRole("button", { name: "Agregar", exact: true }).click()
   await page.getByRole("menuitem", { name: "Programar Servicio", exact: true }).click()
@@ -133,7 +135,7 @@ test("creating and editing optional criteria validates the whole form and clears
   await page.getByRole("option", { name: "Otro", exact: true }).click()
   await dialog.getByRole("button", { name: "Programar Servicio", exact: true }).click()
   await expect(dialog.getByRole("alert")).toBeVisible()
-  expect((await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).schedules).toEqual([])
+  expect((await readStoredData(request)).schedules).toEqual([])
   await dialog.getByLabel("Kilometraje Programado").fill("0")
   await dialog.getByLabel("Descripción").fill("Criterios opcionales")
   await dialog.getByLabel("Notas", { exact: true }).fill("Una nota")
@@ -150,7 +152,7 @@ test("creating and editing optional criteria validates the whole form and clears
   await dialog.getByLabel("Notas", { exact: true }).fill("")
   await dialog.getByRole("button", { name: "Guardar Cambios" }).click()
   await expect(dialog).toBeHidden()
-  let saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  let saved = await readStoredData(request)
   expect(saved.schedules[0]).toMatchObject({
     scheduled_mileage: null,
     scheduled_date: "2026-01-01",
@@ -163,12 +165,12 @@ test("creating and editing optional criteria validates the whole form and clears
   await dialog.getByLabel("Fecha Programada").fill("")
   await dialog.getByRole("button", { name: "Guardar Cambios" }).click()
   await expect(dialog.getByRole("alert")).toBeVisible()
-  saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  saved = await readStoredData(request)
   expect(saved.schedules[0].scheduled_date).toBe("2026-01-01")
   await dialog.getByLabel("Kilometraje Programado").fill("0")
   await dialog.getByRole("button", { name: "Guardar Cambios" }).click()
   await expect(dialog).toBeHidden()
-  saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  saved = await readStoredData(request)
   expect(saved.schedules[0]).toMatchObject({ scheduled_mileage: 0, scheduled_date: null })
 })
 
@@ -177,48 +179,47 @@ const completingRecordId = "00000000-0000-4000-8000-000000000195"
 const completedForecastWarning =
   "Este registro completó la previsión de Cambio de Aceite del 1 de enero de 2026. Al eliminarlo, la previsión volverá a quedar pendiente."
 
-async function seedCompletedForecast(
-  request: APIRequestContext,
-  completedRecordId: string | null,
-  completionLookup: "success" | "error" = "success"
-) {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: {
-      maintenance: true,
-      completionLookup,
-      records: [
-        {
-          id: completingRecordId,
-          vehicle_id: vehicleId,
-          user_id: ownerId,
-          type: "other",
-          description: null,
-          notes: null,
-          cost: null,
-          mileage: null,
-          service_date: "2026-01-02",
-          created_at: "2026-01-02T00:00:00Z",
-          updated_at: "2026-01-02T00:00:00Z",
-        },
-      ],
-      schedules: [
-        {
-          id: "00000000-0000-4000-8000-000000000196",
-          vehicle_id: vehicleId,
-          user_id: ownerId,
-          type: "oil_change",
-          description: null,
-          scheduled_date: "2026-01-01",
-          scheduled_mileage: null,
-          status: completedRecordId ? "completed" : "cancelled",
-          notes: null,
-          completed_record_id: completedRecordId,
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
-        },
-      ],
-    },
+async function seedCompletedForecast(request: APIRequestContext, completedRecordId: string | null) {
+  await resetControlledServices(request, {
+    maintenance: true,
+    records: [
+      {
+        id: completingRecordId,
+        vehicle_id: vehicleId,
+        user_id: ownerId,
+        type: "other",
+        description: null,
+        notes: null,
+        cost: null,
+        mileage: null,
+        service_date: "2026-01-02",
+        created_at: "2026-01-02T00:00:00Z",
+        updated_at: "2026-01-02T00:00:00Z",
+      },
+    ],
+    schedules: [
+      {
+        id: "00000000-0000-4000-8000-000000000196",
+        vehicle_id: vehicleId,
+        user_id: ownerId,
+        type: "oil_change",
+        description: null,
+        scheduled_date: "2026-01-01",
+        scheduled_mileage: null,
+        status: completedRecordId ? "completed" : "cancelled",
+        notes: null,
+        completed_record_id: completedRecordId,
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ],
   })
+}
+
+function waitForCompletionLookup(page: Page) {
+  return page.waitForResponse(
+    (response) => response.url().endsWith("/api/data") && response.request().postDataJSON()?.op === "completed_forecast"
+  )
 }
 
 async function openRecordDeletion(page: Page) {
@@ -233,14 +234,14 @@ test("deleting a record that completed a forecast warns, and the forecast return
   request,
 }) => {
   await seedCompletedForecast(request, completingRecordId)
-  const lookup = page.waitForResponse((response) => response.url().includes("completed_record_id="))
+  const lookup = waitForCompletionLookup(page)
   const confirmation = await openRecordDeletion(page)
   await lookup
   await expect(confirmation.getByRole("note")).toHaveText(completedForecastWarning)
   await confirmation.getByRole("button", { name: "Eliminar Registro", exact: true }).click()
   await expect(confirmation).toBeHidden()
   await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toBeVisible()
-  const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  const saved = await readStoredData(request)
   expect(saved.schedules[0]).toMatchObject({ status: "pending", completed_record_id: null })
   await page.goto("/")
   await expect(
@@ -250,21 +251,22 @@ test("deleting a record that completed a forecast warns, and the forecast return
 
 test("deleting a record that completed no forecast shows no forecast warning", async ({ page, request }) => {
   await seedCompletedForecast(request, null)
-  const lookup = page.waitForResponse((response) => response.url().includes("completed_record_id="))
+  const lookup = waitForCompletionLookup(page)
   const confirmation = await openRecordDeletion(page)
   await lookup
   await expect(confirmation.getByRole("note")).toHaveCount(0)
 })
 
 test("a failed completion lookup shows no warning and does not block deletion", async ({ page, request }) => {
-  await seedCompletedForecast(request, completingRecordId, "error")
-  const lookup = page.waitForResponse((response) => response.url().includes("completed_record_id="))
+  await seedCompletedForecast(request, completingRecordId)
+  await routeDataOperation(page, "completed_forecast", (route) => route.fulfill(unavailable))
+  const lookup = waitForCompletionLookup(page)
   const confirmation = await openRecordDeletion(page)
   expect((await lookup).status()).toBe(503)
   await expect(confirmation.getByRole("note")).toHaveCount(0)
   await confirmation.getByRole("button", { name: "Eliminar Registro", exact: true }).click()
   await expect(confirmation).toBeHidden()
-  const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  const saved = await readStoredData(request)
   expect(saved.records).toEqual([])
   expect(saved.schedules[0]).toMatchObject({ status: "pending", completed_record_id: null })
 })
@@ -291,16 +293,14 @@ test.describe("later forecasts", () => {
       created_at: "2026-01-01T00:00:00Z",
       updated_at: "2026-01-01T00:00:00Z",
     })
-    await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-      data: {
-        maintenance: true,
-        vehicleMileage: 100,
-        schedules: [
-          schedule(1, "Por kilometraje", null, 15000),
-          schedule(2, "En 60 días", "2027-01-04", null),
-          schedule(3, "Próxima semana", "2026-11-10", null),
-        ],
-      },
+    await resetControlledServices(request, {
+      maintenance: true,
+      vehicleMileage: 100,
+      schedules: [
+        schedule(1, "Por kilometraje", null, 15000),
+        schedule(2, "En 60 días", "2027-01-04", null),
+        schedule(3, "Próxima semana", "2026-11-10", null),
+      ],
     })
   }
 
@@ -342,7 +342,7 @@ test.describe("later forecasts", () => {
     await expect(reminders.getByRole("listitem")).toHaveCount(1)
     await expect(counter).toContainText("1")
 
-    const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+    const saved = await readStoredData(request)
     expect(saved.schedules.map((row: { status: string }) => row.status)).toEqual(["cancelled", "cancelled", "pending"])
   })
   test("completing a later forecast removes it from Más adelante and leaves the reminders and counter unchanged", async ({
@@ -371,7 +371,7 @@ test.describe("later forecasts", () => {
     await expect(page.getByRole("button", { name: "Más adelante (1)" })).toBeVisible()
     await expect(reminders.getByRole("listitem")).toHaveCount(1)
     await expect(counter).toContainText("1")
-    const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+    const saved = await readStoredData(request)
     expect(saved.schedules[1]).toMatchObject({ status: "completed", completed_record_id: saved.records[0].id })
     expect([saved.schedules[0].status, saved.schedules[2].status]).toEqual(["pending", "pending"])
   })

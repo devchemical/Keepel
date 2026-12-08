@@ -15,7 +15,8 @@ export const auth = betterAuth(
     baseURL: process.env.APP_BASE_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     sendEmail,
-    google: googleClientId && googleClientSecret ? { clientId: googleClientId, clientSecret: googleClientSecret } : null,
+    google:
+      googleClientId && googleClientSecret ? { clientId: googleClientId, clientSecret: googleClientSecret } : null,
     production: process.env.NODE_ENV === "production",
     // Server actions and route handlers write the session cookie through next/headers.
     plugins: [nextCookies()],

@@ -76,6 +76,9 @@ export function createKeepelAuthOptions({
       // Google verifies email ownership, so its identity joins an existing account with that email.
       accountLinking: { enabled: true, trustedProviders: ["google"] },
     },
+    // Failures before Keepel's callback can run (for example an invalid OAuth state) use Keepel's
+    // error page, which shows only stable messages.
+    onAPIError: { errorURL: baseURL ? new URL("/auth/error", baseURL).toString() : "/auth/error" },
     // Defense in depth for the few public endpoints; login and sign-up keep the Upstash limits.
     rateLimit: { enabled: production, window: 60, max: 30 },
     plugins,

@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test"
-import { CONTROLLED_SERVICES_URL } from "../support/controlled-services-config"
+import { CONTROLLED_SERVICES_URL, resetControlledServices } from "../support/controlled-services-config"
 
 const ONE_DAY_SECONDS = 60 * 60 * 24
 
@@ -69,7 +69,7 @@ test.describe("privacy and cookies", () => {
       page,
       request,
     }) => {
-      await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: {} })
+      await resetControlledServices(request, {})
       const browserAnalyticsRequests = collectBrowserAnalyticsRequests(page)
 
       await page.goto("/")
