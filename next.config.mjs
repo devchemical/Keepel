@@ -1,8 +1,10 @@
 import { getRequiredConsentSigningSecret } from "./lib/privacy/config.mjs"
 import { validateRateLimitEnvironment } from "./lib/config/rate-limit-environment.mjs"
+import { validateServerEnvironment } from "./lib/config/server-environment.mjs"
 
 getRequiredConsentSigningSecret()
 validateRateLimitEnvironment()
+validateServerEnvironment()
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
