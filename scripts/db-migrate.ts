@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- Command-line tool output. */
 /**
  * Applies db/migrations/*.sql in lexical order, once each, as the database owner.
  * Usage: MIGRATION_DATABASE_URL=postgres://owner:…@host/db bun scripts/db-migrate.ts
@@ -48,5 +49,8 @@ if (import.meta.main) {
     console.error("MIGRATION_DATABASE_URL is required (owner connection string)")
     process.exit(1)
   }
-  await migrate(url)
+  migrate(url).catch((error: unknown) => {
+    console.error(error)
+    process.exit(1)
+  })
 }

@@ -13,7 +13,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
-    exclude: process.env.KEEPEL_DATA_API_TEST === "1" ? [] : ["tests/data-api/**"],
-    fileParallelism: process.env.KEEPEL_DATA_API_TEST !== "1",
+    // The database suite needs the disposable container started by `bun run test:db`.
+    exclude: process.env.KEEPEL_DB_TEST === "1" ? [] : ["tests/db/**"],
+    testTimeout: process.env.KEEPEL_DB_TEST === "1" ? 30_000 : 5_000,
   },
 })

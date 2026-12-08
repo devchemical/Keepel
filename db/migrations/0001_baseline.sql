@@ -8,14 +8,17 @@
 --                  narrow SECURITY DEFINER functions scope it with auth.uid().
 -- auth.uid() reads the verified user id that the server sets per transaction.
 
+-- Roles are cluster-wide: another database in the same cluster may already have created them.
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+  BEGIN
     CREATE ROLE authenticated NOLOGIN;
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'keepel_app') THEN
+  EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL;
+  END;
+  BEGIN
     CREATE ROLE keepel_app LOGIN;
-  END IF;
+  EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL;
+  END;
 END $$;
 GRANT authenticated TO keepel_app WITH INHERIT FALSE, SET TRUE;
 

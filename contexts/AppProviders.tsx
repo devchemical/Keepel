@@ -4,7 +4,7 @@ import React from "react"
 import { Toaster } from "sonner"
 import { AuthProjectionProvider, AuthProjectionSynchronization } from "./AuthProjectionContext"
 import { DataProvider } from "./DataContext"
-import { SupabaseProvider } from "./SupabaseContext"
+import { DataApiProvider } from "./DataApiContext"
 import { ConsentProvider } from "@/components/privacy/consent-provider"
 import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
 import { AuthenticatedApplicationBoundary } from "@/components/layout/authenticated-application-shell"
@@ -23,12 +23,12 @@ export function AppProviders({ children, initialAuthState, initialPrivacyConsent
       <ConsentProvider initialConsent={initialPrivacyConsent}>
         <AuthProjectionProvider initialState={initialAuthState}>
           <AuthProjectionSynchronization>
-            <SupabaseProvider>
+            <DataApiProvider>
               <DataProvider>
                 <AuthenticatedApplicationBoundary>{children}</AuthenticatedApplicationBoundary>
                 <Toaster />
               </DataProvider>
-            </SupabaseProvider>
+            </DataApiProvider>
           </AuthProjectionSynchronization>
         </AuthProjectionProvider>
       </ConsentProvider>

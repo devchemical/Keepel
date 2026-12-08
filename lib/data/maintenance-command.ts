@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { calendarDaySchema, maintenanceBatchSchema } from "./maintenance-validation"
-import type { Database, Tables } from "@/lib/supabase/database.types"
+import type { Tables } from "@/lib/db/database.types"
+import type { DataApiArgs } from "./data-api-contract"
 import { SCHEDULED_SERVICE_STATUS } from "./scheduled-service-lifecycle"
 
 export const maintenanceCommandSchema = z
@@ -78,9 +79,7 @@ export const maintenanceReceiptSchema = z.object({
 })
 export type MaintenanceReceipt = z.output<typeof maintenanceReceiptSchema>
 
-export function maintenanceRpcArgs(
-  command: MaintenanceCommand
-): Database["public"]["Functions"]["create_maintenance_batch"]["Args"] {
+export function maintenanceRpcArgs(command: MaintenanceCommand): DataApiArgs<"create_maintenance_batch"> {
   return {
     p_operation_id: command.operationId,
     p_vehicle_id: command.vehicleId,

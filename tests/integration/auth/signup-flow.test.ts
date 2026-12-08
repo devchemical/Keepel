@@ -1,70 +1,35 @@
-import { Buffer } from "node:buffer"
-import { createServerClient } from "@supabase/ssr"
 import { describe, expect, it, vi } from "vitest"
 import { runSignupFormAction } from "@/components/auth/signup-form-action"
+import { createBetterAuthSignupAdapter } from "@/lib/auth/better-auth-signup-adapter"
 import { AUTH_ERROR_CODE, SIGN_UP_STATUS } from "@/lib/auth/contracts"
 import { createSignupCommand } from "@/lib/auth/signup"
-import { createSupabaseSignupAuthAdapter } from "@/lib/auth/supabase-signup-adapter"
+import { cookieHeaderFrom, createTestAuth, TEST_AUTH_ORIGIN } from "@/tests/support/test-auth"
 
-function encodeTokenPart(value: object) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url")
+const CALLBACK = `${TEST_AUTH_ORIGIN}/auth/callback?next=%2Fvehicles`
+
+function signupWith(auth: ReturnType<typeof createTestAuth>["auth"]) {
+  return createSignupCommand({
+    authAdapter: createBetterAuthSignupAdapter((body) => auth.api.signUpEmail({ body })),
+    rateLimitAdapter: { isAllowed: async () => ({ allowed: true }) },
+    reportUnavailable: () => "auth-incident",
+  })
 }
 
-function createAccessToken() {
-  return `${encodeTokenPart({ alg: "HS256", typ: "JWT" })}.${encodeTokenPart({ sub: "user-1", exp: 4_102_444_800 })}.signature`
-}
-
-function createSignupUser() {
+function input(email: string) {
   return {
-    id: "user-1",
-    aud: "authenticated",
-    role: "authenticated",
-    email: "driver@example.com",
-    app_metadata: { provider: "email", providers: ["email"] },
-    user_metadata: { full_name: "Ada Driver" },
-    identities: [],
-    created_at: "2026-07-18T00:00:00.000Z",
+    email,
+    password: "secret-password",
+    confirmPassword: "secret-password",
+    fullName: "Ada Driver",
+    clientIp: "203.0.113.10",
+    emailRedirectTo: CALLBACK,
   }
 }
 
 describe("signup flow", () => {
-  it("stores an immediate session in SSR cookies and navigates without exposing it to browser code", async () => {
-    const serverCookies = new Map<string, string>()
-    const supabase = createServerClient("https://keepel-test.supabase.co", "test-anon-key", {
-      global: {
-        fetch: async () =>
-          new Response(
-            JSON.stringify({
-              access_token: createAccessToken(),
-              refresh_token: "server-refresh-token",
-              expires_in: 3600,
-              token_type: "bearer",
-              user: createSignupUser(),
-            }),
-            { status: 200, headers: { "content-type": "application/json" } }
-          ),
-      },
-      cookies: {
-        getAll() {
-          return Array.from(serverCookies, ([name, value]) => ({ name, value }))
-        },
-        setAll(cookiesToSet) {
-          for (const { name, value } of cookiesToSet) {
-            serverCookies.set(name, value)
-          }
-        },
-      },
-    })
-    await supabase.auth.getSession()
-    const signup = createSignupCommand({
-      authAdapter: createSupabaseSignupAuthAdapter(async () => supabase),
-      rateLimitAdapter: {
-        async isAllowed() {
-          return { allowed: true }
-        },
-      },
-      reportUnavailable: () => "unused-auth-incident",
-    })
+  it("requires email confirmation and navigates without exposing a session to browser code", async () => {
+    const { auth, outbox } = createTestAuth()
+    const signup = signupWith(auth)
     const navigatedTo: string[] = []
     const formData = new FormData()
     formData.set("fullName", "Ada Driver")
@@ -90,104 +55,7 @@ describe("signup flow", () => {
 
     try {
       const result = await runSignupFormAction(null, formData, {
-        signupAction: async (_previousResult, submittedFormData) =>
-          signup({
-            email: submittedFormData.get("email"),
-            password: submittedFormData.get("password"),
-            confirmPassword: submittedFormData.get("confirmPassword"),
-            fullName: submittedFormData.get("fullName"),
-            clientIp: "203.0.113.10",
-            emailRedirectTo: "https://keepel.example/auth/callback",
-          }),
-        onAuthenticated(destination) {
-          navigatedTo.push(destination)
-        },
-        onConfirmationRequired(destination) {
-          navigatedTo.push(destination)
-        },
-      })
-
-      expect(result).toEqual({
-        status: SIGN_UP_STATUS.AUTHENTICATED,
-        user: {
-          id: "user-1",
-          email: "driver@example.com",
-          displayName: "Ada Driver",
-        },
-      })
-      expect(JSON.stringify(result)).not.toMatch(/access.?token|refresh.?token|session/i)
-      expect(Array.from(serverCookies.keys())).toContainEqual(expect.stringMatching(/^sb-keepel-test-auth-token/))
-      expect(navigatedTo).toEqual(["/"])
-    } finally {
-      vi.unstubAllGlobals()
-    }
-  })
-
-  it("navigates to email confirmation when signup does not create a session", async () => {
-    const serverCookies = new Map<string, string>()
-    const supabase = createServerClient("https://keepel-test.supabase.co", "test-anon-key", {
-      global: {
-        fetch: async () =>
-          new Response(JSON.stringify({ user: createSignupUser() }), {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          }),
-      },
-      cookies: {
-        getAll() {
-          return Array.from(serverCookies, ([name, value]) => ({ name, value }))
-        },
-        setAll(cookiesToSet) {
-          for (const { name, value } of cookiesToSet) {
-            serverCookies.set(name, value)
-          }
-        },
-      },
-    })
-    await supabase.auth.getSession()
-    const signup = createSignupCommand({
-      authAdapter: createSupabaseSignupAuthAdapter(async () => supabase),
-      rateLimitAdapter: {
-        async isAllowed() {
-          return { allowed: true }
-        },
-      },
-      reportUnavailable: () => "unused-auth-incident",
-    })
-    const navigatedTo: string[] = []
-    const formData = new FormData()
-    formData.set("fullName", "Ada Driver")
-    formData.set("email", "driver@example.com")
-    formData.set("password", "secret-password")
-    formData.set("confirmPassword", "secret-password")
-
-    const forbiddenBrowserSessionAccess = new Proxy(
-      {},
-      {
-        get() {
-          throw new Error("browser session data must not be read or written")
-        },
-        ownKeys() {
-          throw new Error("browser session data must not be enumerated")
-        },
-      }
-    )
-    vi.stubGlobal("window", forbiddenBrowserSessionAccess)
-    vi.stubGlobal("document", forbiddenBrowserSessionAccess)
-    vi.stubGlobal("localStorage", forbiddenBrowserSessionAccess)
-    vi.stubGlobal("sessionStorage", forbiddenBrowserSessionAccess)
-
-    try {
-      const result = await runSignupFormAction(null, formData, {
-        signupAction: async (_previousResult, submittedFormData) =>
-          signup({
-            email: submittedFormData.get("email"),
-            password: submittedFormData.get("password"),
-            confirmPassword: submittedFormData.get("confirmPassword"),
-            fullName: submittedFormData.get("fullName"),
-            clientIp: "203.0.113.10",
-            emailRedirectTo: "https://keepel.example/auth/callback",
-          }),
+        signupAction: async (_previousResult, submitted) => signup(input(String(submitted.get("email")))),
         onAuthenticated(destination) {
           navigatedTo.push(destination)
         },
@@ -197,11 +65,38 @@ describe("signup flow", () => {
       })
 
       expect(result).toEqual({ status: SIGN_UP_STATUS.CONFIRMATION_REQUIRED })
-      expect(JSON.stringify(result)).not.toMatch(/access.?token|refresh.?token|session/i)
+      expect(JSON.stringify(result)).not.toMatch(/token|session/i)
       expect(navigatedTo).toEqual(["/auth/signup-success"])
     } finally {
       vi.unstubAllGlobals()
     }
+    expect(outbox).toHaveLength(1)
+    expect(outbox[0]?.to).toBe("driver@example.com")
+  })
+
+  it("answers an existing email exactly like a new account and sends no second message", async () => {
+    const { auth, outbox, store } = createTestAuth()
+    const signup = signupWith(auth)
+
+    expect(await signup(input("driver@example.com"))).toEqual({ status: SIGN_UP_STATUS.CONFIRMATION_REQUIRED })
+    expect(await signup(input("driver@example.com"))).toEqual({ status: SIGN_UP_STATUS.CONFIRMATION_REQUIRED })
+    expect(store.user).toHaveLength(1)
+    expect(outbox).toHaveLength(1)
+  })
+
+  it("verifies the email through the link, signs in and returns to the shared callback", async () => {
+    const { auth, outbox, store } = createTestAuth()
+    await signupWith(auth)(input("driver@example.com"))
+    const link = outbox[0]?.text.match(/https?:\/\/\S+/)?.[0]
+    if (!link) throw new Error("expected a verification link")
+
+    const response = await auth.handler(new Request(link))
+
+    expect(response.status).toBe(302)
+    expect(response.headers.get("location")).toBe(CALLBACK)
+    expect(store.user?.[0]?.emailVerified).toBe(true)
+    const session = await auth.api.getSession({ headers: new Headers({ cookie: cookieHeaderFrom(response.headers) }) })
+    expect(session?.user.email).toBe("driver@example.com")
   })
 
   it("keeps invalid form input on the client-facing form seam", async () => {
