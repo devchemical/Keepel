@@ -30,20 +30,26 @@ describe("client authentication contract", () => {
       "hooks/useDashboardData.tsx",
       "hooks/useSupabase.ts",
       "lib/auth/authManager.ts",
+      "lib/supabase/client.ts",
+      "lib/supabase/server.ts",
+      "contexts/SupabaseContext.tsx",
     ]
 
     expect(retiredPaths.filter((path) => existsSync(join(projectRoot, path)))).toEqual([])
   })
 
-  it("keeps a single browser client without application-owned session cleanup", () => {
-    const browserClientOwners = readApplicationSources()
-      .filter((path) => readFileSync(path, "utf8").includes("createBrowserClient"))
+  it("keeps a single browser data client that never handles credentials", () => {
+    const sources = readApplicationSources()
+    expect(sources.filter((path) => /createBrowserClient|@supabase\//.test(readFileSync(path, "utf8")))).toEqual([])
+
+    const dataClientOwners = sources
+      .filter((path) => /\bcreateDataApi\b(?!Handler)/.test(readFileSync(path, "utf8")))
       .map((path) => relative(projectRoot, path))
+      .filter((path) => path !== "lib/data/data-api-client.ts")
+    expect(dataClientOwners).toEqual(["contexts/DataApiContext.tsx"])
 
-    expect(browserClientOwners).toEqual(["lib/supabase/client.ts"])
-
-    const browserClientSource = readFileSync(join(projectRoot, "lib/supabase/client.ts"), "utf8")
-    expect(browserClientSource).not.toMatch(/document\.cookie|localStorage|sessionStorage|cookies\s*:/)
+    const dataClientSource = readFileSync(join(projectRoot, "lib/data/data-api-client.ts"), "utf8")
+    expect(dataClientSource).not.toMatch(/document\.cookie|localStorage|sessionStorage|authorization|userId/i)
   })
 
   it("has no client caller for the retired sign-out endpoint", () => {

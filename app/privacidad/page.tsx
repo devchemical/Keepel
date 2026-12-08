@@ -66,7 +66,7 @@ export default function PrivacyPage() {
             <div>
               <dt className="text-foreground font-medium">Última actualización</dt>
               <dd>
-                <time dateTime="2026-07-22">22 de julio de 2026</time>
+                <time dateTime="2026-12-08">8 de diciembre de 2026</time>
               </dd>
             </div>
           </dl>
@@ -123,13 +123,13 @@ export default function PrivacyPage() {
               <li>
                 <strong className="text-foreground">Cuenta y autenticación:</strong> nombre, correo electrónico,
                 identificador interno, proveedor de acceso y fechas relacionadas con la cuenta. Si utilizas contraseña,
-                Supabase Auth la procesa para autenticarte; Keepel no la almacena en texto legible.
+                Keepel solo guarda un hash irreversible para autenticarte; nunca la almacena en texto legible.
               </li>
               <li>
                 <strong className="text-foreground">Acceso con Google:</strong> identificador de Google, nombre y correo
                 asociados a los permisos básicos <code>openid</code>, <code>email</code> y <code>profile</code>. Google
-                y Supabase pueden incluir otros campos básicos del perfil, como imagen o configuración regional, aunque
-                Keepel utiliza actualmente el nombre, el correo y el identificador para el acceso.
+                puede incluir otros campos básicos del perfil, como imagen o configuración regional, aunque Keepel
+                utiliza actualmente el nombre, el correo y el identificador para el acceso.
               </li>
               <li>
                 <strong className="text-foreground">Vehículos:</strong> marca, modelo, año, color, kilometraje y, cuando
@@ -224,16 +224,12 @@ export default function PrivacyPage() {
             </p>
             <ul className="text-muted-foreground list-disc space-y-3 pl-6 leading-7">
               <li>
-                <strong className="text-foreground">Infraestructura propia en España:</strong> aplicación y registros
-                técnicos.
+                <strong className="text-foreground">Infraestructura propia en España:</strong> aplicación,
+                autenticación, base de datos y registros técnicos.
               </li>
               <li>
-                <strong className="text-foreground">Supabase Cloud, Frankfurt:</strong> autenticación, base de datos y
-                correo transaccional. Consulta su{" "}
-                <a href="https://supabase.com/downloads/docs/Supabase%2BDPA%2B260601.pdf" className={linkClassName}>
-                  acuerdo de tratamiento
-                </a>
-                .
+                <strong className="text-foreground">Proveedor de correo transaccional:</strong> recibe tu nombre y tu
+                correo electrónico únicamente para enviarte el mensaje de confirmación de la cuenta.
               </li>
               <li>
                 <strong className="text-foreground">Upstash, Frankfurt:</strong> limitación de intentos. Recibe
@@ -265,7 +261,7 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className={paragraphClassName}>
-              Aunque los datos principales de Supabase y Upstash se alojan en Frankfurt, estos proveedores, Cloudflare o
+              Aunque los datos de limitación de intentos de Upstash se alojan en Frankfurt, este proveedor, Cloudflare o
               sus subencargados pueden realizar tratamientos fuera del EEE. Cuando corresponde, se utilizan decisiones
               de adecuación, cláusulas contractuales tipo y medidas complementarias. La ubicación principal en la UE no
               implica que toda operación técnica ocurra exclusivamente dentro del EEE.
@@ -321,25 +317,25 @@ export default function PrivacyPage() {
                   </tr>
                   <tr>
                     <td className="border-border border-b px-4 py-3 font-mono text-xs">
-                      sb-&lt;proyecto&gt;-auth-token[.*]
+                      [__Secure-]keepel.session_token
                     </td>
                     <td className="border-border border-b px-4 py-3">
-                      Mantener y renovar la sesión autenticada de Supabase.
+                      Mantener la sesión autenticada. Solo contiene una referencia opaca y firmada a la sesión.
                     </td>
                     <td className="border-border border-b px-4 py-3">
-                      Hasta 400 días; la sesión efectiva puede expirar antes
+                      30 días desde la última renovación; se elimina al cerrar sesión
                     </td>
-                    <td className="border-border border-b px-4 py-3">Necesaria, Supabase</td>
+                    <td className="border-border border-b px-4 py-3">Necesaria, propia</td>
                   </tr>
                   <tr>
                     <td className="border-border border-b px-4 py-3 font-mono text-xs">
-                      sb-&lt;proyecto&gt;-auth-token-code-verifier
+                      [__Secure-]keepel.oauth_state
                     </td>
                     <td className="border-border border-b px-4 py-3">
                       Proteger el intercambio PKCE durante el acceso con Google.
                     </td>
                     <td className="border-border border-b px-4 py-3">10 minutos; se elimina al completar el flujo</td>
-                    <td className="border-border border-b px-4 py-3">Necesaria, Supabase</td>
+                    <td className="border-border border-b px-4 py-3">Necesaria, propia</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3 font-mono text-xs">Cookies condicionales de Cloudflare</td>

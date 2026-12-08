@@ -1,0 +1,115 @@
+import type { Queryable } from "@/lib/db/user-transaction"
+import type { DataApiArgs, DataApiRequest } from "@/lib/data/data-api-contract"
+
+/**
+ * SQL for every Data API operation. It runs inside `withUserTransaction`, so `auth.uid()` is the
+ * verified account; explicit owner filters keep plans index-friendly and RLS stays defense in depth.
+ * Rows are serialized by Postgres (`to_jsonb`) so dates, timestamps and numerics keep the JSON shapes
+ * the browser contracts already validate.
+ */
+const VEHICLE_FIELDS = "id,user_id,make,model,year,license_plate,vin,color,mileage,created_at,updated_at"
+const HISTORY_FIELDS = "id,user_id,vehicle_id,type,description,cost,mileage,service_date,notes,created_at,updated_at"
+const SCHEDULE_FIELDS =
+  "id,user_id,vehicle_id,type,description,scheduled_date,scheduled_mileage,status,notes,completed_record_id,created_at,updated_at"
+
+async function jsonRows(db: Queryable, sql: string, values: unknown[] = [], order = "") {
+  const result = await db.query<{ rows: unknown[] }>(
+    `SELECT coalesce(jsonb_agg(to_jsonb(r) ${order}), '[]'::jsonb) AS rows FROM (${sql}) r`,
+    values
+  )
+  return result.rows[0]?.rows ?? []
+}
+
+async function jsonValue(db: Queryable, sql: string, values: unknown[]) {
+  const result = await db.query<{ value: unknown }>(`SELECT (${sql}) AS value`, values)
+  return result.rows[0]?.value ?? null
+}
+
+function readHistory(db: Queryable, { vehicleId, cursor, limit }: DataApiArgs<"history">) {
+  const values: unknown[] = [limit]
+  let filters = ""
+  if (vehicleId) {
+    values.push(vehicleId)
+    filters += ` AND vehicle_id = $${values.length}`
+  }
+  if (cursor) {
+    values.push(cursor.service_date, cursor.id)
+    const day = `$${values.length - 1}::date`
+    const id = `$${values.length}::uuid`
+    // Lexicographic descending keyset: dates alone would skip tied records.
+    filters += ` AND (service_date < ${day} OR (service_date = ${day} AND id < ${id}))`
+  }
+  return jsonRows(
+    db,
+    `SELECT ${HISTORY_FIELDS} FROM public.maintenance_records
+     WHERE user_id = auth.uid()${filters} ORDER BY service_date DESC, id DESC LIMIT $1`,
+    values,
+    "ORDER BY r.service_date DESC, r.id DESC"
+  )
+}
+
+async function readTotals(db: Queryable, vehicleId: string | undefined) {
+  const result = await db.query<{ totals: unknown }>(
+    "SELECT to_jsonb(t) AS totals FROM public.maintenance_totals($1::uuid) t",
+    [vehicleId ?? null]
+  )
+  return result.rows[0]?.totals ?? null
+}
+
+/** SQL NULL, not JSON `null`, keeps receipt request identities stable for absent arguments. */
+function jsonArgument(value: unknown) {
+  return value === undefined || value === null ? null : JSON.stringify(value)
+}
+
+export async function runDataOperation(db: Queryable, request: DataApiRequest): Promise<unknown> {
+  switch (request.op) {
+    case "snapshot": {
+      const vehicles = await jsonRows(db, `SELECT ${VEHICLE_FIELDS} FROM public.vehicles WHERE user_id = auth.uid()`)
+      const maintenanceRecords = await readHistory(db, { limit: 5 })
+      const scheduledServices = await jsonRows(
+        db,
+        `SELECT ${SCHEDULE_FIELDS} FROM public.scheduled_services WHERE user_id = auth.uid() AND status = 'pending'`,
+        [],
+        "ORDER BY r.id"
+      )
+      const totals = await readTotals(db, undefined)
+      return { vehicles, maintenanceRecords, scheduledServices, totals }
+    }
+    case "history":
+      return readHistory(db, request.args)
+    case "maintenance_totals":
+      return readTotals(db, request.args.p_vehicle_id)
+    case "completed_forecast": {
+      const [forecast] = await jsonRows(
+        db,
+        `SELECT type, scheduled_date FROM public.scheduled_services
+         WHERE user_id = auth.uid() AND completed_record_id = $1 AND status = 'completed' LIMIT 1`,
+        [request.args.recordId]
+      )
+      return forecast ?? null
+    }
+    case "mutate_data": {
+      const { p_operation_id, p_action, p_id, p_values } = request.args
+      return jsonValue(db, "public.mutate_data($1, $2, $3, $4::jsonb)", [
+        p_operation_id,
+        p_action,
+        p_id,
+        JSON.stringify(p_values),
+      ])
+    }
+    case "get_data_operation":
+      return jsonValue(db, "public.get_data_operation($1)", [request.args.p_operation_id])
+    case "create_maintenance_batch": {
+      const { p_operation_id, p_vehicle_id, p_today, p_batch, p_completion } = request.args
+      return jsonValue(db, "public.create_maintenance_batch($1, $2, $3, $4::jsonb, $5::jsonb)", [
+        p_operation_id,
+        p_vehicle_id,
+        p_today,
+        jsonArgument(p_batch),
+        jsonArgument(p_completion),
+      ])
+    }
+    case "get_maintenance_batch_operation":
+      return jsonValue(db, "public.get_maintenance_batch_operation($1)", [request.args.p_operation_id])
+  }
+}

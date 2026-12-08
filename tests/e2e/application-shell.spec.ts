@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { resetControlledServices } from "./support/controlled-services-config"
+import { routeDataOperation } from "./support/data-api-routes"
 
 const vehicleId = "00000000-0000-4000-8000-000000000093"
 const historyPath = `/vehicles/${vehicleId}/maintenance`
@@ -19,7 +20,7 @@ async function horizontalOverflow(page: Page) {
 }
 
 test.beforeEach(async ({ request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
 })
 
 test("public and guest surfaces stay outside the authenticated shell", async ({ page }) => {
@@ -81,7 +82,7 @@ test("a private view keeps the shell while its data loads", async ({ page }) => 
   const vehiclesHeld = new Promise<void>((resolve) => {
     releaseVehicles = resolve
   })
-  await page.route("**/rest/v1/vehicles?**", async (route) => {
+  await routeDataOperation(page, "snapshot", async (route) => {
     await vehiclesHeld
     await route.continue()
   })

@@ -1,7 +1,9 @@
-import { handleAuthProxyRequest } from "@/lib/supabase/proxy"
+import { createAuthProxy } from "@/lib/auth/proxy"
+import { createBetterAuthProxyAdapter } from "@/lib/auth/better-auth-proxy-adapter"
 
-export const proxy = handleAuthProxyRequest
+export const proxy = createAuthProxy(createBetterAuthProxyAdapter)
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // API routes authenticate themselves; the proxy only guards page navigation.
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 }

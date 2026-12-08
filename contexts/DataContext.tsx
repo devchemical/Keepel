@@ -6,7 +6,7 @@ import React, { createContext, useContext, useEffect, useReducer, useState, useC
 import { readPendingCommands, writePendingCommands, freezePendingCommand } from "@/lib/data/pending-operations"
 import {
   readDataSnapshot,
-  maintenanceHistoryQuery,
+  readMaintenanceHistory,
   readMaintenanceTotals,
   readCompletedForecast,
   HISTORY_PAGE_SIZE,
@@ -27,9 +27,9 @@ import {
 } from "@/lib/data/snapshot-machine"
 import { snapshotLoadError } from "@/lib/data/snapshot-messages"
 import { useAuthProjection } from "./AuthProjectionContext"
-import { useSupabase } from "./SupabaseContext"
+import { useDataApi } from "./DataApiContext"
 import { AUTH_STATE_STATUS } from "@/lib/auth/contracts"
-import type { Tables } from "@/lib/supabase/database.types"
+import type { Tables } from "@/lib/db/database.types"
 import type { ScheduledServiceValues } from "@/lib/data/scheduled-command"
 import { isPendingScheduledService, type ScheduledServiceStatus } from "@/lib/data/scheduled-service-lifecycle"
 import {
@@ -181,7 +181,7 @@ export function DataProvider({ children }: DataProviderProps) {
   const [scheduledServices, setScheduledServices] = useState<ScheduledService[]>([])
   const [snapshotState, dispatchSnapshot] = useReducer(transitionSnapshot, INITIAL_SNAPSHOT_STATE)
 
-  const supabase = useSupabase()
+  const dataApi = useDataApi()
   const [pendingOperations, setPendingOperations] = useState<PendingDataOperation[]>([])
   const deletedVehicles = React.useRef(new Set<string>())
   const pendingRef = React.useRef<PendingDataOperation[]>([])
@@ -212,31 +212,26 @@ export function DataProvider({ children }: DataProviderProps) {
       try {
         const requestedHistory = requestedHistoryOf(historyRef.current)
         const [snapshot, historyResult] = await Promise.all([
-          readDataSnapshot(supabase, currentUserId),
+          readDataSnapshot(dataApi),
           requestedHistory
             ? Promise.all([
-                maintenanceHistoryQuery(
-                  supabase,
-                  currentUserId,
+                readMaintenanceHistory(
+                  dataApi,
                   requestedHistory.vehicleId,
                   requestedHistory.cursors.at(-1),
                   HISTORY_PAGE_SIZE + 1
-                )
-                  .abortSignal(AbortSignal.timeout(15000))
-                  .retry(false),
-                readMaintenanceTotals(supabase, requestedHistory.vehicleId),
+                ),
+                readMaintenanceTotals(dataApi, requestedHistory.vehicleId),
               ])
             : null,
         ])
-        if (historyResult?.[0].error || (historyResult && !historyResult[0].data))
-          throw new Error("History unavailable")
         const freshness = requestFreshness(scope.current, token)
         if (freshness !== "current") {
           dispatchSnapshot({ type: "LOAD_SUCCEEDED", freshness })
           return
         }
         setTotals(snapshot.totals)
-        const historyRows = historyResult?.[0].data ?? []
+        const historyRows = historyResult?.[0] ?? []
         updateHistory({
           type: "LOADED",
           request: requestedHistory,
@@ -256,7 +251,7 @@ export function DataProvider({ children }: DataProviderProps) {
         dispatchSnapshot({ type: "LOAD_FAILED", freshness: requestFreshness(scope.current, token) })
       }
     },
-    [supabase, updateHistory]
+    [dataApi, updateHistory]
   )
   const refreshAll = useCallback(async () => {
     if (userId) await loadAllForUser(userId)
@@ -374,7 +369,7 @@ export function DataProvider({ children }: DataProviderProps) {
         return { status: "unknown", operationId }
       const owner = scope.current
       advanceOperation(operationId, { type: "CHECK" })
-      const outcome = await queryDataOperation(supabase, userId, operation.command)
+      const outcome = await queryDataOperation(dataApi, userId, operation.command)
       if (scope.current !== owner) return { status: "blocked", reason: "session-changed" }
       if (outcome.status === "success") {
         acceptDataReceipt(outcome.receipt)
@@ -385,7 +380,7 @@ export function DataProvider({ children }: DataProviderProps) {
       advanceOperation(operationId, { type: "NO_PROOF" })
       return { status: "unknown", operationId }
     },
-    [userId, supabase, advanceOperation, acceptDataReceipt, refreshAll]
+    [userId, dataApi, advanceOperation, acceptDataReceipt, refreshAll]
   )
 
   // CRUD policy (OPERATION_POLICY.crud): sends even if the journal write fails and is never checked
@@ -397,7 +392,7 @@ export function DataProvider({ children }: DataProviderProps) {
       const { operationId } = command
       const owner = scope.current
       owner.revision++
-      const outcome = await executeDataCommand(supabase, accountId, command)
+      const outcome = await executeDataCommand(dataApi, accountId, command)
       if (scope.current !== owner) return { status: "blocked", reason: "session-changed" }
       if (outcome.status === "unknown") {
         advanceOperation(operationId, { type: "NO_PROOF" })
@@ -412,7 +407,7 @@ export function DataProvider({ children }: DataProviderProps) {
       void refreshAll()
       return { status: "confirmed" }
     },
-    [supabase, advanceOperation, acceptDataReceipt, refreshAll]
+    [dataApi, advanceOperation, acceptDataReceipt, refreshAll]
   )
 
   const mutate = useCallback(
@@ -495,10 +490,9 @@ export function DataProvider({ children }: DataProviderProps) {
       const owner = scope.current
       advanceOperation(command.operationId, { type: "CHECK" })
       try {
-        const { data, error } = await supabase
-          .rpc("get_maintenance_batch_operation", { p_operation_id: command.operationId })
-          .abortSignal(AbortSignal.timeout(15000))
-          .retry(false)
+        const { data, error } = await dataApi.call("get_maintenance_batch_operation", {
+          p_operation_id: command.operationId,
+        })
         if (scope.current !== owner) return { status: "blocked", reason: "session-changed" }
         const receipt = !error && readMaintenanceReceipt(data, command, userId)
         if (receipt) {
@@ -513,7 +507,7 @@ export function DataProvider({ children }: DataProviderProps) {
       advanceOperation(command.operationId, { type: "NO_PROOF" })
       return { status: "unknown", operationId: command.operationId }
     },
-    [userId, writeBlocked, supabase, acceptMaintenanceReceipt, advanceOperation]
+    [userId, writeBlocked, dataApi, acceptMaintenanceReceipt, advanceOperation]
   )
 
   const createMaintenanceBatch = useCallback(
@@ -553,10 +547,7 @@ export function DataProvider({ children }: DataProviderProps) {
       }
       owner.revision++
       try {
-        const { data, error } = await supabase
-          .rpc("create_maintenance_batch", maintenanceRpcArgs(command))
-          .abortSignal(AbortSignal.timeout(15000))
-          .retry(false)
+        const { data, error } = await dataApi.call("create_maintenance_batch", maintenanceRpcArgs(command))
         if (scope.current !== owner) return { status: "blocked", reason: "session-changed" }
         const receipt = !error && readMaintenanceReceipt(data, command, userId)
         if (receipt || isConfirmedRejection(error)) {
@@ -575,7 +566,7 @@ export function DataProvider({ children }: DataProviderProps) {
     [
       userId,
       writeBlocked,
-      supabase,
+      dataApi,
       acceptMaintenanceReceipt,
       reconcileMaintenanceBatch,
       publishPending,
@@ -621,14 +612,14 @@ export function DataProvider({ children }: DataProviderProps) {
     async (recordId: string) => {
       if (!userId) return null
       try {
-        const forecast = await readCompletedForecast(supabase, userId, recordId)
+        const forecast = await readCompletedForecast(dataApi, recordId)
         // A result read for a previous account is not this account's.
         return scope.current.userId === userId ? forecast : null
       } catch {
         return null
       }
     },
-    [supabase, userId]
+    [dataApi, userId]
   )
 
   useEffect(() => {

@@ -16,16 +16,19 @@ import { createTemporarilyUnavailableError } from "@/lib/auth/temporarily-unavai
 import { createLogoutCommand, type LogoutResult } from "@/lib/auth/logout"
 import { getCurrentUser, requireCurrentUser } from "@/lib/auth/server"
 import { createSignupCommand } from "@/lib/auth/signup"
-import { createSupabasePasswordLoginAuthAdapter } from "@/lib/auth/supabase-password-login-adapter"
-import { createSupabaseLogoutAuthAdapter } from "@/lib/auth/supabase-logout-adapter"
-import { createSupabaseSignupAuthAdapter } from "@/lib/auth/supabase-signup-adapter"
+import { auth } from "@/lib/auth/better-auth"
+import { createBetterAuthLogoutAdapter } from "@/lib/auth/better-auth-logout-adapter"
+import { createBetterAuthPasswordLoginAdapter } from "@/lib/auth/better-auth-password-login-adapter"
+import { createBetterAuthSignupAdapter } from "@/lib/auth/better-auth-signup-adapter"
 import { loginRateLimiter, signupRateLimiter } from "@/lib/ratelimit"
 import { readClientIp } from "@/lib/security/client-ip"
 import { createRateLimitIdentifier } from "@/lib/security/rate-limit-identifier"
-import { createClient } from "@/lib/supabase/server"
+import { resolveAppOrigin } from "@/lib/http/app-origin"
 
 const passwordLogin = createPasswordLoginCommand({
-  authAdapter: createSupabasePasswordLoginAuthAdapter(createClient),
+  authAdapter: createBetterAuthPasswordLoginAdapter(async (body) =>
+    auth.api.signInEmail({ body, headers: await headers() })
+  ),
   rateLimitAdapter: {
     async isAllowed({ email, clientIp }) {
       const [emailLimit, ipLimit] = await Promise.all([
@@ -40,12 +43,12 @@ const passwordLogin = createPasswordLoginCommand({
 })
 
 const logout = createLogoutCommand({
-  authAdapter: createSupabaseLogoutAuthAdapter(createClient),
+  authAdapter: createBetterAuthLogoutAdapter(async () => auth.api.signOut({ headers: await headers() })),
   requireCurrentUser,
 })
 
 const signup = createSignupCommand({
-  authAdapter: createSupabaseSignupAuthAdapter(createClient),
+  authAdapter: createBetterAuthSignupAdapter(async (body) => auth.api.signUpEmail({ body, headers: await headers() })),
   rateLimitAdapter: {
     async isAllowed({ email, clientIp }) {
       const ipLimit = await signupRateLimiter.limit(createRateLimitIdentifier("signup-ip", clientIp))
@@ -130,10 +133,11 @@ export async function signupAction(_previousResult: SignUpResult | null, formDat
       confirmPassword: formData.get("confirmPassword"),
       fullName: formData.get("fullName"),
       clientIp: readClientIp(headersList),
-      emailRedirectTo:
-        process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
-        process.env.NEXT_PUBLIC_SUPABASE_REDIRECT_URL ||
-        "http://localhost:3000/",
+      // The verification link signs the user in and returns through the shared callback.
+      emailRedirectTo: new URL(
+        "/auth/callback?next=%2Fvehicles",
+        resolveAppOrigin("http://localhost:3000/")
+      ).toString(),
     })
   } catch {
     return {

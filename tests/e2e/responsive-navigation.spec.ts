@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { resetControlledServices } from "./support/controlled-services-config"
 
 const vehicleId = "00000000-0000-4000-8000-000000000093"
 const historyPath = `/vehicles/${vehicleId}/maintenance`
@@ -30,9 +30,7 @@ test.describe("phone width with touch", () => {
     page,
     request,
   }) => {
-    await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-      data: { maintenance: true, maintenanceSchedule: true, vehicleMileage: 168420 },
-    })
+    await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true, vehicleMileage: 168420 })
     await loginOnPhone(page)
     await expect(page.getByText("Próximos Servicios", { exact: true })).toBeVisible()
     expect(await horizontalOverflow(page)).toBe(0)
@@ -53,7 +51,7 @@ test.describe("phone width with touch", () => {
   })
 
   test("the dashboard vehicle row opens that vehicle's history", async ({ page, request }) => {
-    await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+    await resetControlledServices(request, { maintenance: true })
     await loginOnPhone(page)
     await rejectAnalytics(page)
     await page.getByRole("link", { name: /Synthetic Maintenance/ }).tap()
@@ -65,7 +63,7 @@ test.describe("tablet width with touch", () => {
   test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true })
 
   test("the compact rail replaces the drawer and navigates on tap", async ({ page, request }) => {
-    await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+    await resetControlledServices(request, { maintenance: true })
     await loginWithPassword(page)
     await expect(page.getByRole("button", { name: "Abrir navegación" })).toBeHidden()
     const navigation = page.getByRole("navigation", { name: "Navegación principal" })

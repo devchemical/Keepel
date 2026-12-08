@@ -14,7 +14,7 @@ This runbook supports the public commitments in `/privacidad`. It is an operatio
 
 Prepare a JSON or CSV bundle containing only the requester's data:
 
-- Supabase Auth account metadata and profile data.
+- Account data from `auth."user"` (name, email, verification state, dates) and linked sign-in providers from `auth."account"` (provider and dates only; never password hashes or tokens).
 - Vehicles.
 - Maintenance records.
 - Scheduled services.
@@ -24,15 +24,15 @@ Review the export for data belonging to another account before delivery. Deliver
 
 ## Rectification
 
-Confirm the field to correct, update the authoritative Supabase record, and verify that related projections display the new value. Authentication-email changes must follow Supabase's verified-email flow.
+Confirm the field to correct, update the authoritative row in the self-hosted database (`auth."user"` for name or email), and verify that related projections display the new value. An email change must leave the account unverified (`"emailVerified" = false`) until the new address confirms it.
 
 ## Account and data deletion
 
 1. Confirm the request from the account email.
 2. Record the deletion deadline, no later than 30 days after verification.
 3. Export data first only when the requester also asks for portability.
-4. Delete the Supabase Auth user using an authorized administrative process.
-5. Verify cascaded removal from `profiles`, `vehicles`, `maintenance_records`, and `scheduled_services`.
+4. Delete the row in `auth."user"` with the database owner connection, as an authorized administrative process.
+5. Verify cascaded removal from `auth."session"`, `auth."account"`, `vehicles`, `maintenance_records`, `scheduled_services`, and the receipts in `keepel_private`.
 6. Confirm that no identified OpenPanel profile exists; analytics is anonymous by design.
 7. Record the deletion completion date and notify the requester.
 8. Do not restore deleted account data from backup except for disaster recovery. Restored data must re-enter the deletion queue.

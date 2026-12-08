@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest"
 const projectRoot = fileURLToPath(new URL("../../..", import.meta.url))
 const expectedConsentError = "KEEPEL_CONSENT_SIGNING_SECRET must be defined and contain at least 32 characters."
 const expectedRateLimitError = "Rate-limit server environment is not configured."
+const expectedServerError = "Database and authentication environment is not configured."
 const validServerEnvironment = {
+  BETTER_AUTH_SECRET: "better-auth-secret-that-is-at-least-32-characters",
+  DATABASE_URL: "postgres://keepel_app:secret@db:5432/keepel",
   KEEPEL_CONSENT_SIGNING_SECRET: "consent-secret-that-is-long-enough",
   KEEPEL_RATE_LIMIT_HMAC_SECRET: "rate-limit-secret-that-is-at-least-32-characters",
   UPSTASH_REDIS_REST_TOKEN: "redis-token",
@@ -65,6 +68,24 @@ describe("Next rate-limit configuration", () => {
 
     expect(result.status).not.toBe(0)
     expect(output).toContain(expectedRateLimitError)
+
+    if (value) {
+      expect(output).not.toContain(value)
+    }
+  })
+})
+
+describe("Next database and authentication configuration", () => {
+  it.each([
+    ["DATABASE_URL", undefined],
+    ["BETTER_AUTH_SECRET", undefined],
+    ["BETTER_AUTH_SECRET", "too-short"],
+  ] as const)("fails while loading when %s is invalid", (name, value) => {
+    const result = importNextConfig({ [name]: value })
+    const output = `${result.stdout}${result.stderr}`
+
+    expect(result.status).not.toBe(0)
+    expect(output).toContain(expectedServerError)
 
     if (value) {
       expect(output).not.toContain(value)

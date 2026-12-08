@@ -1,43 +1,38 @@
 import { expect, test } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { readStoredData, resetControlledServices } from "./support/controlled-services-config"
+import { commitThenLoseResponse, rejected, routeDataOperation, unavailable } from "./support/data-api-routes"
 
 test("initial query error is distinct from empty and a retry recovers", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
-  await page.route("**/rest/v1/vehicles?**", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } })
-  )
+  await resetControlledServices(request, { maintenance: true })
+  const restoreSnapshot = await routeDataOperation(page, "snapshot", (route) => route.fulfill(unavailable))
   await loginWithPassword(page, "/vehicles")
   await page.waitForURL("**/vehicles")
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toContainText(
     "No se pudieron cargar"
   )
   await expect(page.getByText("No tienes vehículos registrados")).toHaveCount(0)
-  await page.unroute("**/rest/v1/vehicles?**")
+  await restoreSnapshot()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByText("Synthetic Maintenance", { exact: true })).toBeVisible()
 })
 
 test("failed refresh retains visible vehicles and retry replaces the error", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles")
   await expect(page.getByText("Synthetic Maintenance", { exact: true })).toBeVisible()
-  await page.route("**/rest/v1/vehicles?**", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } })
-  )
+  const restoreSnapshot = await routeDataOperation(page, "snapshot", (route) => route.fulfill(unavailable))
   await page.getByRole("button", { name: "Actualizar datos" }).click()
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toBeVisible()
   await expect(page.getByText("Synthetic Maintenance", { exact: true })).toBeVisible()
-  await page.unroute("**/rest/v1/vehicles?**")
+  await restoreSnapshot()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toHaveCount(0)
   await expect(page.getByText("Synthetic Maintenance", { exact: true })).toBeVisible()
 })
 
 test("vehicle identity edits propagate into history, reminders and dashboard", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: { maintenance: true, maintenanceSchedule: true },
-  })
+  await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
   await loginWithPassword(page, "/vehicles")
   await page.getByRole("button", { name: "Acciones de Synthetic Maintenance" }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
@@ -55,13 +50,12 @@ test("a lost vehicle edit response stays unknown, freezes the payload and reconc
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles")
   let attempts = 0
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
+  await routeDataOperation(page, "mutate_data", async (route) => {
     attempts++
-    await route.fetch() // The transaction committed, but its response was lost.
-    await route.fulfill({ status: 503, json: { message: "Lost response" } })
+    await commitThenLoseResponse(route) // The transaction committed, but its response was lost.
   })
   await page.getByRole("button", { name: "Acciones de Synthetic Maintenance" }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
@@ -78,11 +72,9 @@ test("a lost vehicle edit response stays unknown, freezes the payload and reconc
 })
 
 test("a zero-row vehicle update is rejected and never closes as confirmed success", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles")
-  await page.route("**/rest/v1/rpc/mutate_data", (route) =>
-    route.fulfill({ status: 400, json: { code: "P0001", message: "No affected vehicle" } })
-  )
+  await routeDataOperation(page, "mutate_data", (route) => route.fulfill(rejected()))
   await page.getByRole("button", { name: "Acciones de Synthetic Maintenance" }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Editar Vehículo", exact: true })
@@ -99,12 +91,10 @@ test("cancelled scheduled writes remain explicitly unknown until their receipt i
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: { maintenance: true, maintenanceSchedule: true },
-  })
+  await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
   await loginWithPassword(page)
   let attempts = 0
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
+  await routeDataOperation(page, "mutate_data", async (route) => {
     attempts++
     await route.fetch()
     await route.abort("failed")
@@ -121,26 +111,24 @@ test("cancelled scheduled writes remain explicitly unknown until their receipt i
 
 test("vehicle deletion cascades through owned history, reminders and totals", async ({ page, request }) => {
   const vehicleId = "00000000-0000-4000-8000-000000000093"
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: {
-      maintenance: true,
-      maintenanceSchedule: true,
-      records: [
-        {
-          id: "00000000-0000-4000-8000-000000000095",
-          vehicle_id: vehicleId,
-          user_id: "00000000-0000-4000-8000-000000000051",
-          type: "other",
-          description: "Cascade record",
-          cost: 42,
-          mileage: 0,
-          service_date: "2026-01-01",
-          notes: null,
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
-        },
-      ],
-    },
+  await resetControlledServices(request, {
+    maintenance: true,
+    maintenanceSchedule: true,
+    records: [
+      {
+        id: "00000000-0000-4000-8000-000000000095",
+        vehicle_id: vehicleId,
+        user_id: "00000000-0000-4000-8000-000000000051",
+        type: "other",
+        description: "Cascade record",
+        cost: 42,
+        mileage: 0,
+        service_date: "2026-01-01",
+        notes: null,
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ],
   })
   await loginWithPassword(page)
   await expect(page.getByText("Gasto Total", { exact: true }).locator("../..")).toContainText("42,00")
@@ -158,11 +146,15 @@ test("vehicle deletion cascades through owned history, reminders and totals", as
   await expect(page.getByText("Vehículo no disponible.", { exact: false })).toBeVisible()
 })
 
+function renamed(body: { data: { vehicles: Record<string, unknown>[] } }, make: string) {
+  return { data: { ...body.data, vehicles: body.data.vehicles.map((row) => ({ ...row, make })) } }
+}
+
 test("an old in-flight read cannot replace data after an authentication projection transition", async ({
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page)
   await expect(page.getByText("Synthetic Maintenance", { exact: true })).toBeVisible()
   let release!: () => void
@@ -174,16 +166,15 @@ test("an old in-flight read cannot replace data after an authentication projecti
   const held = new Promise<void>((resolve) => {
     started = resolve
   })
-  await page.route("**/rest/v1/vehicles?**", async (route) => {
+  await routeDataOperation(page, "snapshot", async (route) => {
     const response = await route.fetch()
-    const rows = await response.json()
+    const body = await response.json()
     if (first) {
       first = false
       started()
       await gate
-      await route.fulfill({ json: rows.map((row: Record<string, unknown>) => ({ ...row, make: "Previous session" })) })
-    } else
-      await route.fulfill({ json: rows.map((row: Record<string, unknown>) => ({ ...row, make: "Current session" })) })
+      await route.fulfill({ json: renamed(body, "Previous session") })
+    } else await route.fulfill({ json: renamed(body, "Current session") })
   })
   await page.getByRole("button", { name: "Actualizar datos" }).click()
   await held
@@ -197,9 +188,9 @@ test("an old in-flight read cannot replace data after an authentication projecti
   await expect(page.getByText("Current session Maintenance", { exact: true })).toBeVisible()
   const staleResponse = page.waitForResponse(
     async (response) =>
-      response.url().includes("/rest/v1/vehicles?") &&
+      response.url().includes("/api/data") &&
       response.status() === 200 &&
-      (await response.json())[0]?.make === "Previous session"
+      (await response.json()).data?.vehicles?.[0]?.make === "Previous session"
   )
   release()
   await (await staleResponse).finished()
@@ -216,14 +207,14 @@ test("a delayed create is sent once and cancellation of the client wait does not
   request,
 }) => {
   test.setTimeout(45000)
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles/00000000-0000-4000-8000-000000000093/maintenance")
   let release!: () => void
   const gate = new Promise<void>((resolve) => {
     release = resolve
   })
   let attempts = 0
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
+  await routeDataOperation(page, "mutate_data", async (route) => {
     attempts++
     const response = await route.fetch()
     await gate
@@ -238,18 +229,18 @@ test("a delayed create is sent once and cancellation of the client wait does not
   await dialog.getByRole("button", { name: "Programar Servicio", exact: true }).click()
   await expect(dialog.getByRole("status")).toContainText("Resultado pendiente de confirmar", { timeout: 20000 })
   await expect(dialog.getByLabel("Kilometraje Programado")).toBeDisabled()
-  await page.route("**/rest/v1/rpc/get_data_operation", (route) => route.fulfill({ json: null }))
+  const restoreLookup = await routeDataOperation(page, "get_data_operation", (route) =>
+    route.fulfill({ json: { data: null } })
+  )
   await dialog.getByRole("button", { name: "Comprobar resultado" }).click()
   await expect(dialog.getByRole("button", { name: "Comprobar resultado" })).toBeEnabled()
   await expect(dialog.getByRole("status")).toContainText("Resultado pendiente de confirmar")
-  await page.unroute("**/rest/v1/rpc/get_data_operation")
+  await restoreLookup()
   await dialog.getByRole("button", { name: "Comprobar resultado" }).click()
   await expect(dialog).toBeHidden()
   release()
   expect(attempts).toBe(1)
-  expect((await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).schedules).toHaveLength(
-    1
-  )
+  expect((await readStoredData(request)).schedules).toHaveLength(1)
   await page.getByRole("button", { name: "Agregar", exact: true }).click()
   await page.getByRole("menuitem", { name: "Programar Servicio", exact: true }).click()
   await expect(dialog.getByLabel("Kilometraje Programado")).toHaveValue("")
@@ -260,14 +251,14 @@ test("an unresolved create retains its immutable operation across reload and can
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles/00000000-0000-4000-8000-000000000093/maintenance")
   const operationIds: string[] = []
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
-    operationIds.push((route.request().postDataJSON() as { p_operation_id: string }).p_operation_id)
+  await routeDataOperation(page, "mutate_data", async (route, args) => {
+    operationIds.push(String(args.p_operation_id))
     const response = await route.fetch()
     // Only the first response is lost; the write itself reached the database.
-    if (operationIds.length === 1) await route.fulfill({ status: 503, json: { message: "Lost response" } })
+    if (operationIds.length === 1) await route.fulfill(unavailable)
     else await route.fulfill({ response })
   })
   await page.getByRole("button", { name: "Agregar", exact: true }).click()
@@ -289,20 +280,18 @@ test("an unresolved create retains its immutable operation across reload and can
   expect(operationIds).toHaveLength(2)
   expect(operationIds[1]).toBe(operationIds[0])
   expect(reference).toContain(operationIds[0])
-  expect((await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).schedules).toHaveLength(
-    1
-  )
+  expect((await readStoredData(request)).schedules).toHaveLength(1)
 })
 
 test("a lost CRUD request is replayed explicitly from its editor once and writes exactly one row", async ({
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles/00000000-0000-4000-8000-000000000093/maintenance")
   const operationIds: string[] = []
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
-    operationIds.push((route.request().postDataJSON() as { p_operation_id: string }).p_operation_id)
+  await routeDataOperation(page, "mutate_data", async (route, args) => {
+    operationIds.push(String(args.p_operation_id))
     // The first request never reaches the database.
     if (operationIds.length === 1) await route.abort("failed")
     else await route.continue()
@@ -324,9 +313,7 @@ test("a lost CRUD request is replayed explicitly from its editor once and writes
   await dialog.getByRole("button", { name: "Reintentar misma operación", exact: true }).click()
   await expect(dialog).toBeHidden()
   expect(operationIds).toEqual([operationIds[0], operationIds[0]])
-  expect((await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).schedules).toHaveLength(
-    1
-  )
+  expect((await readStoredData(request)).schedules).toHaveLength(1)
   await page.getByRole("button", { name: "Agregar", exact: true }).click()
   await page.getByRole("menuitem", { name: "Programar Servicio", exact: true }).click()
   await expect(dialog.getByLabel("Kilometraje Programado")).toHaveValue("")
@@ -337,17 +324,16 @@ test("a rejected CRUD replay returns its editor to editing with the draft and th
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
-  const read = async () =>
-    (await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).schedules as unknown[]
+  await resetControlledServices(request, { maintenance: true })
+  const read = async () => (await readStoredData(request)).schedules as unknown[]
   const before = (await read()).length
   await loginWithPassword(page, "/vehicles/00000000-0000-4000-8000-000000000093/maintenance")
   const operationIds: string[] = []
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
-    operationIds.push((route.request().postDataJSON() as { p_operation_id: string }).p_operation_id)
+  await routeDataOperation(page, "mutate_data", async (route, args) => {
+    operationIds.push(String(args.p_operation_id))
     // The first request never reaches the database; the replay is rejected by it.
     if (operationIds.length === 1) await route.abort("failed")
-    else await route.fulfill({ status: 400, json: { code: "P0001", message: "Controlled rejection" } })
+    else await route.fulfill(rejected())
   })
   await page.getByRole("button", { name: "Agregar", exact: true }).click()
   await page.getByRole("menuitem", { name: "Programar Servicio", exact: true }).click()
@@ -375,14 +361,14 @@ test("a rejected CRUD replay returns its editor to editing with the draft and th
 })
 
 test("a rejected CRUD replay from the standalone recovery panel is explained by a toast", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles/00000000-0000-4000-8000-000000000093/maintenance")
   const operationIds: string[] = []
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
-    operationIds.push((route.request().postDataJSON() as { p_operation_id: string }).p_operation_id)
+  await routeDataOperation(page, "mutate_data", async (route, args) => {
+    operationIds.push(String(args.p_operation_id))
     // The first request never reaches the database; the replay is rejected by it.
     if (operationIds.length === 1) await route.abort("failed")
-    else await route.fulfill({ status: 400, json: { code: "P0001", message: "Controlled rejection" } })
+    else await route.fulfill(rejected())
   })
   await page.getByRole("button", { name: "Agregar", exact: true }).click()
   await page.getByRole("menuitem", { name: "Programar Servicio", exact: true }).click()
@@ -411,25 +397,23 @@ test("maintenance editing preserves zero and NULL, then deletion updates the own
   request,
 }) => {
   const vehicleId = "00000000-0000-4000-8000-000000000093"
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-    data: {
-      maintenance: true,
-      records: [
-        {
-          id: "00000000-0000-4000-8000-000000000095",
-          vehicle_id: vehicleId,
-          user_id: "00000000-0000-4000-8000-000000000051",
-          type: "other",
-          description: "Before edit",
-          notes: "Before note",
-          cost: 42,
-          mileage: 100,
-          service_date: "2026-01-01",
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
-        },
-      ],
-    },
+  await resetControlledServices(request, {
+    maintenance: true,
+    records: [
+      {
+        id: "00000000-0000-4000-8000-000000000095",
+        vehicle_id: vehicleId,
+        user_id: "00000000-0000-4000-8000-000000000051",
+        type: "other",
+        description: "Before edit",
+        notes: "Before note",
+        cost: 42,
+        mileage: 100,
+        service_date: "2026-01-01",
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ],
   })
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await page.getByRole("button", { name: "Acciones del mantenimiento Otro" }).click()
@@ -441,17 +425,19 @@ test("maintenance editing preserves zero and NULL, then deletion updates the own
   await dialog.getByLabel("Notas Adicionales", { exact: true }).fill("")
   await dialog.getByRole("button", { name: "Actualizar Mantenimiento", exact: true }).click()
   await expect(dialog).toBeHidden()
-  const saved = await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
+  const saved = await readStoredData(request)
   expect(saved.records[0]).toMatchObject({ description: null, notes: null, cost: 0, mileage: 0 })
   await expect(page.getByText("0 km", { exact: true })).toHaveCount(2) // vehicle header and history
   await page.getByRole("button", { name: "Acciones del mantenimiento Otro" }).click()
   await page.getByRole("menuitem", { name: "Eliminar", exact: true }).click()
   const confirmation = page.getByRole("dialog", { name: "Eliminar Registro de Mantenimiento", exact: true })
-  const response = page.waitForResponse("**/rest/v1/rpc/mutate_data")
+  const response = page.waitForResponse(
+    (candidate) => candidate.url().endsWith("/api/data") && candidate.request().postDataJSON()?.op === "mutate_data"
+  )
   await confirmation.getByRole("button", { name: "Eliminar Registro", exact: true }).click()
   await response
   await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toBeVisible()
-  expect((await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()).records).toEqual([])
+  expect((await readStoredData(request)).records).toEqual([])
 })
 
 for (const kind of ["vehicle", "maintenance"] as const) {
@@ -460,33 +446,29 @@ for (const kind of ["vehicle", "maintenance"] as const) {
     request,
   }) => {
     const vehicleId = "00000000-0000-4000-8000-000000000093"
-    await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, {
-      data: {
-        maintenance: true,
-        records:
-          kind === "maintenance"
-            ? [
-                {
-                  id: "00000000-0000-4000-8000-000000000095",
-                  vehicle_id: vehicleId,
-                  user_id: "00000000-0000-4000-8000-000000000051",
-                  type: "other",
-                  description: "Retained record",
-                  notes: null,
-                  cost: 0,
-                  mileage: 0,
-                  service_date: "2026-01-01",
-                  created_at: "2026-01-01T00:00:00Z",
-                  updated_at: "2026-01-01T00:00:00Z",
-                },
-              ]
-            : [],
-      },
+    await resetControlledServices(request, {
+      maintenance: true,
+      records:
+        kind === "maintenance"
+          ? [
+              {
+                id: "00000000-0000-4000-8000-000000000095",
+                vehicle_id: vehicleId,
+                user_id: "00000000-0000-4000-8000-000000000051",
+                type: "other",
+                description: "Retained record",
+                notes: null,
+                cost: 0,
+                mileage: 0,
+                service_date: "2026-01-01",
+                created_at: "2026-01-01T00:00:00Z",
+                updated_at: "2026-01-01T00:00:00Z",
+              },
+            ]
+          : [],
     })
     await loginWithPassword(page, kind === "vehicle" ? "/vehicles" : `/vehicles/${vehicleId}/maintenance`)
-    await page.route("**/rest/v1/rpc/mutate_data", (route) =>
-      route.fulfill({ status: 400, json: { code: "P0001", message: "No affected row" } })
-    )
+    await routeDataOperation(page, "mutate_data", (route) => route.fulfill(rejected()))
     await page
       .getByRole("button", {
         name: kind === "vehicle" ? "Acciones de Synthetic Maintenance" : "Acciones del mantenimiento Otro",
@@ -511,7 +493,7 @@ test("the first vehicle create keeps its editor and immutable payload while its 
   page,
   request,
 }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true, emptyVehicles: true } })
+  await resetControlledServices(request, { maintenance: true, emptyVehicles: true })
   await loginWithPassword(page, "/vehicles")
   // The consent banner overlays the empty-state action until a choice is made.
   await page.getByRole("button", { name: "Rechazar analítica" }).click()
@@ -523,10 +505,9 @@ test("the first vehicle create keeps its editor and immutable payload while its 
   await page.getByRole("option", { name: String(new Date().getFullYear()), exact: true }).click()
   await dialog.getByLabel("Kilometraje Actual", { exact: true }).fill("0")
   let attempts = 0
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
+  await routeDataOperation(page, "mutate_data", async (route) => {
     attempts++
-    await route.fetch()
-    await route.fulfill({ status: 503, json: { message: "Lost response" } })
+    await commitThenLoseResponse(route)
   })
   await dialog.getByRole("button", { name: "Agregar Vehículo", exact: true }).click()
   await expect(dialog.getByRole("status")).toContainText("Resultado pendiente de confirmar")

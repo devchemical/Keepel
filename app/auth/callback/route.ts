@@ -6,16 +6,16 @@ import { recordAnonymousAnalytics } from "@/lib/analytics/anonymous-analytics"
 import { AUTH_INVALIDATION_SEARCH_PARAM } from "@/lib/auth/auth-invalidation"
 import { OAUTH_ERROR_CODE } from "@/lib/auth/contracts"
 import { createOAuthErrorRedirect, sanitizeInternalRedirect } from "@/lib/auth/redirects"
+import { getCurrentUser } from "@/lib/auth/server"
 import { resolveAppOrigin } from "@/lib/http/app-origin"
-import { createClient } from "@/lib/supabase/server"
 
-export interface AuthCallbackExchangeResult {
-  data: { user: unknown | null } | null
-  error: { message: string } | null
-}
-
+/**
+ * Better Auth exchanges the provider code (Google) or the verification token (email) on its own
+ * endpoints and then redirects here, with `error` on failure. This route confirms the resulting
+ * session server-side before announcing it to other tabs.
+ */
 export interface AuthCallbackAdapter {
-  exchangeCodeForSession(code: string): Promise<AuthCallbackExchangeResult>
+  hasSession(): Promise<boolean>
 }
 
 type AuthCallbackAdapterFactory = () => Promise<AuthCallbackAdapter>
@@ -39,7 +39,6 @@ export function createAuthCallbackHandler(
 
     try {
       const { searchParams } = new URL(request.url)
-      const code = searchParams.get("code")
       const providerError = searchParams.get("error")
       const next = sanitizeInternalRedirect(searchParams.get("next"))
 
@@ -49,18 +48,9 @@ export function createAuthCallbackHandler(
         return NextResponse.redirect(createOAuthErrorRedirect(appOrigin, errorCode))
       }
 
-      if (!code) {
-        return NextResponse.redirect(createOAuthErrorRedirect(appOrigin, OAUTH_ERROR_CODE.PROVIDER_ERROR))
-      }
-
       const adapter = await createAdapter()
-      const { data, error: exchangeError } = await adapter.exchangeCodeForSession(code)
 
-      if (exchangeError) {
-        return NextResponse.redirect(createOAuthErrorRedirect(appOrigin, OAUTH_ERROR_CODE.PROVIDER_ERROR))
-      }
-
-      if (!data?.user) {
+      if (!(await adapter.hasSession())) {
         return NextResponse.redirect(createOAuthErrorRedirect(appOrigin, OAUTH_ERROR_CODE.PROVIDER_ERROR))
       }
 
@@ -78,14 +68,10 @@ export function createAuthCallbackHandler(
 }
 
 export const GET = createAuthCallbackHandler(
-  async () => {
-    const supabase = await createClient()
-
-    return {
-      exchangeCodeForSession(code) {
-        return supabase.auth.exchangeCodeForSession(code)
-      },
-    }
-  },
+  async () => ({
+    async hasSession() {
+      return (await getCurrentUser()) !== null
+    },
+  }),
   () => recordAnonymousAnalytics("auth_login_google_succeeded")
 )

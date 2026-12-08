@@ -1,6 +1,6 @@
 import { z } from "zod"
-import type { SupabaseClient } from "@supabase/supabase-js"
-import type { Database } from "@/lib/supabase/database.types"
+import type { DataApi } from "./data-api-client"
+import { CONFIRMED_REJECTION_CODE } from "./data-api-contract"
 import {
   calendarDaySchema,
   nullableCostSchema,
@@ -83,24 +83,17 @@ function readReceipt(value: unknown, command: DataCommand, userId: string): Data
   return receipt
 }
 export function isConfirmedRejection(error: { code: string } | null): boolean {
-  return !!error && /^(22|23|42501|P0001|PGRST20[23])/.test(error.code)
+  return !!error && CONFIRMED_REJECTION_CODE.test(error.code)
 }
-export async function executeDataCommand(
-  client: SupabaseClient<Database>,
-  userId: string,
-  input: DataCommand
-): Promise<DataOutcome> {
+export async function executeDataCommand(api: DataApi, userId: string, input: DataCommand): Promise<DataOutcome> {
   const command = dataCommandSchema.parse(input)
   try {
-    const { data, error } = await client
-      .rpc("mutate_data", {
-        p_operation_id: command.operationId,
-        p_action: command.action,
-        p_id: command.id,
-        p_values: command.values,
-      })
-      .abortSignal(AbortSignal.timeout(15000))
-      .retry(false)
+    const { data, error } = await api.call("mutate_data", {
+      p_operation_id: command.operationId,
+      p_action: command.action,
+      p_id: command.id,
+      p_values: command.values,
+    })
     const receipt = !error && readReceipt(data, command, userId)
     if (receipt) return { status: "success", receipt }
     if (isConfirmedRejection(error)) return { status: "rejected" }
@@ -109,16 +102,9 @@ export async function executeDataCommand(
   }
   return { status: "unknown" }
 }
-export async function queryDataOperation(
-  client: SupabaseClient<Database>,
-  userId: string,
-  command: DataCommand
-): Promise<DataOutcome> {
+export async function queryDataOperation(api: DataApi, userId: string, command: DataCommand): Promise<DataOutcome> {
   try {
-    const { data, error } = await client
-      .rpc("get_data_operation", { p_operation_id: command.operationId })
-      .abortSignal(AbortSignal.timeout(15000))
-      .retry(false)
+    const { data, error } = await api.call("get_data_operation", { p_operation_id: command.operationId })
     const receipt = !error && readReceipt(data, command, userId)
     if (receipt) return { status: "success", receipt }
   } catch {

@@ -1,3 +1,6 @@
+> **Note (ADR 0005).** Commands that mention Supabase, PostgREST or `data-api:*` refer to the removed
+> Supabase-era harness. Run the equivalent checks with `bun run test:db` and `bun run test:e2e`.
+
 # Transactional maintenance batches (issue #93)
 
 Apply canonical `scripts/007_transactional_maintenance.sql` after scripts 001–006. It is

@@ -1,0 +1,14 @@
+# Host the database and authentication ourselves with Postgres and Better Auth
+
+Keepel leaves Supabase Cloud and runs on a PostgreSQL 17 database on its own server, with Better Auth inside the Next.js application. The browser never connects to the database. Every private read and write goes through one server endpoint, `POST /api/data`, which authenticates the session cookie and runs the operation in a single transaction as the verified account. The existing SQL functions, receipts and row-level security stay: an `auth.uid()` function reads the account id the server sets for that transaction (`SET LOCAL ROLE authenticated` plus a transaction-local setting).
+
+## Consequences
+
+- The application connects as `keepel_app`, a login role with no table privileges of its own. It reaches application rows only through `withUserTransaction`, which switches to the `authenticated` role (granted with `INHERIT FALSE`). `authenticated` can read its own rows (RLS) and execute the receipt functions; every write goes through those `SECURITY DEFINER` functions. Neither role can read credentials, sessions or receipts directly. Migrations run as the database owner, never as the application role.
+- The Data API keeps the browser's outcome contract. `200` carries data; `422` carries a SQLSTATE that proves rollback (`22…`, `23…`, `42501`, `P0001`) and becomes a rejection; anything else (`401`, `403`, `503`, transport loss) is an unknown outcome that only a receipt lookup or explicit replay can resolve. Database messages never leave the server. Cross-origin and non-JSON requests are refused before reading the session.
+- ADR 0001 still holds and becomes stricter: no session material reaches browser code at all. The session cookie is `HttpOnly`, opaque and signed; `proxy.ts` and every private operation verify it against the database.
+- Better Auth runs behind the existing auth ports (password login, signup, logout, Google OAuth, callback). Its HTTP surface is closed except for browser redirects (`/api/auth/callback/google`, `/api/auth/verify-email`, `/api/auth/error`), so login and signup stay in server actions with the Upstash limits and typed results.
+- Account ids remain UUIDs (`generateId: "uuid"`), so imported Supabase accounts keep their ids and no application row changes. Imported bcrypt hashes stay valid; new passwords use Better Auth's scrypt. A Google identity joins the account with the same verified email.
+- Email confirmation is required for password accounts and is sent over provider-neutral SMTP (Resend, Brevo, Cloudflare Email Service or similar), configured only through environment variables.
+- `db/migrations` is the schema source of truth (`bun run db:migrate`); the Supabase-era `scripts/0xx_*.sql` remain as history. `tests/db` runs the real handler, transaction and SQL against a disposable Postgres (`bun run test:db`).
+- Backups and upgrades of the database are now Keepel's responsibility, not a provider's.

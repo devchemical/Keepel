@@ -1,69 +1,41 @@
 import { NextRequest } from "next/server"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { Buffer } from "node:buffer"
-import { createServerClient } from "@supabase/ssr"
 import { describe, expect, it } from "vitest"
 import { createAuthCallbackHandler } from "@/app/auth/callback/route"
 import { createGoogleOAuthHandler } from "@/app/auth/google/route"
 import { GoogleSignInButton } from "@/components/auth/google-signin-button"
 import { OAUTH_ERROR_CODE } from "@/lib/auth/contracts"
-import { createSupabaseGoogleOAuthAdapter } from "@/lib/auth/supabase-google-oauth-adapter"
+import { createBetterAuthGoogleOAuthAdapter } from "@/lib/auth/google-oauth-adapter"
+import { isPublicAuthEndpoint } from "@/lib/auth/public-auth-endpoints"
+import { createTestAuth, TEST_AUTH_ORIGIN } from "@/tests/support/test-auth"
 
-function encodeTokenPart(value: object) {
-  return Buffer.from(JSON.stringify(value)).toString("base64url")
-}
-
-function createAccessToken() {
-  return `${encodeTokenPart({ alg: "HS256", typ: "JWT" })}.${encodeTokenPart({ sub: "user-1", exp: 4_102_444_800 })}.signature`
-}
-
-function createTestCookieStore() {
-  const values = new Map<string, string>()
-
-  return {
-    values,
-    cookies: {
-      getAll() {
-        return Array.from(values, ([name, value]) => ({ name, value }))
-      },
-      setAll(cookiesToSet: Array<{ name: string; value: string }>) {
-        for (const { name, value } of cookiesToSet) {
-          values.set(name, value)
-        }
-      },
-    },
-  }
-}
+const callbackWithSession = (hasSession: boolean) => async () => ({ hasSession: async () => hasSession })
 
 describe("Google OAuth flow", () => {
-  it("starts Google OAuth on the server with a PKCE cookie and a sanitized callback destination", async () => {
-    const serverCookies = createTestCookieStore()
-    const supabase = createServerClient("https://keepel-test.supabase.co", "test-anon-key", {
-      cookies: serverCookies.cookies,
-    })
-    const handleGoogleOAuth = createGoogleOAuthHandler(async () =>
-      createSupabaseGoogleOAuthAdapter(async () => supabase, "https://keepel-test.supabase.co")
-    )
-    const request = new NextRequest(
-      "https://keepel.example/auth/google?redirectTo=https%3A%2F%2Fevil.example%2Fphishing"
+  it("starts Google OAuth on the server with PKCE state and a sanitized callback destination", async () => {
+    const { auth } = createTestAuth()
+    let receivedCallback: string | null = null
+    const handleGoogleOAuth = createGoogleOAuthHandler(
+      async () =>
+        createBetterAuthGoogleOAuthAdapter(async (body) => {
+          receivedCallback = body.callbackURL
+          return auth.api.signInSocial({ body })
+        }),
+      () => TEST_AUTH_ORIGIN
     )
 
-    const response = await handleGoogleOAuth(request)
+    const response = await handleGoogleOAuth(
+      new NextRequest(`${TEST_AUTH_ORIGIN}/auth/google?redirectTo=https%3A%2F%2Fevil.example%2Fphishing`)
+    )
 
     const authorizationUrl = new URL(response.headers.get("location") ?? "")
-    expect(authorizationUrl.origin).toBe("https://keepel-test.supabase.co")
-    expect(authorizationUrl.pathname).toBe("/auth/v1/authorize")
-    expect(authorizationUrl.searchParams.get("provider")).toBe("google")
-    expect(authorizationUrl.searchParams.get("scopes")).toBe("openid email profile")
-    expect(authorizationUrl.searchParams.get("access_type")).toBeNull()
-    expect(authorizationUrl.searchParams.get("prompt")).toBeNull()
-    expect(authorizationUrl.searchParams.get("redirect_to")).toBe("https://keepel.example/auth/callback?next=%2F")
-    expect(authorizationUrl.searchParams.get("code_challenge_method")).toBe("s256")
-    expect(authorizationUrl.searchParams.get("code_challenge")).toEqual(expect.any(String))
-    expect(Array.from(serverCookies.values.keys())).toEqual([
-      expect.stringMatching(/^sb-keepel-test-auth-token-code-verifier/),
-    ])
+    expect(authorizationUrl.origin).toBe("https://accounts.google.com")
+    expect(authorizationUrl.searchParams.get("client_id")).toBe("test-google-client")
+    expect(authorizationUrl.searchParams.get("redirect_uri")).toBe(`${TEST_AUTH_ORIGIN}/api/auth/callback/google`)
+    expect(authorizationUrl.searchParams.get("code_challenge_method")).toBe("S256")
+    expect(authorizationUrl.searchParams.get("state")).toEqual(expect.any(String))
+    expect(receivedCallback).toBe(`${TEST_AUTH_ORIGIN}/auth/callback?next=%2F`)
     expect(await response.text()).toBe("")
   })
 
@@ -78,74 +50,53 @@ describe("Google OAuth flow", () => {
     expect(markup).not.toContain('type="button"')
   })
 
-  it("rejects an authorization URL outside the configured Supabase origin", async () => {
-    const adapter = createSupabaseGoogleOAuthAdapter(
-      async () => ({
-        auth: {
-          async signInWithOAuth() {
-            return {
-              data: { provider: "google", url: "https://evil.example/auth/v1/authorize?provider=google" },
-              error: null,
-            }
-          },
-        },
-      }),
-      "https://keepel-test.supabase.co"
-    )
+  it("rejects an authorization URL outside Google", async () => {
+    const adapter = createBetterAuthGoogleOAuthAdapter(async () => ({
+      url: "https://evil.example/o/oauth2/v2/auth?response_type=code&state=x",
+      redirect: false,
+    }))
 
-    const oauthStartResult = await adapter.createAuthorizationUrl("https://keepel.example/auth/callback")
-
-    expect(oauthStartResult).toEqual({ started: false, errorCode: OAUTH_ERROR_CODE.PROVIDER_ERROR })
+    expect(await adapter.createAuthorizationUrl(`${TEST_AUTH_ORIGIN}/auth/callback`)).toEqual({
+      started: false,
+      errorCode: OAUTH_ERROR_CODE.PROVIDER_ERROR,
+    })
   })
 
-  it("exchanges the callback code on the server and stores the session in SSR cookies", async () => {
-    const serverCookies = createTestCookieStore()
-    const supabase = createServerClient("https://keepel-test.supabase.co", "test-anon-key", {
-      global: {
-        fetch: async () =>
-          new Response(
-            JSON.stringify({
-              access_token: createAccessToken(),
-              refresh_token: "server-refresh-token",
-              expires_in: 3600,
-              token_type: "bearer",
-              user: {
-                id: "user-1",
-                aud: "authenticated",
-                role: "authenticated",
-                email: "driver@example.com",
-                app_metadata: { provider: "google", providers: ["google"] },
-                user_metadata: {},
-                identities: [],
-                created_at: "2026-07-19T00:00:00.000Z",
-              },
-            }),
-            { status: 200, headers: { "content-type": "application/json" } }
-          ),
-      },
-      cookies: serverCookies.cookies,
-    })
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: "https://keepel.example/auth/callback?next=%2Fvehicles" },
-    })
-    const handleCallback = createAuthCallbackHandler(async () => ({
-      exchangeCodeForSession(code) {
-        return supabase.auth.exchangeCodeForSession(code)
-      },
-    }))
-    const request = new NextRequest(
-      "https://keepel.example/auth/callback?code=valid-code&next=%2Fvehicles%3Ffilter%3Ddue"
+  it("confirms the server session before announcing the sign-in to other tabs", async () => {
+    const handleCallback = createAuthCallbackHandler(
+      callbackWithSession(true),
+      async () => {},
+      () => TEST_AUTH_ORIGIN
     )
 
-    const response = await handleCallback(request)
-
-    expect(response.headers.get("location")).toBe(
-      "https://keepel.example/vehicles?filter=due&keepel-auth-invalidated=1"
+    const response = await handleCallback(
+      new NextRequest(`${TEST_AUTH_ORIGIN}/auth/callback?next=%2Fvehicles%3Ffilter%3Ddue`)
     )
-    expect(Array.from(serverCookies.values.keys())).toContainEqual(expect.stringMatching(/^sb-keepel-test-auth-token$/))
-    expect(response.headers.get("location")).not.toMatch(/access.?token|refresh.?token|session/i)
+
+    expect(response.headers.get("location")).toBe(`${TEST_AUTH_ORIGIN}/vehicles?filter=due&keepel-auth-invalidated=1`)
     expect(await response.text()).toBe("")
+  })
+
+  it.each([
+    ["access_denied", OAUTH_ERROR_CODE.CANCELLED],
+    ["state_mismatch", OAUTH_ERROR_CODE.PROVIDER_ERROR],
+  ])("maps a provider error %s without trusting the session", async (error, expected) => {
+    let checked = false
+    const handleCallback = createAuthCallbackHandler(
+      async () => ({
+        async hasSession() {
+          checked = true
+          return true
+        },
+      }),
+      async () => {},
+      () => TEST_AUTH_ORIGIN
+    )
+
+    const response = await handleCallback(new NextRequest(`${TEST_AUTH_ORIGIN}/auth/callback?error=${error}&next=%2F`))
+
+    expect(new URL(response.headers.get("location") ?? "").searchParams.get("error")).toBe(expected)
+    expect(checked).toBe(false)
   })
 
   it("fails closed when the trusted application origin cannot be resolved", async () => {
@@ -172,10 +123,7 @@ describe("Google OAuth flow", () => {
       async () => ({
         async createAuthorizationUrl(value) {
           callbackUrl = value
-          return {
-            started: true,
-            authorizationUrl: "https://keepel-test.supabase.co/auth/v1/authorize?provider=google",
-          }
+          return { started: true, authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth" }
         },
       }),
       () => "https://keepel.example"
@@ -186,21 +134,40 @@ describe("Google OAuth flow", () => {
     expect(callbackUrl).toBe("https://keepel.example/auth/callback?next=%2Fvehicles")
   })
 
-  it("records analytics only after a successful callback exchange", async () => {
+  it("records analytics only after a confirmed session", async () => {
     const events: string[] = []
-    const handleCallback = createAuthCallbackHandler(
-      async () => ({
-        async exchangeCodeForSession() {
-          return { data: { user: { id: "user-1" } }, error: null }
-        },
-      }),
-      async () => {
-        events.push("success")
-      }
-    )
+    const record = async () => {
+      events.push("success")
+    }
 
-    await handleCallback(new NextRequest("https://keepel.example/auth/callback?code=valid-code"))
-
+    await createAuthCallbackHandler(
+      callbackWithSession(false),
+      record,
+      () => TEST_AUTH_ORIGIN
+    )(new NextRequest(`${TEST_AUTH_ORIGIN}/auth/callback`))
+    expect(events).toEqual([])
+    await createAuthCallbackHandler(
+      callbackWithSession(true),
+      record,
+      () => TEST_AUTH_ORIGIN
+    )(new NextRequest(`${TEST_AUTH_ORIGIN}/auth/callback`))
     expect(events).toEqual(["success"])
+  })
+
+  it("exposes only browser redirect endpoints of the auth server over HTTP", () => {
+    expect(isPublicAuthEndpoint("GET", "/api/auth/callback/google")).toBe(true)
+    expect(isPublicAuthEndpoint("GET", "/api/auth/verify-email")).toBe(true)
+    const closed: [string, string][] = [
+      ["POST", "/api/auth/sign-in/email"],
+      ["POST", "/api/auth/sign-up/email"],
+      ["POST", "/api/auth/sign-in/social"],
+      ["GET", "/api/auth/get-session"],
+      ["GET", "/api/auth/list-sessions"],
+      ["POST", "/api/auth/callback/google"],
+      ["GET", "/api/auth/callback/github"],
+    ]
+    for (const [method, path] of closed) {
+      expect(isPublicAuthEndpoint(method, path), `${method} ${path}`).toBe(false)
+    }
   })
 })

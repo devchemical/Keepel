@@ -1,23 +1,21 @@
 import { expect, test, type Page } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
-import { CONTROLLED_SERVICES_URL } from "./support/controlled-services-config"
+import { resetControlledServices } from "./support/controlled-services-config"
+import { commitThenLoseResponse, routeDataOperation } from "./support/data-api-routes"
 
 // D1 — an editor is frozen and reset only by the operation it submitted. Unrelated editors stay
 // usable; the data owner's `conflictsWith` guard is the only app-wide protection.
 
 /** Leaves one committed vehicle edit whose response was lost, so the operation stays unknown. */
 async function leaveVehicleEditUnknown(page: Page) {
-  await page.route("**/rest/v1/rpc/mutate_data", async (route) => {
-    await route.fetch()
-    await route.fulfill({ status: 503, json: { message: "Lost response" } })
-  })
+  const stopLosing = await routeDataOperation(page, "mutate_data", commitThenLoseResponse)
   await page.getByRole("button", { name: "Acciones de Synthetic Maintenance" }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
   const editDialog = page.getByRole("dialog", { name: "Editar Vehículo", exact: true })
   await editDialog.getByLabel("Marca", { exact: false }).fill("Uncertain")
   await editDialog.getByRole("button", { name: "Actualizar Vehículo" }).click()
   await expect(editDialog.getByRole("status")).toContainText("Resultado pendiente de confirmar")
-  await page.unroute("**/rest/v1/rpc/mutate_data")
+  await stopLosing()
   await page.keyboard.press("Escape")
   await expect(editDialog).toBeHidden()
 }
@@ -28,7 +26,7 @@ async function openAddVehicle(page: Page) {
 }
 
 test("confirming an unrelated unresolved operation keeps another editor's draft", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles")
   await leaveVehicleEditUnknown(page)
   const addDialog = await openAddVehicle(page)
@@ -42,7 +40,7 @@ test("confirming an unrelated unresolved operation keeps another editor's draft"
 })
 
 test("an unrelated editor stays usable while another operation is unknown", async ({ page, request }) => {
-  await request.post(`${CONTROLLED_SERVICES_URL}/__test__/reset`, { data: { maintenance: true } })
+  await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, "/vehicles")
   await leaveVehicleEditUnknown(page)
   const addDialog = await openAddVehicle(page)

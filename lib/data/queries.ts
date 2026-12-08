@@ -1,86 +1,32 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
-import type { Database, Tables } from "@/lib/supabase/database.types"
-import { PENDING_SCHEDULED_SERVICE } from "@/lib/data/scheduled-service-lifecycle"
+import type { Database, Tables } from "@/lib/db/database.types"
+import type { DataApi } from "./data-api-client"
 
 export const HISTORY_PAGE_SIZE = 25
 export type HistoryCursor = { service_date: string; id: string }
 export type MaintenanceTotals = Database["public"]["Functions"]["maintenance_totals"]["Returns"][number]
-const HISTORY_FIELDS =
-  "id,user_id,vehicle_id,type,description,cost,mileage,service_date,notes,created_at,updated_at" as const
 
-/** Lexicographic descending keyset: dates alone would skip tied records. */
-export function maintenanceHistoryQuery(
-  client: SupabaseClient<Database>,
-  userId: string,
+// Reads are scoped to the verified session account on the server; the browser supplies no identity.
+
+/** One history page in lexicographic descending (service_date, id) order: dates alone would skip ties. */
+export async function readMaintenanceHistory(
+  api: DataApi,
   vehicleId?: string,
   cursor?: HistoryCursor,
   limit = HISTORY_PAGE_SIZE
-) {
-  let query = client
-    .from("maintenance_records")
-    .select(HISTORY_FIELDS)
-    .eq("user_id", userId)
-    .order("service_date", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(limit)
-  if (vehicleId) query = query.eq("vehicle_id", vehicleId)
-  if (cursor)
-    query = query.or(
-      `service_date.lt.${cursor.service_date},and(service_date.eq.${cursor.service_date},id.lt.${cursor.id})`
-    )
-  return query
+): Promise<Tables<"maintenance_records">[]> {
+  const result = await api.call("history", {
+    ...(vehicleId ? { vehicleId } : {}),
+    ...(cursor ? { cursor: { service_date: cursor.service_date, id: cursor.id } } : {}),
+    limit,
+  })
+  if (result.error || !Array.isArray(result.data)) throw new Error("No se pudo cargar el historial")
+  return result.data as Tables<"maintenance_records">[]
 }
 
-export async function readMaintenanceTotals(client: SupabaseClient<Database>, vehicleId?: string) {
-  const result = await client
-    .rpc("maintenance_totals", vehicleId ? { p_vehicle_id: vehicleId } : {})
-    .abortSignal(AbortSignal.timeout(15000))
-    .retry(false)
-  if (result.error || !result.data?.[0]) throw new Error("No se pudieron cargar los totales")
-  return result.data[0]
-}
-
-// Selectors and reminder counts require complete collections, even above the API cap.
-// These scoped keyset scans are not another cache or a history snapshot.
-async function readVehicles(client: SupabaseClient<Database>, userId: string, signal: AbortSignal) {
-  const rows: Tables<"vehicles">[] = []
-  let after: string | undefined
-  for (;;) {
-    let query = client
-      .from("vehicles")
-      .select("id,user_id,make,model,year,license_plate,vin,color,mileage,created_at,updated_at")
-      .eq("user_id", userId)
-      .order("id")
-      .limit(500)
-    if (after) query = query.gt("id", after)
-    const result = await query.abortSignal(signal).retry(false)
-    if (result.error || !result.data) throw new Error("No se pudieron cargar los vehículos")
-    rows.push(...result.data)
-    if (!result.data.length)
-      return rows.toSorted((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "") || b.id.localeCompare(a.id))
-    after = result.data.at(-1)?.id
-  }
-}
-async function readSchedules(client: SupabaseClient<Database>, userId: string, signal: AbortSignal) {
-  const rows: Tables<"scheduled_services">[] = []
-  let after: string | undefined
-  for (;;) {
-    let query = client
-      .from("scheduled_services")
-      .select(
-        "id,user_id,vehicle_id,type,description,scheduled_date,scheduled_mileage,status,notes,completed_record_id,created_at,updated_at"
-      )
-      .eq("user_id", userId)
-      .eq("status", PENDING_SCHEDULED_SERVICE)
-      .order("id")
-      .limit(500)
-    if (after) query = query.gt("id", after)
-    const result = await query.abortSignal(signal).retry(false)
-    if (result.error || !result.data) throw new Error("No se pudieron cargar los servicios")
-    rows.push(...result.data)
-    if (!result.data.length) return rows
-    after = result.data.at(-1)?.id
-  }
+export async function readMaintenanceTotals(api: DataApi, vehicleId?: string): Promise<MaintenanceTotals> {
+  const result = await api.call("maintenance_totals", vehicleId ? { p_vehicle_id: vehicleId } : {})
+  if (result.error || !result.data) throw new Error("No se pudieron cargar los totales")
+  return result.data as MaintenanceTotals
 }
 
 /** A forecast completed by a maintenance record; deleting the record returns it to pending. */
@@ -93,32 +39,40 @@ export interface CompletedForecast {
  * The owner's forecast completed by a maintenance record, or `null` when it completed none.
  * Completed forecasts are outside the snapshot, so this is read when the delete dialog opens.
  */
-export async function readCompletedForecast(
-  client: SupabaseClient<Database>,
-  userId: string,
-  recordId: string
-): Promise<CompletedForecast | null> {
-  const result = await client
-    .from("scheduled_services")
-    .select("type,scheduled_date")
-    .eq("user_id", userId)
-    .eq("completed_record_id", recordId)
-    .eq("status", "completed")
-    .limit(1)
-    .abortSignal(AbortSignal.timeout(15000))
-    .retry(false)
-  if (result.error || !result.data) throw new Error("Completed forecast lookup failed")
-  return result.data[0] ?? null
+export async function readCompletedForecast(api: DataApi, recordId: string): Promise<CompletedForecast | null> {
+  const result = await api.call("completed_forecast", { recordId })
+  if (result.error) throw new Error("Completed forecast lookup failed")
+  return (result.data as CompletedForecast | null) ?? null
 }
 
-export async function readDataSnapshot(client: SupabaseClient<Database>, userId: string) {
-  const signal = AbortSignal.timeout(15000)
-  const [vehicles, history, scheduledServices, totals] = await Promise.all([
-    readVehicles(client, userId, signal),
-    maintenanceHistoryQuery(client, userId, undefined, undefined, 5).abortSignal(signal).retry(false),
-    readSchedules(client, userId, signal),
-    readMaintenanceTotals(client),
-  ])
-  if (history.error || !history.data) throw new Error("No se pudieron cargar los datos")
-  return { vehicles, maintenanceRecords: history.data, scheduledServices, totals }
+interface DataSnapshot {
+  vehicles: Tables<"vehicles">[]
+  maintenanceRecords: Tables<"maintenance_records">[]
+  scheduledServices: Tables<"scheduled_services">[]
+  totals: MaintenanceTotals
+}
+
+function isSnapshot(value: unknown): value is DataSnapshot {
+  if (typeof value !== "object" || value === null) return false
+  const snapshot = value as Record<string, unknown>
+  return (
+    Array.isArray(snapshot.vehicles) &&
+    Array.isArray(snapshot.maintenanceRecords) &&
+    Array.isArray(snapshot.scheduledServices) &&
+    typeof snapshot.totals === "object" &&
+    snapshot.totals !== null
+  )
+}
+
+/** Complete vehicle and pending-forecast collections, the five latest records and account totals. */
+export async function readDataSnapshot(api: DataApi): Promise<DataSnapshot> {
+  const result = await api.call("snapshot", {})
+  if (result.error || !isSnapshot(result.data)) throw new Error("No se pudieron cargar los datos")
+  const { vehicles, ...rest } = result.data
+  return {
+    ...rest,
+    vehicles: vehicles.toSorted(
+      (a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "") || b.id.localeCompare(a.id)
+    ),
+  }
 }

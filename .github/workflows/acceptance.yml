@@ -23,28 +23,26 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.9
-      - uses: supabase/setup-cli@v1
-        with:
-          version: 2.75.0
       - run: bun install --frozen-lockfile
       - run: bun x playwright install --with-deps chromium
       - run: bun fmt:check
       - run: bun lint
       - run: bun type-check
       - run: bun run test
-      - run: bun run data-api:start
-      # API/schema harness replays canonical SQL001–010.
-      # Resetting consumers and Next's .next consumers must remain serial.
-      - run: bun run test:data-api
+      # Disposable Postgres 17 container (Docker): migrations, RLS, receipts and the Data API.
+      - run: bun run test:db
+      # Real app, Better Auth and Postgres; only Upstash and OpenPanel are controlled stand-ins.
       - run: bun run test:e2e
-      - run: bun run test:data-browser
-      - run: bun run test:schema
-      # Local CLI anon key stays in memory; required signing/Redis placeholders
-      # are synthetic in build:local. No hosted or production secrets required.
-      - run: bun run build:local
-      - name: Remove only this checkout's disposable stack
+      - name: Production build with synthetic configuration
+        run: bun run build
+        env:
+          APP_BASE_URL: https://keepel.example
+          DATABASE_URL: postgres://keepel_app:placeholder@127.0.0.1:5432/keepel
+          BETTER_AUTH_SECRET: ci-build-only-placeholder-value-0123456789
+          UPSTASH_REDIS_REST_URL: http://127.0.0.1:57436
+          UPSTASH_REDIS_REST_TOKEN: ci-build-placeholder
+          KEEPEL_RATE_LIMIT_HMAC_SECRET: ci-build-only-placeholder-value-97
+          KEEPEL_CONSENT_SIGNING_SECRET: ci-build-only-placeholder-value-97
+      - name: Remove the disposable database container
         if: always()
-        run: |
-          if test -f supabase/.temp/issue91-owner; then
-            bun run data-api:stop
-          fi
+        run: bun run test:db:stop
