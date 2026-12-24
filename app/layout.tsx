@@ -5,6 +5,7 @@ import type { Metadata } from "next"
 import { Mona_Sans } from "next/font/google"
 import { cookies } from "next/headers"
 import { AppProviders } from "@/contexts/AppProviders"
+import { isPersonalTokenAccount } from "@/lib/auth/personal-token-access"
 import { getAuthState } from "@/lib/auth/server"
 import { readPrivacyConsent } from "@/lib/privacy/server"
 import { parseTheme, THEME_COOKIE_NAME, themeAttribute, themeBarColor } from "@/lib/theme/theme"
@@ -84,7 +85,11 @@ export default async function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/logo_keepel_grueso.svg" />
       </head>
       <body suppressHydrationWarning={true}>
-        <AppProviders initialAuthState={initialAuthState} initialPrivacyConsent={initialPrivacyConsent}>
+        <AppProviders
+          initialAuthState={initialAuthState}
+          initialPrivacyConsent={initialPrivacyConsent}
+          hasPersonalTokens={isPersonalTokenAccount(initialAuthState.user?.email ?? null)}
+        >
           {children}
         </AppProviders>
       </body>

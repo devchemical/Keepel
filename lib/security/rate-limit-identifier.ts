@@ -12,6 +12,7 @@ export const RATE_LIMIT_IDENTIFIER_DOMAINS = [
   "reset-link-email",
   "reset-link-ip",
   "reset-password-ip",
+  "personal-token",
 ] as const
 
 export type RateLimitIdentifierDomain = (typeof RATE_LIMIT_IDENTIFIER_DOMAINS)[number]

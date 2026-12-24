@@ -35,3 +35,11 @@ export const resetPasswordRateLimiter = new Ratelimit({
   prefix: "@upstash/ratelimit/reset-password",
   analytics: false,
 })
+
+// Rate Limiter para cada TOKEN personal: 120 peticiones cada minuto
+export const personalTokenRateLimiter = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.fixedWindow(120, "60 s"),
+  prefix: "@upstash/ratelimit/personal-token",
+  analytics: false,
+})

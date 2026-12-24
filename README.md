@@ -253,6 +253,10 @@ Opcionales: `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (URI de redirección autor
 el entorno de desarrollo imprime los correos de verificación en la consola del servidor; en
 producción es obligatorio.
 
+`KEEPEL_PERSONAL_TOKEN_EMAILS` (opcional) nombra, separadas por comas, las cuentas que pueden crear tokens de
+acceso para agentes en `/account/tokens`. Sin ella nadie puede y los tokens existentes dejan de funcionar. Véase el
+[ADR 0007](docs/adr/0007-mcp-server-inside-the-application.md).
+
 `KEEPEL_CONSENT_SIGNING_SECRET` es obligatorio y debe tener al menos 32 caracteres. Genera un valor aleatorio independiente para cada entorno (local, preview y producción), por ejemplo:
 
 ```bash

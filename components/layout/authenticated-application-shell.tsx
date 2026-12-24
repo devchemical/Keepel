@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
-import { Car, Cookie, House, LogOut, Plus, Shield, User } from "lucide-react"
+import { Car, Cookie, House, KeyRound, LogOut, Plus, Shield, User } from "lucide-react"
 import { LogoutControl } from "@/components/auth/logout-control"
 import { AddMaintenanceProvider, useAddMaintenance } from "@/components/maintenance/add-maintenance"
 import { usePrivacyConsent } from "@/components/privacy/consent-provider"
@@ -20,6 +20,8 @@ import { THEMES, type Theme } from "@/lib/theme/theme"
 import styles from "./authenticated-application-shell.module.css"
 
 const PRIVACY_PATH = "/privacidad"
+const ACCOUNT_PATH = "/account"
+const TOKENS_PATH = `${ACCOUNT_PATH}/tokens`
 
 const NAVIGATION = [
   { href: "/", label: "Inicio", icon: House },
@@ -31,7 +33,9 @@ const NAVIGATION = [
  * `/privacidad` is public and joins the shell only while the visitor is authenticated.
  */
 export function isShellPath(pathname: string) {
-  return pathname === "/" || pathname === PRIVACY_PATH || isWithin(pathname, "/vehicles")
+  return (
+    pathname === "/" || pathname === PRIVACY_PATH || isWithin(pathname, "/vehicles") || isWithin(pathname, ACCOUNT_PATH)
+  )
 }
 
 function isWithin(pathname: string, href: string) {
@@ -60,7 +64,13 @@ function NavigationLinks({ className, style }: { className: string; style?: CSSP
 const THEME_LABELS: Record<Theme, string> = { system: "Según el sistema", light: "Claro", dark: "Oscuro" }
 const THEME_OPTIONS = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }))
 
-function AccountMenu({ user }: { user: CurrentUser }) {
+interface AccountProps {
+  user: CurrentUser
+  /** Whether the server lets this account have personal tokens. */
+  hasPersonalTokens: boolean
+}
+
+function AccountMenu({ user, hasPersonalTokens }: AccountProps) {
   const pathname = usePathname()
   const { openPreferences } = usePrivacyConsent()
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -83,6 +93,12 @@ function AccountMenu({ user }: { user: CurrentUser }) {
       <MenuSeparator />
       <MenuChoice label="Tema" value={theme} options={THEME_OPTIONS} onValueChange={applyDocumentTheme} />
       <MenuSeparator />
+      {hasPersonalTokens && (
+        <MenuLink href={TOKENS_PATH} aria-current={pathname === TOKENS_PATH ? "page" : undefined}>
+          <KeyRound aria-hidden="true" />
+          Tokens de acceso
+        </MenuLink>
+      )}
       <MenuLink href={PRIVACY_PATH} aria-current={pathname === PRIVACY_PATH ? "page" : undefined}>
         <Shield aria-hidden="true" />
         Privacidad
@@ -123,7 +139,7 @@ function FloatingBar() {
   )
 }
 
-function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
+function AuthenticatedApplicationShell({ children, ...account }: AccountProps & { children: ReactNode }) {
   const pathname = usePathname()
   const previousPathnameRef = useRef(pathname)
 
@@ -143,7 +159,7 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
           Keepel
         </Link>
         <NavigationLinks className={styles.topLinks} />
-        <AccountMenu user={user} />
+        <AccountMenu {...account} />
       </header>
       <main id="main-content" className={styles.main}>
         {children}
@@ -157,7 +173,10 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
  * Wraps authenticated product views and authenticated Privacy in one persistent shell. Every other route, and any
  * route once the projection becomes anonymous, renders its own layout unchanged.
  */
-export function AuthenticatedApplicationBoundary({ children }: { children: ReactNode }) {
+export function AuthenticatedApplicationBoundary({
+  hasPersonalTokens,
+  children,
+}: Pick<AccountProps, "hasPersonalTokens"> & { children: ReactNode }) {
   const pathname = usePathname()
   const authState = useAuthProjection()
 
@@ -166,7 +185,7 @@ export function AuthenticatedApplicationBoundary({ children }: { children: React
   }
 
   return (
-    <AuthenticatedApplicationShell user={authState.user}>
+    <AuthenticatedApplicationShell user={authState.user} hasPersonalTokens={hasPersonalTokens}>
       <ContextErrorBoundary
         key={pathname}
         fallback={

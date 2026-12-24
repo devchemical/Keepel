@@ -27,9 +27,15 @@ interface AppProvidersProps {
   children: React.ReactNode
   initialAuthState: AuthState
   initialPrivacyConsent: PrivacyConsentState
+  hasPersonalTokens: boolean
 }
 
-export function AppProviders({ children, initialAuthState, initialPrivacyConsent }: AppProvidersProps) {
+export function AppProviders({
+  children,
+  initialAuthState,
+  initialPrivacyConsent,
+  hasPersonalTokens,
+}: AppProvidersProps) {
   useEffect(() => keepInputDuringCaptures(document), [])
 
   return (
@@ -39,7 +45,9 @@ export function AppProviders({ children, initialAuthState, initialPrivacyConsent
           <AuthProjectionSynchronization>
             <DataApiProvider>
               <DataProvider>
-                <AuthenticatedApplicationBoundary>{children}</AuthenticatedApplicationBoundary>
+                <AuthenticatedApplicationBoundary hasPersonalTokens={hasPersonalTokens}>
+                  {children}
+                </AuthenticatedApplicationBoundary>
                 <Toaster
                   containerAriaLabel="Avisos"
                   style={TOAST_STYLE}
