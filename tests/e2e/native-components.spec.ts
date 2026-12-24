@@ -10,7 +10,7 @@ const item = (page: Page, name: string) => page.getByRole("menuitem", { name, ex
 async function openVehicles(page: Page) {
   await loginWithPassword(page, "/vehicles")
   await page.getByRole("button", { name: "Rechazar analítica" }).click()
-  // The page is shorter without the notice, and over it a press would first scroll.
+  // The page is shorter without the notice.
   await expect(page.getByRole("region", { name: "Preferencias de privacidad" })).toHaveCount(0)
 }
 
@@ -109,6 +109,8 @@ test("insisting with Escape does not lose a dialog whose write is in flight", as
 test("the page behind an open dialog does not scroll or move", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 400 })
   await openVehicles(page)
+  // Reaching the notice may have scrolled to the end, and then there is nowhere left to go.
+  await page.evaluate(() => window.scrollTo(0, 0))
   const before = await page.getByRole("heading", { level: 1 }).boundingBox()
   await actions(page).click()
   await item(page, "Editar").click()
