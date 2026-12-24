@@ -42,6 +42,8 @@ const PAIRS: [foreground: string, background: string, minimum: number][] = [
   ["on-brand", "brand", TEXT],
   ["on-brand", "brand-hover", TEXT],
   ["on-brand-soft", "brand-soft", TEXT],
+  ["on-deep", "deep", TEXT],
+  ["on-deep-2", "deep", TEXT],
   ["on-danger", "danger", TEXT],
   ["on-danger", "danger-hover", TEXT],
   ["on-danger-soft", "danger-soft", TEXT],

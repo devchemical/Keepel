@@ -5,7 +5,7 @@ export async function loginWithPassword(page: Page, redirectTo = "/") {
   await page.goto(`/auth/login?${searchParams.toString()}`)
   await page.getByLabel("Email").fill("driver@keepel.test")
   await page.getByLabel("Contraseña").fill("correct-horse")
-  await page.getByRole("button", { name: "Iniciar Sesión", exact: true }).click()
+  await page.getByRole("button", { name: "Entrar", exact: true }).click()
   await page.waitForURL((url) => url.pathname === redirectTo)
   // The closed account menu keeps the greeting in the DOM but not visible.
   await page.getByText("Hola, Ada Driver", { exact: true }).first().waitFor({ state: "attached" })

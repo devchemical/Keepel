@@ -20,5 +20,6 @@ Overlays and pickers come from the browser: `Dialog` is a `<dialog>`, `Menu` is 
 - A view does not restyle a component from `components/ui`. It chooses a variant, and its classes only place the component in the layout.
 - A browser without CSS anchors shows menus at the bottom of the window. One without `@starting-style` shows dialogs and menus without animation.
 - Private views share `components/layout/view.tsx`, which is a size container: their parts ask how wide the view is, not the window. Those container queries have no name, because CSS Modules would rename it in each file.
-- `Card` still uses Tailwind and moves with the public pages, the only ones left that use it.
-- Tailwind and tailwind-merge are removed when no view depends on them. The `theme`, `components`, `utilities` and `legacy` layers go with them.
+- `components/layout/public-layout.tsx` frames every page outside the authenticated shell, and steps aside inside it. The landing page shows the parts of the private views with made-up vehicles, not pictures of them.
+- `--deep` is a green field with the same colour in both themes. A section on it reassigns the roles its buttons read, inside its own CSS Module; the tokens stay as they are.
+- No view uses Tailwind any more. Tailwind and tailwind-merge are removed next. The `theme`, `components`, `utilities` and `legacy` layers go with them.

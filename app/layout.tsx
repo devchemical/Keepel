@@ -15,11 +15,15 @@ const monaSans = Mona_Sans({
   axes: ["wdth"],
 })
 
+const TITLE = "Keepel - El mantenimiento de tu coche, al día"
+const DESCRIPTION =
+  "Apunta cada mantenimiento con su fecha, sus kilómetros y su coste, y mira qué está vencido y qué viene después."
+
 export const metadata: Metadata = {
-  title: "Keepel - Gestión de Mantenimiento Automotriz",
-  description: "Gestiona el mantenimiento de todos tus vehículos desde una sola plataforma",
+  title: TITLE,
+  description: DESCRIPTION,
   generator: "Next.js",
-  keywords: ["vehículos", "mantenimiento", "carros", "mecánica", "servicio", "gestión"],
+  keywords: ["mantenimiento", "coche", "vehículos", "historial", "taller", "revisiones"],
   authors: [{ name: "Keepel Team" }],
   creator: "Keepel",
   publisher: "Keepel",
@@ -36,8 +40,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_ES",
     url: "https://keepel.chemicaldev.com",
-    title: "Keepel - Gestión de Mantenimiento Automotriz",
-    description: "Gestiona el mantenimiento de todos tus vehículos desde una sola plataforma",
+    title: TITLE,
+    description: DESCRIPTION,
     siteName: "Keepel",
     images: [
       {
@@ -50,8 +54,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Keepel - Gestión de Mantenimiento Automotriz",
-    description: "Gestiona el mantenimiento de todos tus vehículos desde una sola plataforma",
+    title: TITLE,
+    description: DESCRIPTION,
     images: ["/logo_keepel_grueso.svg"],
   },
   verification: {

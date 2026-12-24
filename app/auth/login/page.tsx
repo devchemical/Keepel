@@ -1,7 +1,11 @@
+import type { Metadata } from "next"
+import { AuthAlternative, AuthSeparator, AuthView } from "@/components/auth/auth-view"
+import { GoogleSignInButton } from "@/components/auth/google-signin-button"
 import { PasswordLoginForm } from "@/components/auth/password-login-form"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Layout } from "@/components/layout/Layout"
+import { TextLink } from "@/components/ui/text-link"
 import { sanitizeInternalRedirect } from "@/lib/auth/redirects"
+
+export const metadata: Metadata = { title: "Entrar - Keepel" }
 
 interface LoginPageProps {
   searchParams: Promise<{ redirect?: string | string[] }>
@@ -12,22 +16,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const redirectTo = sanitizeInternalRedirect(redirect)
 
   return (
-    <Layout showHeader={true}>
-      <div className="flex min-h-[calc(100dvh-4rem)] items-start justify-center p-6 pt-12 md:pt-20">
-        <div className="w-full max-w-md">
-          <Card className="border-border/50 shadow-lg">
-            <CardHeader className="text-center">
-              <CardTitle className="text-foreground text-2xl">Iniciar Sesión</CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Ingresa tus credenciales para acceder a tu cuenta
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <PasswordLoginForm redirectTo={redirectTo} />
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </Layout>
+    <AuthView title="Entrar">
+      <PasswordLoginForm redirectTo={redirectTo} />
+      <AuthSeparator />
+      <GoogleSignInButton redirectTo={redirectTo} />
+      <AuthAlternative>
+        ¿Aún no tienes cuenta? <TextLink href="/auth/signup">Créala</TextLink>
+      </AuthAlternative>
+    </AuthView>
   )
 }

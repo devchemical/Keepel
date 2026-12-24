@@ -4,12 +4,14 @@ import { useActionState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { signupAction } from "@/app/auth/actions"
 import { Button } from "@/components/ui/button"
+import { TextLink } from "@/components/ui/text-link"
 import { useAuthProjectionInvalidation } from "@/contexts"
 import { AuthField } from "./auth-field"
 import { signupFieldErrors } from "./auth-form-errors"
 import { SignupFeedback } from "./signup-feedback"
 import { SIGN_UP_STATUS, type SignUpResult } from "@/lib/auth/contracts"
 import { runSignupFormAction } from "./signup-form-action"
+import styles from "./auth.module.css"
 
 /** What the form needs after an attempt. The passwords are never kept. */
 interface SignupAttempt {
@@ -60,13 +62,12 @@ export function SignupForm() {
 
   return (
     <form ref={formRef} action={formAction} aria-busy={isPending} noValidate>
-      <div className="flex flex-col gap-4">
+      <div className={styles.form}>
         <AuthField
           name="fullName"
-          label="Nombre Completo"
+          label="Nombre completo"
           type="text"
           autoComplete="name"
-          placeholder="Tu nombre completo"
           defaultValue={attempt?.fullName}
           disabled={isPending}
           error={fieldErrors.fullName}
@@ -92,10 +93,9 @@ export function SignupForm() {
         />
         <AuthField
           name="confirmPassword"
-          label="Confirmar Contraseña"
+          label="Repite la contraseña"
           type="password"
           autoComplete="new-password"
-          placeholder="Repite tu contraseña"
           disabled={isPending}
           error={fieldErrors.confirmPassword}
         />
@@ -103,8 +103,12 @@ export function SignupForm() {
         {/* A field that says how to fix it needs no general message. */}
         <SignupFeedback error={Object.keys(fieldErrors).length > 0 ? null : error} />
 
-        <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? "Creando cuenta..." : "Crear Cuenta"}
+        <p className={styles.fine}>
+          Keepel está dirigido a personas mayores de 18 años. Antes de registrarte, consulta la{" "}
+          <TextLink href="/privacidad">Política de Privacidad y Cookies</TextLink>.
+        </p>
+        <Button type="submit" pending={isPending}>
+          {isPending ? "Creando cuenta…" : "Crear cuenta"}
         </Button>
       </div>
     </form>

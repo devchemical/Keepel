@@ -1,4 +1,5 @@
 import { FormError } from "@/components/ui/notice"
+import { IncidentReference } from "./incident-reference"
 import { AUTH_ERROR_CODE, type AuthError } from "@/lib/auth/contracts"
 
 function getPasswordLoginErrorMessage(error: AuthError) {
@@ -33,12 +34,7 @@ export function PasswordLoginFeedback({ error }: PasswordLoginFeedbackProps) {
   return (
     <FormError>
       {getPasswordLoginErrorMessage(error)}
-      {error.code === AUTH_ERROR_CODE.TEMPORARILY_UNAVAILABLE && (
-        <span className="mt-2 block text-xs">
-          Si el problema persiste, contacta con soporte e indica esta referencia.
-          <span className="mt-1 block font-mono select-all">Referencia: {error.reference}</span>
-        </span>
-      )}
+      {error.code === AUTH_ERROR_CODE.TEMPORARILY_UNAVAILABLE && <IncidentReference reference={error.reference} />}
     </FormError>
   )
 }

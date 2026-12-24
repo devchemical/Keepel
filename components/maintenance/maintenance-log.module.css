@@ -5,7 +5,11 @@
     column-gap: 1.5rem;
   }
 
-  .brief {
+  .log:not(:has(.menu)) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .log.brief {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
@@ -106,6 +110,10 @@
     .log:not(.brief) {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
       column-gap: 0.875rem;
+    }
+
+    .log:not(.brief, :has(.menu)) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
     .mileage {

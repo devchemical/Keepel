@@ -1,0 +1,64 @@
+@layer ui {
+  .page {
+    /* From the edge of the window to the content, which stops growing at 75rem. */
+    --gutter: max(clamp(1rem, 5cqi, 4rem), 50cqi - 37.5rem);
+
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100dvh;
+    container-type: inline-size;
+  }
+
+  .topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-block-size: 4rem;
+    padding: 0.5rem var(--gutter);
+    border-block-end: 1px solid var(--line);
+    background-color: var(--surface);
+  }
+
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: var(--size-control);
+    border-radius: var(--radius-control);
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.02em;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 1.25rem var(--gutter);
+    border-block-start: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.875rem;
+
+    > nav {
+      display: flex;
+      flex-wrap: wrap;
+      margin-inline: -0.75rem;
+    }
+  }
+}

@@ -1,0 +1,104 @@
+@layer ui {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    @media (min-width: 52rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .aside {
+    display: grid;
+    align-content: end;
+    gap: 1rem;
+    padding: 4rem 2rem 4rem var(--gutter);
+    background-color: var(--deep);
+    color: var(--on-deep-2);
+    font-size: 1.125rem;
+
+    /* On a phone the form goes first, and it is all there is. */
+    @media (max-width: 51.99rem) {
+      display: none;
+    }
+  }
+
+  .promise {
+    max-inline-size: 14ch;
+    color: var(--on-deep);
+    font-size: clamp(1.75rem, 1rem + 2.6vw, 3.25rem);
+    font-weight: 650;
+    font-stretch: var(--stretch-figure);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .view {
+    display: grid;
+    align-self: start;
+    justify-self: center;
+    gap: 1.5rem;
+    inline-size: min(100%, 27rem);
+    padding: 2.5rem 1rem 4rem;
+
+    @media (min-width: 52rem) {
+      align-self: center;
+    }
+  }
+
+  .title {
+    font-size: 2rem;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    margin-block-start: 0.5rem;
+    color: var(--ink-2);
+  }
+
+  .form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      block-size: 1px;
+      background-color: var(--line);
+    }
+  }
+
+  .other {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+
+  .fine {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+
+  .reference {
+    display: block;
+    margin-block-start: 0.5rem;
+    font-size: 0.8125rem;
+
+    > code {
+      display: block;
+      margin-block-start: 0.25rem;
+      user-select: all;
+      overflow-wrap: anywhere;
+    }
+  }
+}

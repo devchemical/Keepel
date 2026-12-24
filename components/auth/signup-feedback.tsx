@@ -1,4 +1,5 @@
 import { FormError } from "@/components/ui/notice"
+import { IncidentReference } from "./incident-reference"
 import { AUTH_ERROR_CODE, SIGN_UP_RATE_LIMIT_SCOPE, type SignUpError } from "@/lib/auth/contracts"
 
 function getSignupErrorMessage(error: SignUpError) {
@@ -39,12 +40,7 @@ export function SignupFeedback({ error }: SignupFeedbackProps) {
   return (
     <FormError>
       {getSignupErrorMessage(error)}
-      {error.code === AUTH_ERROR_CODE.TEMPORARILY_UNAVAILABLE && (
-        <span className="mt-2 block text-xs">
-          Si el problema persiste, contacta con soporte e indica esta referencia.
-          <span className="mt-1 block font-mono select-all">Referencia: {error.reference}</span>
-        </span>
-      )}
+      {error.code === AUTH_ERROR_CODE.TEMPORARILY_UNAVAILABLE && <IncidentReference reference={error.reference} />}
     </FormError>
   )
 }

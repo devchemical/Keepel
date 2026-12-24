@@ -15,7 +15,7 @@ test("an authenticated user can log out", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(page.getByText("Hola, Ada Driver", { exact: true })).toHaveCount(0)
-  await expect(page.getByRole("link", { name: "Iniciar Sesión" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Entrar" })).toBeVisible()
 })
 
 test("authenticated visitors are redirected away from guest-only routes", async ({ page }) => {
@@ -59,5 +59,5 @@ test("logout in one tab revalidates the authenticated projection in another tab"
 
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(secondPage.getByText("Hola, Ada Driver", { exact: true })).toHaveCount(0)
-  await expect(secondPage.getByRole("banner").getByRole("link", { name: "Iniciar Sesión" })).toBeVisible()
+  await expect(secondPage.getByRole("banner").getByRole("link", { name: "Entrar" })).toBeVisible()
 })

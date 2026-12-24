@@ -384,6 +384,9 @@ Keepel/
 │   │   └── [id]/maintenance/        # Mantenimiento por vehículo
 │   ├── layout.tsx                   # Layout principal
 │   ├── page.tsx                     # Landing page / Dashboard
+│   ├── not-found.tsx                # Página 404
+│   ├── error.tsx                    # Error al cargar una página
+│   ├── global-error.tsx             # Error del layout principal
 │   └── globals.css                  # Orden de capas y nombres de Tailwind
 ├── 📁 components/                   # Componentes React
 │   ├── privacy/                     # Consentimiento y preferencias de privacidad
@@ -392,8 +395,8 @@ Keepel/
 │   │   ├── dashboard.tsx            # Página de inicio con sesión
 │   │   ├── vehicle-timelines.tsx    # Línea de tiempo de cada vehículo
 │   │   └── monthly-spending.tsx     # Gasto por meses
-│   ├── home/                        # Landing page components
-│   ├── layout/                      # Estructura: barra, vistas, Header público
+│   ├── home/                        # Portada pública y sus datos de ejemplo
+│   ├── layout/                      # Estructura: barra, vistas, marco público
 │   ├── maintenance/                 # Componentes de mantenimiento
 │   │   ├── add-maintenance.tsx           # Diálogo único para añadir mantenimiento
 │   │   ├── edit-maintenance-dialog.tsx   # Editar mantenimiento

@@ -1,0 +1,125 @@
+@layer ui {
+  .landing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding-block-end: 6rem;
+  }
+
+  .hero {
+    /* On green, the roles of a button are the ones of this field: the button itself does not change. */
+    --brand: var(--on-deep);
+    --brand-hover: var(--on-deep-2);
+    --on-brand: var(--deep);
+    --ink: var(--on-deep);
+    --surface-hover: color-mix(in oklab, var(--on-deep) 12%, transparent);
+
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    /* The example rises over the foot of the field. */
+    padding: clamp(2.5rem, 7cqi, 5.5rem) var(--gutter) 11rem;
+    background-color: var(--deep);
+    color: var(--on-deep-2);
+
+    > h1 {
+      max-inline-size: 13ch;
+      color: var(--on-deep);
+      font-size: clamp(2.5rem, 1.1rem + 6cqi, 5.25rem);
+      font-weight: 650;
+      font-stretch: var(--stretch-figure);
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+
+    > p {
+      max-inline-size: 48ch;
+      font-size: 1.125rem;
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .example {
+    container-type: inline-size;
+    margin-block-start: -8rem;
+    padding-inline: var(--gutter);
+
+    > figcaption {
+      margin-block-start: 0.75rem;
+      color: var(--ink-2);
+      font-size: 0.875rem;
+    }
+  }
+
+  .lifted {
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    padding: clamp(4rem, 9cqi, 7rem) var(--gutter) 0;
+
+    @media (min-width: 56rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+  }
+
+  .text,
+  .close {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1rem;
+
+    > h2 {
+      max-inline-size: 16ch;
+      font-size: clamp(1.625rem, 1.1rem + 2cqi, 2.5rem);
+      font-weight: 650;
+      font-stretch: var(--stretch-display);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    > p {
+      max-inline-size: 46ch;
+      color: var(--ink-2);
+      font-size: 1.0625rem;
+    }
+  }
+
+  .history {
+    container-type: inline-size;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem;
+
+    dt {
+      font-weight: 650;
+    }
+
+    dd {
+      margin-block-start: 0.25rem;
+      color: var(--ink-2);
+      text-wrap: pretty;
+    }
+  }
+
+  .close {
+    padding: clamp(4rem, 9cqi, 7rem) var(--gutter) 0;
+
+    > a {
+      margin-block-start: 0.5rem;
+    }
+  }
+}
