@@ -10,7 +10,7 @@ vehicles, maintenance records, schedules, costs, and reports.
 
 - **Runtime:** Node.js 20.9+ and Bun 1.3+
 - **Application:** Next.js 16 App Router, React 19, strict TypeScript
-- **UI:** native CSS design system in progress (ADR 0006); Tailwind CSS 4, shadcn/ui and Radix primitives until each view moves
+- **UI:** native CSS design system in progress (ADR 0006): `components/ui` on browser primitives and CSS Modules; Tailwind CSS 4 until each view moves
 - **Backend:** self-hosted PostgreSQL 17 with Row Level Security, Better Auth, and a server-only Data API (ADR 0005)
 - **Validation and forms:** Zod and React Hook Form
 - **Tests:** Vitest for unit/integration tests and Playwright for end-to-end tests

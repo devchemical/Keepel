@@ -174,7 +174,7 @@ sequenceDiagram
 ### Características Técnicas
 
 - **🏗️ App Router**: Utilizando el App Router de Next.js 16
-- **🎨 Design System**: Componentes consistentes con shadcn/ui
+- **🎨 Design System**: Componentes propios en CSS nativo (ADR 0006)
 - **🔄 Datos coherentes**: Mutaciones confirmadas, invalidación y reintento explícito
 - **🔐 Auth Server-Authoritative**: Comandos y validación de sesión en el servidor
 - **💾 Proyección de Sesión**: Identidad mínima y tipada para la interfaz
@@ -402,7 +402,7 @@ Keepel/
 │   │   ├── delete-maintenance-dialog.tsx # Eliminar mantenimiento
 │   │   └── maintenance-list.tsx          # Lista de mantenimientos
 │   ├── skeletons/                   # Loading skeletons
-│   ├── ui/                          # Componentes UI (shadcn/ui)
+│   ├── ui/                          # Componentes del sistema de diseño
 │   └── vehicles/                    # Componentes de vehículos
 │       ├── add-vehicle-dialog.tsx   # Diálogo agregar vehículo
 │       ├── edit-vehicle-dialog.tsx  # Diálogo editar vehículo
@@ -910,7 +910,7 @@ graph LR
 #### Styling
 
 - ✅ TailwindCSS para estilos
-- ✅ Usa componentes de shadcn/ui
+- ✅ Usa los componentes de `components/ui`
 - ✅ Mantén consistencia visual
 - ✅ Responsive design obligatorio
 
@@ -1091,7 +1091,6 @@ Ver el archivo [`LICENSE`](LICENSE) para más detalles.
 - [Documentación de PostgreSQL](https://www.postgresql.org/docs/17/)
 - [Documentación de Next.js](https://nextjs.org/docs)
 - [TailwindCSS Docs](https://tailwindcss.com/docs)
-- [shadcn/ui Components](https://ui.shadcn.com/)
 
 </td>
 </tr>
