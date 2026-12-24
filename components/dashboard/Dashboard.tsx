@@ -32,13 +32,13 @@ export function Dashboard({ vehicles, maintenanceRecords, upcomingMaintenance, i
     <div className="container mx-auto px-4 py-8">
       {/* Welcome Section */}
       <div className="mb-10">
-        <h2 className="mb-2 text-3xl font-semibold tracking-tight text-slate-900">Panel de Control</h2>
-        <p className="leading-relaxed text-slate-500">Resumen de tus vehículos y mantenimientos</p>
+        <h2 className="text-foreground mb-2 text-3xl font-semibold tracking-tight">Panel de Control</h2>
+        <p className="text-muted-foreground leading-relaxed">Resumen de tus vehículos y mantenimientos</p>
       </div>
 
       {/* Quick Actions */}
       <div className="mb-10 flex flex-wrap gap-3">
-        <Button asChild className="bg-green-700 hover:bg-green-800">
+        <Button asChild>
           <Link href="/vehicles">
             <Car className="mr-2 h-4 w-4" />
             Ver Vehículos

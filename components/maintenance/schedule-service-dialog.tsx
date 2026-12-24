@@ -188,7 +188,7 @@ export function ScheduleServiceDialog({
               <Button
                 type="submit"
                 disabled={editor.submitting || !formData.type}
-                className="bg-primary hover:bg-primary/90 h-10 flex-1 font-medium sm:h-11"
+                className="h-10 flex-1 font-medium sm:h-11"
               >
                 {editor.submitting ? (
                   <>

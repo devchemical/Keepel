@@ -135,10 +135,7 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
           </CardHeader>
           <CardContent>
             <AddMaintenanceDialog vehicleId={id}>
-              <Button
-                size="lg"
-                className="bg-primary hover:bg-primary/90 h-auto min-h-10 w-full py-2.5 whitespace-normal sm:w-auto"
-              >
+              <Button size="lg" className="h-auto min-h-10 w-full py-2.5 whitespace-normal sm:w-auto">
                 <Plus className="mr-2 h-5 w-5" />
                 Agregar Primer Mantenimiento
               </Button>

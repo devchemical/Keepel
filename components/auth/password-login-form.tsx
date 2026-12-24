@@ -96,7 +96,7 @@ export function PasswordLoginForm({ redirectTo }: PasswordLoginFormProps) {
             <span className="border-border w-full border-t" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background text-muted-foreground px-2">O continúa con</span>
+            <span className="bg-card text-muted-foreground px-2">O continúa con</span>
           </div>
         </div>
 
@@ -104,7 +104,7 @@ export function PasswordLoginForm({ redirectTo }: PasswordLoginFormProps) {
       </div>
       <div className="text-muted-foreground mt-4 text-center text-sm">
         ¿No tienes una cuenta?{" "}
-        <Link href="/auth/signup" className="text-primary hover:text-primary/80 underline underline-offset-4">
+        <Link href="/auth/signup" className="text-primary hover:text-brand-hover underline underline-offset-4">
           Regístrate
         </Link>
       </div>

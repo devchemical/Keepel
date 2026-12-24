@@ -54,7 +54,7 @@ export function DeleteMaintenanceDialog({ record, open, onOpenChange }: DeleteMa
     <Dialog open={editor.open} onOpenChange={editor.setOpen}>
       <DialogContent className="sm:max-w-[400px]" data-editor-state={editor.state.status}>
         <DialogHeader>
-          <DialogTitle className="text-destructive flex items-center gap-2">
+          <DialogTitle className="text-on-danger-soft flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" />
             Eliminar Registro de Mantenimiento
           </DialogTitle>
@@ -65,7 +65,7 @@ export function DeleteMaintenanceDialog({ record, open, onOpenChange }: DeleteMa
           </DialogDescription>
         </DialogHeader>
 
-        <div className="bg-destructive/10 border-destructive/20 mb-4 rounded-md border p-3">
+        <div className="bg-danger-soft border-destructive/20 mb-4 rounded-md border p-3">
           <p className="text-on-danger-soft text-sm">
             <strong>Advertencia:</strong> Esta acción eliminará permanentemente este registro de mantenimiento. Esta
             acción no se puede deshacer.
@@ -73,7 +73,7 @@ export function DeleteMaintenanceDialog({ record, open, onOpenChange }: DeleteMa
         </div>
 
         {forecastWarning && (
-          <div role="note" className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
+          <div role="note" className="border-warn/40 bg-warn-soft text-on-warn-soft mb-4 rounded-md border p-3 text-sm">
             {forecastWarning}
           </div>
         )}

@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Car, User, LogOut, Plus, ChevronDown, Menu } from "lucide-react"
 
 import { useAuthProjection, useData } from "@/contexts"
@@ -17,6 +16,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Logo } from "@/components/ui/logo"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { AUTH_STATE_STATUS } from "@/lib/auth/contracts"
 
@@ -37,12 +37,12 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <header className="border-border/50 bg-background/80 fixed top-0 right-0 left-0 z-50 w-full border-b backdrop-blur-md">
+    <header className="border-border/50 bg-card/80 fixed top-0 right-0 left-0 z-50 w-full border-b backdrop-blur-md">
       <div className="container mx-auto flex max-w-full items-center justify-between px-4 py-3 sm:py-4">
         {/* Logo y nombre */}
         <Link href="/" className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80">
-          <Image src="/logo_keepel_grueso.svg" alt="Keepel" width={41} height={32} priority />
-          <span className="text-foreground hidden text-xl font-semibold tracking-tight min-[360px]:inline sm:text-2xl">
+          <Logo width={41} />
+          <span className="text-foreground sr-only text-xl font-semibold tracking-tight min-[360px]:not-sr-only sm:text-2xl">
             Keepel
           </span>
         </Link>
@@ -125,7 +125,7 @@ export function Header() {
                     className="hover:bg-accent flex cursor-pointer items-center gap-2"
                     data-header-menu-trigger=""
                   >
-                    <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full">
+                    <div className="bg-brand-soft flex h-8 w-8 items-center justify-center rounded-full">
                       <User className="text-primary h-4 w-4" />
                     </div>
                     <ChevronDown className="h-4 w-4" />
@@ -165,7 +165,7 @@ export function Header() {
                 <SheetContent side="right" className="w-[300px] sm:w-[350px]">
                   <SheetHeader className="text-left">
                     <SheetTitle className="flex items-center gap-2">
-                      <Image src="/logo_keepel_grueso.svg" alt="Keepel" width={26} height={20} />
+                      <Logo width={26} />
                       Keepel
                     </SheetTitle>
                   </SheetHeader>
@@ -173,7 +173,7 @@ export function Header() {
                   <div className="mt-8 flex flex-col gap-6">
                     {/* User Info Section */}
                     <div className="border-border flex items-center gap-3 border-b pb-4">
-                      <div className="bg-primary/10 flex h-12 w-12 items-center justify-center rounded-full">
+                      <div className="bg-brand-soft flex h-12 w-12 items-center justify-center rounded-full">
                         <User className="text-primary h-6 w-6" />
                       </div>
                       <HeaderUserIdentity user={user} />
@@ -228,7 +228,7 @@ export function Header() {
                           <Button
                             type="submit"
                             variant="ghost"
-                            className="hover:bg-destructive/10 hover:text-destructive w-full justify-start gap-3"
+                            className="hover:bg-danger-soft hover:text-on-danger-soft w-full justify-start gap-3"
                             disabled={isPending}
                           >
                             <LogOut className="h-5 w-5" />

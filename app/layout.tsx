@@ -1,19 +1,17 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Mona_Sans } from "next/font/google"
+import { cookies } from "next/headers"
 import { AppProviders } from "@/contexts/AppProviders"
 import { getAuthState } from "@/lib/auth/server"
 import { readPrivacyConsent } from "@/lib/privacy/server"
+import { parseTheme, THEME_COOKIE_NAME, themeAttribute, themeBarColor } from "@/lib/theme/theme"
 import "./globals.css"
 
-const inter = Inter({
-  variable: "--font-inter",
+const monaSans = Mona_Sans({
+  variable: "--font-mona-sans",
   subsets: ["latin"],
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  axes: ["wdth"],
 })
 
 export const metadata: Metadata = {
@@ -65,17 +63,22 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const [initialAuthState, initialPrivacyConsent] = await Promise.all([getAuthState(), readPrivacyConsent()])
+  const [initialAuthState, initialPrivacyConsent, cookieStore] = await Promise.all([
+    getAuthState(),
+    readPrivacyConsent(),
+    cookies(),
+  ])
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE_NAME)?.value)
 
   return (
-    <html lang="es" className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="es" data-theme={themeAttribute(theme)} className={monaSans.variable}>
       <head>
-        <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content={themeBarColor(theme, "dark")} media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content={themeBarColor(theme, "light")} media="(prefers-color-scheme: light)" />
         <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, shrink-to-fit=no" />
         <link rel="icon" type="image/svg+xml" href="/logo_keepel_grueso.svg" />
       </head>
-      <body className="font-sans" suppressHydrationWarning={true}>
+      <body suppressHydrationWarning={true}>
         <AppProviders initialAuthState={initialAuthState} initialPrivacyConsent={initialPrivacyConsent}>
           {children}
         </AppProviders>

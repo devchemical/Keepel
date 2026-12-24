@@ -1,0 +1,15 @@
+@layer ui {
+  /* The mark takes its colour from the theme, which an <img> of the SVG cannot do. */
+  .logo {
+    display: block;
+    flex: none;
+    aspect-ratio: 345 / 266;
+    background-color: var(--logo);
+    mask: url("/logo_keepel_grueso.svg") center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

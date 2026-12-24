@@ -153,7 +153,7 @@ export default function PrivacyPage() {
                 accesos y cierres de sesión completados, sin perfiles ni propiedades personales.
               </li>
             </ul>
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+            <div className="border-warn/40 bg-warn-soft rounded-lg border p-4">
               <p className="text-foreground text-sm leading-6">
                 Utiliza los campos de descripción y notas solo para información necesaria del vehículo. No introduzcas
                 datos sensibles, categorías especiales de datos ni información personal de terceras personas.
@@ -313,6 +313,16 @@ export default function PrivacyPage() {
                     <td className="border-border border-b px-4 py-3 font-mono text-xs">keepel_privacy_consent</td>
                     <td className="border-border border-b px-4 py-3">Guardar una elección firmada sobre analítica.</td>
                     <td className="border-border border-b px-4 py-3">12 meses</td>
+                    <td className="border-border border-b px-4 py-3">Necesaria, propia</td>
+                  </tr>
+                  <tr>
+                    <td className="border-border border-b px-4 py-3 font-mono text-xs">keepel_theme</td>
+                    <td className="border-border border-b px-4 py-3">
+                      Recordar el tema claro u oscuro. Solo se crea si eliges uno; no identifica a nadie.
+                    </td>
+                    <td className="border-border border-b px-4 py-3">
+                      12 meses; se elimina al volver al tema del sistema
+                    </td>
                     <td className="border-border border-b px-4 py-3">Necesaria, propia</td>
                   </tr>
                   <tr>

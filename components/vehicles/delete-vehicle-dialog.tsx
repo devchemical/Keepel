@@ -36,7 +36,7 @@ export function DeleteVehicleDialog({ vehicle, open, onOpenChange }: DeleteVehic
     <Dialog open={editor.open} onOpenChange={editor.setOpen}>
       <DialogContent className="sm:max-w-[400px]" data-editor-state={editor.state.status}>
         <DialogHeader>
-          <DialogTitle className="text-destructive flex items-center gap-2">
+          <DialogTitle className="text-on-danger-soft flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" />
             Eliminar Vehículo
           </DialogTitle>
@@ -49,7 +49,7 @@ export function DeleteVehicleDialog({ vehicle, open, onOpenChange }: DeleteVehic
           </DialogDescription>
         </DialogHeader>
 
-        <div className="bg-destructive/10 border-destructive/20 mb-4 rounded-md border p-3">
+        <div className="bg-danger-soft border-destructive/20 mb-4 rounded-md border p-3">
           <p className="text-on-danger-soft text-sm">
             <strong>Advertencia:</strong> Esta acción eliminará permanentemente el vehículo y todos sus registros de
             mantenimiento asociados. Esta acción no se puede deshacer.

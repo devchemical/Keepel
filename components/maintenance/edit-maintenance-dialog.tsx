@@ -177,11 +177,7 @@ export function EditMaintenanceDialog({ record, vehicleId, open, onOpenChange }:
               >
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={editor.submitting || !formData.type}
-                className="bg-primary hover:bg-primary/90 sm:flex-1"
-              >
+              <Button type="submit" disabled={editor.submitting || !formData.type} className="sm:flex-1">
                 {editor.submitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

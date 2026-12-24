@@ -19,7 +19,7 @@ export function MaintenanceActionsDropdown({ vehicleId }: MaintenanceActionsDrop
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button className="bg-primary hover:bg-primary/90 w-full sm:w-auto">
+          <Button className="w-full sm:w-auto">
             <Plus className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">Agregar</span>
             <span className="sm:hidden">Agregar</span>

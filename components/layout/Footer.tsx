@@ -1,8 +1,8 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { PrivacySettingsTrigger } from "@/components/privacy/privacy-settings-trigger"
+import { Logo } from "@/components/ui/logo"
 
 export function Footer() {
   return (
@@ -10,7 +10,7 @@ export function Footer() {
       <div className="container mx-auto flex flex-col items-center gap-4 px-4 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
         <div>
           <div className="flex items-center justify-center gap-2 sm:justify-start">
-            <Image src="/logo_keepel_grueso.svg" alt="" width={26} height={20} />
+            <Logo width={26} />
             <span className="text-foreground text-lg font-semibold">Keepel</span>
           </div>
           <p className="text-muted-foreground mt-2 text-sm">© 2026 Keepel. Todos los derechos reservados.</p>

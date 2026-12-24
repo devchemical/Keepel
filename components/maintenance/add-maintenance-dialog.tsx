@@ -246,10 +246,7 @@ export function AddMaintenanceDialog({
               </div>
 
               {displayedServices.map((service, index) => (
-                <div
-                  key={service.id}
-                  className="border-border bg-background relative space-y-2.5 rounded-md border p-3"
-                >
+                <div key={service.id} className="border-border bg-card relative space-y-2.5 rounded-md border p-3">
                   {displayedServices.length > 1 && (
                     <Button
                       type="button"
@@ -257,7 +254,7 @@ export function AddMaintenanceDialog({
                       variant="ghost"
                       aria-label={`Quitar servicio ${index + 1}`}
                       onClick={() => removeService(service.id)}
-                      className="text-muted-foreground hover:text-destructive absolute top-1.5 right-1.5 h-6 w-6 p-0"
+                      className="text-muted-foreground hover:text-on-danger-soft absolute top-1.5 right-1.5 h-6 w-6 p-0"
                     >
                       <X className="h-3.5 w-3.5" />
                     </Button>
@@ -392,11 +389,7 @@ export function AddMaintenanceDialog({
             >
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={editor.submitting}
-              className="bg-primary hover:bg-primary/90 h-10 flex-1 font-medium sm:h-11"
-            >
+            <Button type="submit" disabled={editor.submitting} className="h-10 flex-1 font-medium sm:h-11">
               {editor.submitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
