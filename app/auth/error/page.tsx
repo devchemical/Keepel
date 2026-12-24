@@ -19,7 +19,7 @@ export default async function AuthErrorPage({
           <Card className="border-border/50 shadow-lg">
             <CardHeader className="text-center">
               <div className="mb-4 flex justify-center">
-                <div className="bg-destructive/10 rounded-full p-3">
+                <div className="bg-danger-soft rounded-full p-3">
                   <AlertCircle className="text-destructive h-8 w-8" />
                 </div>
               </div>
@@ -27,7 +27,7 @@ export default async function AuthErrorPage({
             </CardHeader>
             <CardContent className="text-center">
               <p className="text-muted-foreground mb-6 text-sm">{getOAuthErrorMessage(error)}</p>
-              <Button asChild className="bg-primary hover:bg-primary/90 w-full">
+              <Button asChild className="w-full">
                 <Link href="/auth/login">Volver a Iniciar Sesión</Link>
               </Button>
             </CardContent>

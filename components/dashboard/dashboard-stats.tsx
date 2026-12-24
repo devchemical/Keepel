@@ -59,28 +59,28 @@ export function DashboardStats({ vehicles, reminderCount, isLoading }: Dashboard
       value: totalVehicles.toString(),
       icon: Car,
       description: "Vehículos registrados",
-      color: "text-green-700",
+      color: "text-primary",
     },
     {
       title: "Mantenimientos",
       value: totalMaintenanceRecords?.toString() ?? "—",
       icon: Wrench,
       description: "Servicios realizados",
-      color: "text-blue-600",
+      color: "text-primary",
     },
     {
       title: "Gasto Total",
       value: totalCost === undefined ? "—" : formatCurrency(totalCost),
       icon: DollarSign,
       description: "En mantenimientos",
-      color: "text-green-700",
+      color: "text-primary",
     },
     {
       title: "Próximos Servicios",
       value: upcomingServices.toString(),
       icon: Calendar,
       description: "Vencidos y próximos 30 días",
-      color: upcomingServices > 0 ? "text-amber-600" : "text-muted-foreground",
+      color: upcomingServices > 0 ? "text-warn" : "text-muted-foreground",
     },
   ]
 

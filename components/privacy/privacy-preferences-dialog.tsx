@@ -66,7 +66,7 @@ export function PrivacyPreferencesDialog({
           </div>
 
           {error && (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="text-on-danger-soft text-sm" role="alert">
               {error}
             </p>
           )}

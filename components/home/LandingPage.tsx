@@ -20,7 +20,7 @@ export function LandingPage() {
             viene después.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Button size="lg" asChild className="bg-primary hover:bg-primary/90">
+            <Button size="lg" asChild>
               <Link href="/auth/signup">Comenzar Gratis</Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
@@ -139,7 +139,7 @@ export function LandingPage() {
             <p className="text-muted-foreground mx-auto mb-8 max-w-2xl text-lg">
               Añade tu primer vehículo y apunta su último mantenimiento.
             </p>
-            <Button size="lg" asChild className="bg-primary hover:bg-primary/90">
+            <Button size="lg" asChild>
               <Link href="/auth/signup">Crear Cuenta Gratis</Link>
             </Button>
           </CardContent>

@@ -46,7 +46,7 @@ export function MaintenanceList({ records, vehicleId, isLoading }: MaintenanceLi
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="bg-primary/10 rounded-lg p-2">
+                <div className="bg-brand-soft rounded-lg p-2">
                   <Calendar className="text-primary h-5 w-5" />
                 </div>
                 <div>
@@ -74,7 +74,7 @@ export function MaintenanceList({ records, vehicleId, isLoading }: MaintenanceLi
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: record })}
-                    className="text-destructive focus:text-destructive"
+                    className="text-on-danger-soft focus:bg-danger-soft focus:text-on-danger-soft"
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
                     Eliminar

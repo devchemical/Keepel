@@ -25,7 +25,7 @@ export default function SignUpPage() {
                   <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background text-muted-foreground px-2">O continúa con email</span>
+                  <span className="bg-card text-muted-foreground px-2">O continúa con email</span>
                 </div>
               </div>
 
@@ -41,7 +41,7 @@ export default function SignUpPage() {
 
               <div className="text-muted-foreground mt-4 text-center text-sm">
                 ¿Ya tienes una cuenta?{" "}
-                <Link href="/auth/login" className="text-primary hover:text-primary/80 underline underline-offset-4">
+                <Link href="/auth/login" className="text-primary hover:text-brand-hover underline underline-offset-4">
                   Inicia sesión
                 </Link>
               </div>

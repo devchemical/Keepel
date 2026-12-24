@@ -110,7 +110,7 @@ export function UpcomingMaintenance({
     <Card>
       <CardHeader>
         <CardTitle ref={titleRef} tabIndex={-1} className="flex items-center gap-2 outline-none">
-          <Calendar className="h-5 w-5 text-green-700" />
+          <Calendar className="text-primary h-5 w-5" />
           Próximos Mantenimientos
         </CardTitle>
         <CardDescription>
@@ -143,8 +143,8 @@ export function UpcomingMaintenance({
           </div>
         ) : (
           <div className="py-8 text-center">
-            <CheckCircle className="mx-auto mb-4 h-12 w-12 text-green-700" />
-            <p className="leading-relaxed text-slate-500">
+            <CheckCircle className="text-primary mx-auto mb-4 h-12 w-12" />
+            <p className="text-muted-foreground leading-relaxed">
               ¡Perfecto! No tienes mantenimientos pendientes en los próximos 30 días.
             </p>
           </div>
@@ -238,43 +238,40 @@ function ScheduledServiceRow({
       role="listitem"
       aria-label={accessibleName}
       data-urgency={urgency}
-      className="flex items-start gap-3 rounded-xl border border-slate-100 bg-white p-4 transition-colors hover:bg-slate-50/50 sm:gap-4"
+      className="border-border bg-card hover:bg-accent flex items-start gap-3 rounded-xl border p-4 transition-colors sm:gap-4"
     >
-      <div className={`shrink-0 rounded-xl p-2.5 ${overdue ? "bg-red-50" : later ? "bg-slate-100" : "bg-amber-50"}`}>
+      <div className={`shrink-0 rounded-xl p-2.5 ${overdue ? "bg-danger-soft" : later ? "bg-muted" : "bg-warn-soft"}`}>
         {overdue ? (
-          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertTriangle className="text-on-danger-soft h-5 w-5" />
         ) : later ? (
-          <Clock className="h-5 w-5 text-slate-500" />
+          <Clock className="text-muted-foreground h-5 w-5" />
         ) : (
-          <Calendar className="h-5 w-5 text-amber-600" />
+          <Calendar className="text-on-warn-soft h-5 w-5" />
         )}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-medium text-slate-900">{serviceLabel}</span>
+          <span className="text-foreground text-sm font-medium">{serviceLabel}</span>
           {!later && (
-            <Badge
-              variant={overdue ? "destructive" : "secondary"}
-              className={`shrink-0 border-0 text-xs ${overdue ? "" : "bg-amber-100 text-amber-700"}`}
-            >
+            <Badge variant={overdue ? "destructive" : "warning"}>
               {overdue ? "Vencido" : urgency === "today" ? "Hoy" : `${daysUntil} días`}
             </Badge>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Car className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <div className="text-muted-foreground flex items-center gap-2 text-xs">
+          <Car className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
           {maintenance.vehicles && (
             <span>
               {maintenance.vehicles.make} {maintenance.vehicles.model} {maintenance.vehicles.year}
-              {maintenance.vehicles.license_plate && <span className="text-slate-300"> •</span>}
+              {maintenance.vehicles.license_plate && <span className="text-muted-foreground"> •</span>}
               {maintenance.vehicles.license_plate && <span> {maintenance.vehicles.license_plate}</span>}
             </span>
           )}
         </div>
 
-        <div className="mt-1.5 text-xs text-slate-500">
+        <div className="text-muted-foreground mt-1.5 text-xs">
           {scheduledDate && formatCalendarDay(scheduledDate, { month: "short", day: "numeric" })}
           {typeof maintenance.scheduled_mileage === "number" && (
             <span> &middot; {maintenance.scheduled_mileage.toLocaleString("es-ES")} km</span>

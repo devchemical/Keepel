@@ -66,7 +66,7 @@ export function VehiclesList({ vehicles, isLoading }: VehiclesListProps) {
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: vehicle })}
-                    className="text-destructive focus:text-destructive cursor-pointer"
+                    className="text-on-danger-soft focus:bg-danger-soft focus:text-on-danger-soft cursor-pointer"
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
                     Eliminar
@@ -105,7 +105,7 @@ export function VehiclesList({ vehicles, isLoading }: VehiclesListProps) {
             )}
 
             <div className="pt-2">
-              <Button asChild size="sm" className="bg-primary hover:bg-primary/90 w-full">
+              <Button asChild size="sm" className="w-full">
                 <Link href={`/vehicles/${vehicle.id}/maintenance`}>
                   <Calendar className="mr-2 h-4 w-4" />
                   Ver Mantenimientos

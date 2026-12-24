@@ -115,7 +115,7 @@ export function VehicleOverview({ vehicles, isLoading }: VehicleOverviewProps) {
               className="border-border/50 bg-card hover:bg-accent/50 focus-visible:ring-ring flex items-center justify-between rounded-xl border p-4 transition-all duration-200 outline-none focus-visible:ring-2 active:scale-[0.98]"
             >
               <div className="flex min-w-0 items-center gap-4">
-                <div className="bg-primary/10 shrink-0 rounded-xl p-2.5">
+                <div className="bg-brand-soft shrink-0 rounded-xl p-2.5">
                   <Car className="text-primary h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">

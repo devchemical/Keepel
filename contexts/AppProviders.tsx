@@ -11,6 +11,14 @@ import { AuthenticatedApplicationBoundary } from "@/components/layout/authentica
 import type { AuthState } from "@/lib/auth/contracts"
 import type { PrivacyConsentState } from "@/lib/privacy/consent"
 
+/** Sonner brings two fixed themes and its own font; the tokens already follow the theme in use. */
+const TOAST_STYLE = {
+  fontFamily: "var(--font-text)",
+  "--normal-bg": "var(--toast)",
+  "--normal-text": "var(--on-toast)",
+  "--normal-border": "var(--toast)",
+} as React.CSSProperties
+
 interface AppProvidersProps {
   children: React.ReactNode
   initialAuthState: AuthState
@@ -26,7 +34,7 @@ export function AppProviders({ children, initialAuthState, initialPrivacyConsent
             <DataApiProvider>
               <DataProvider>
                 <AuthenticatedApplicationBoundary>{children}</AuthenticatedApplicationBoundary>
-                <Toaster />
+                <Toaster style={TOAST_STYLE} />
               </DataProvider>
             </DataApiProvider>
           </AuthProjectionSynchronization>

@@ -8,7 +8,7 @@ function FormError({ className, ...props }: React.ComponentProps<"div">) {
     <div
       role="alert"
       className={cn(
-        "text-on-danger-soft bg-destructive/10 border-destructive/20 rounded-md border p-3 text-sm",
+        "text-on-danger-soft bg-danger-soft border-destructive/20 rounded-md border p-3 text-sm",
         className
       )}
       {...props}

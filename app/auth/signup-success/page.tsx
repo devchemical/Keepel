@@ -12,7 +12,7 @@ export default function SignUpSuccessPage() {
           <Card className="border-border/50 shadow-lg">
             <CardHeader className="text-center">
               <div className="mb-4 flex justify-center">
-                <div className="bg-primary/10 rounded-full p-3">
+                <div className="bg-brand-soft rounded-full p-3">
                   <Mail className="text-primary h-8 w-8" />
                 </div>
               </div>
@@ -25,7 +25,7 @@ export default function SignUpSuccessPage() {
                 clic en el enlace para activar tu cuenta.
               </p>
               <div className="space-y-3">
-                <Button asChild className="bg-primary hover:bg-primary/90 w-full">
+                <Button asChild className="w-full">
                   <Link href="/auth/login">Ir a Iniciar Sesión</Link>
                 </Button>
                 <p className="text-muted-foreground text-xs">¿No recibiste el email? Revisa tu carpeta de spam.</p>

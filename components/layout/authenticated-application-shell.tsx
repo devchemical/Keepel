@@ -1,14 +1,14 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Car, ChevronLeft, ChevronRight, Cookie, Gauge, LogOut, Menu, Shield, User } from "lucide-react"
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { Car, ChevronLeft, ChevronRight, Cookie, Gauge, LogOut, Menu, Shield, SunMoon, User } from "lucide-react"
 import { LogoutControl } from "@/components/auth/logout-control"
 import { usePrivacyConsent } from "@/components/privacy/consent-provider"
 import { Button } from "@/components/ui/button"
 import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
+import { Logo } from "@/components/ui/logo"
 import {
   Sheet,
   SheetClose,
@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/sheet"
 import { useAuthProjection } from "@/contexts"
 import { AUTH_STATE_STATUS, type CurrentUser } from "@/lib/auth/contracts"
+import { applyDocumentTheme, readDocumentTheme, subscribeToDocumentTheme } from "@/lib/theme/document-theme"
+import { parseTheme, THEMES, type Theme } from "@/lib/theme/theme"
 import { cn } from "@/lib/utils"
 
 const RAIL_STORAGE_KEY = "keepel.dashboard.rail-expanded"
@@ -50,17 +52,16 @@ function isActive(pathname: string, href: string) {
 type Placement = { mobile: true } | { mobile: false; expanded: boolean }
 
 const ROW_CLASS_NAME =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-[var(--shell-focus)] focus-visible:outline-none motion-reduce:transition-none"
-const INACTIVE_ROW_CLASS_NAME =
-  "text-[var(--shell-muted)] hover:bg-[var(--shell-elevated)] hover:text-[var(--shell-foreground)]"
-const ACTIVE_ROW_CLASS_NAME = "bg-[var(--shell-active)] text-[var(--shell-active-foreground)]"
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+const INACTIVE_ROW_CLASS_NAME = "text-muted-foreground hover:bg-accent hover:text-foreground"
+const ACTIVE_ROW_CLASS_NAME = "bg-brand-soft text-on-brand-soft"
 
 type RowTone = "active" | "inactive" | "static"
 
 const ROW_TONE_CLASS_NAME: Record<RowTone, string> = {
   active: ACTIVE_ROW_CLASS_NAME,
   inactive: INACTIVE_ROW_CLASS_NAME,
-  static: "text-[var(--shell-muted)]",
+  static: "text-muted-foreground",
 }
 
 function rowClassName(placement: Placement, tone: RowTone = "inactive") {
@@ -118,6 +119,41 @@ function NavigationLinks({ placement }: { placement: Placement }) {
   )
 }
 
+const THEME_LABELS: Record<Theme, string> = { system: "Según el sistema", light: "Claro", dark: "Oscuro" }
+
+/** A native select covers the whole row, so it works the same in the compact rail and inside the modal drawer. */
+function ThemeControl({ placement }: { placement: Placement }) {
+  const theme = useSyncExternalStore<Theme>(subscribeToDocumentTheme, readDocumentTheme, () => "system")
+  return (
+    <div
+      title={rowTitle(placement, "Tema")}
+      className={cn(
+        rowClassName(placement),
+        "has-[select:focus-visible]:ring-ring relative has-[select:focus-visible]:ring-2"
+      )}
+    >
+      <RowIcon>
+        <SunMoon className="h-5 w-5" aria-hidden="true" />
+      </RowIcon>
+      <RowLabel placement={placement}>
+        <span aria-hidden="true">Tema: {THEME_LABELS[theme].toLowerCase()}</span>
+      </RowLabel>
+      <select
+        aria-label="Tema"
+        value={theme}
+        onChange={(event) => applyDocumentTheme(parseTheme(event.target.value))}
+        className="bg-card text-foreground absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      >
+        {THEMES.map((option) => (
+          <option key={option} value={option}>
+            {THEME_LABELS[option]}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 function AccountControls({
   user,
   placement,
@@ -144,15 +180,15 @@ function AccountControls({
   )
 
   return (
-    <div className="flex flex-col gap-2 border-t border-[var(--shell-border)] pt-4">
+    <div className="border-border flex flex-col gap-2 border-t pt-4">
       <div className={rowClassName(placement, "static")} title={rowTitle(placement, user.displayName)}>
         <RowIcon>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--shell-elevated)]">
+          <span className="bg-muted flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
             <User className="h-4 w-4" aria-hidden="true" />
           </span>
         </RowIcon>
         <RowLabel placement={placement}>
-          <span className="block truncate font-medium text-[var(--shell-foreground)]">Hola, {user.displayName}</span>
+          <span className="text-foreground block truncate font-medium">Hola, {user.displayName}</span>
           {user.email ? <span className="block truncate text-xs">{user.email}</span> : null}
         </RowLabel>
       </div>
@@ -170,6 +206,7 @@ function AccountControls({
           </RowIcon>
           <RowLabel placement={placement}>Configurar cookies</RowLabel>
         </Button>
+        <ThemeControl placement={placement} />
       </nav>
       <LogoutControl className="w-full">
         {({ isPending }) => (
@@ -242,14 +279,14 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
   const mobile: Placement = { mobile: true }
 
   return (
-    <div className="dashboard-shell min-h-screen bg-[var(--shell-canvas)] text-[var(--shell-foreground)]">
-      <header className="fixed inset-x-0 top-0 z-40 h-16 border-b border-[var(--shell-border)] bg-[color:var(--shell-surface)]/95 backdrop-blur-sm">
+    <div className="bg-background text-foreground min-h-screen">
+      <header className="border-border bg-card/95 fixed inset-x-0 top-0 z-40 h-16 border-b backdrop-blur-sm">
         <div className="flex h-full items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-[var(--shell-focus)] focus-visible:outline-none"
+            className="focus-visible:ring-ring flex items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:outline-none"
           >
-            <Image src="/logo_keepel_grueso.svg" alt="" width={36} height={28} priority />
+            <Logo width={36} />
             <span className="text-xl font-semibold tracking-tight">Keepel</span>
           </Link>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -261,12 +298,12 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="dashboard-shell flex w-[min(20rem,88vw)] flex-col border-[var(--shell-border)] bg-[var(--shell-surface)] text-[var(--shell-foreground)]"
+              className="border-border bg-card text-foreground flex w-[min(20rem,88vw)] flex-col"
             >
               <SheetHeader className="text-left">
                 <SheetTitle>Navegación de Keepel</SheetTitle>
                 <SheetDescription className="sr-only">
-                  Accede al dashboard, a tus vehículos, a la privacidad y a la sesión.
+                  Accede al dashboard, a tus vehículos, a la privacidad, al tema y a la sesión.
                 </SheetDescription>
               </SheetHeader>
               <div className="mt-6 flex flex-1 flex-col justify-between gap-6">
@@ -284,7 +321,7 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
 
       <aside
         className={cn(
-          "fixed top-16 bottom-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto border-r border-[var(--shell-border)] bg-[var(--shell-surface)] p-3 transition-[width] duration-200 motion-reduce:transition-none md:flex",
+          "fixed top-16 bottom-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto border-r border-border bg-card p-3 transition-[width] duration-200 motion-reduce:transition-none md:flex",
           expanded ? "w-20 lg:w-64" : "w-20"
         )}
       >
@@ -343,7 +380,7 @@ export function AuthenticatedApplicationBoundary({ children }: { children: React
           <section className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12" role="alert">
             <div className="max-w-md text-center">
               <h1 className="text-xl font-semibold">No se pudo cargar esta vista</h1>
-              <p className="mt-2 text-sm text-[var(--shell-muted)]">
+              <p className="text-muted-foreground mt-2 text-sm">
                 La navegación sigue disponible. Recarga la página para volver a intentarlo.
               </p>
               <Button type="button" className="mt-4" onClick={() => window.location.reload()}>

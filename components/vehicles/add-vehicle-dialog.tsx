@@ -199,7 +199,7 @@ export function AddVehicleDialog({ children }: AddVehicleDialogProps) {
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={editor.submitting} className="bg-primary hover:bg-primary/90 flex-1">
+              <Button type="submit" disabled={editor.submitting} className="flex-1">
                 {editor.submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Agregar Vehículo
               </Button>
