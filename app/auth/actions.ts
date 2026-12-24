@@ -11,6 +11,12 @@ import {
   type SignUpResult,
 } from "@/lib/auth/contracts"
 import { createPasswordLoginCommand, type PasswordLoginResult } from "@/lib/auth/password-login"
+import {
+  createPasswordResetCommand,
+  createResetLinkCommand,
+  type PasswordResetResult,
+  type ResetLinkResult,
+} from "@/lib/auth/password-recovery"
 import { reportAuthUnavailable } from "@/lib/auth/auth-unavailable"
 import { createTemporarilyUnavailableError } from "@/lib/auth/temporarily-unavailable"
 import { createLogoutCommand, type LogoutResult } from "@/lib/auth/logout"
@@ -19,8 +25,9 @@ import { createSignupCommand } from "@/lib/auth/signup"
 import { auth } from "@/lib/auth/better-auth"
 import { createBetterAuthLogoutAdapter } from "@/lib/auth/better-auth-logout-adapter"
 import { createBetterAuthPasswordLoginAdapter } from "@/lib/auth/better-auth-password-login-adapter"
+import { createBetterAuthPasswordRecoveryAdapter } from "@/lib/auth/better-auth-password-recovery-adapter"
 import { createBetterAuthSignupAdapter } from "@/lib/auth/better-auth-signup-adapter"
-import { loginRateLimiter, signupRateLimiter } from "@/lib/ratelimit"
+import { loginRateLimiter, resetLinkRateLimiter, resetPasswordRateLimiter, signupRateLimiter } from "@/lib/ratelimit"
 import { readClientIp } from "@/lib/security/client-ip"
 import { createRateLimitIdentifier } from "@/lib/security/rate-limit-identifier"
 import { resolveAppOrigin } from "@/lib/http/app-origin"
@@ -74,6 +81,34 @@ const signup = createSignupCommand({
             limit: emailLimit.limit,
             reset: emailLimit.reset,
           }
+    },
+  },
+  reportUnavailable: reportAuthUnavailable,
+})
+
+const passwordRecoveryAdapter = createBetterAuthPasswordRecoveryAdapter({
+  requestPasswordReset: (body) => auth.api.requestPasswordReset({ body }),
+  resetPassword: (body) => auth.api.resetPassword({ body }),
+})
+
+const sendResetLink = createResetLinkCommand({
+  authAdapter: passwordRecoveryAdapter,
+  rateLimitAdapter: {
+    // The IP goes first: a blocked one cannot spend the attempts of someone else's email.
+    async isAllowed({ email, clientIp }) {
+      const ipLimit = await resetLinkRateLimiter.limit(createRateLimitIdentifier("reset-link-ip", clientIp))
+      if (!ipLimit.success) return false
+      return (await resetLinkRateLimiter.limit(createRateLimitIdentifier("reset-link-email", email))).success
+    },
+  },
+  reportUnavailable: reportAuthUnavailable,
+})
+
+const resetPassword = createPasswordResetCommand({
+  authAdapter: passwordRecoveryAdapter,
+  rateLimitAdapter: {
+    async isAllowed({ clientIp }) {
+      return (await resetPasswordRateLimiter.limit(createRateLimitIdentifier("reset-password-ip", clientIp))).success
     },
   },
   reportUnavailable: reportAuthUnavailable,
@@ -142,6 +177,33 @@ export async function signupAction(_previousResult: SignUpResult | null, formDat
   } catch {
     return {
       status: SIGN_UP_STATUS.ERROR,
+      error: createTemporarilyUnavailableError(AUTH_UNAVAILABLE_STAGE.ACTION, reportAuthUnavailable),
+    }
+  }
+}
+
+export async function sendResetLinkAction(formData: FormData): Promise<ResetLinkResult> {
+  try {
+    return await sendResetLink({ email: formData.get("email"), clientIp: readClientIp(await headers()) })
+  } catch {
+    return {
+      status: AUTH_COMMAND_STATUS.ERROR,
+      error: createTemporarilyUnavailableError(AUTH_UNAVAILABLE_STAGE.ACTION, reportAuthUnavailable),
+    }
+  }
+}
+
+export async function resetPasswordAction(formData: FormData): Promise<PasswordResetResult> {
+  try {
+    return await resetPassword({
+      token: formData.get("token"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
+      clientIp: readClientIp(await headers()),
+    })
+  } catch {
+    return {
+      status: AUTH_COMMAND_STATUS.ERROR,
       error: createTemporarilyUnavailableError(AUTH_UNAVAILABLE_STAGE.ACTION, reportAuthUnavailable),
     }
   }

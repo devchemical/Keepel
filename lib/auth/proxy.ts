@@ -17,7 +17,8 @@ function isProtectedRoute(pathname: string): boolean {
 function isGuestOnlyRoute(pathname: string): boolean {
   const isAuthRoute = pathname === "/auth" || pathname.startsWith("/auth/")
 
-  return isAuthRoute && pathname !== "/auth/callback"
+  // A reset link works for the account it was sent to, whoever is signed in where it is opened.
+  return isAuthRoute && pathname !== "/auth/callback" && pathname !== "/auth/reset-password"
 }
 
 export function createAuthProxy(createAdapter: AuthProxyAdapterFactory) {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { loginFieldErrors, signupFieldErrors } from "@/components/auth/auth-form-errors"
+import {
+  loginFieldErrors,
+  resetLinkFieldErrors,
+  resetPasswordFieldErrors,
+  signupFieldErrors,
+} from "@/components/auth/auth-form-errors"
 import { AUTH_ERROR_CODE } from "@/lib/auth/contracts"
 
 function form(fields: Record<string, string>) {
@@ -31,6 +36,20 @@ describe("auth form field errors", () => {
   ])("points only at the invalid signup field %s", (field, change) => {
     const errors = signupFieldErrors(AUTH_ERROR_CODE.VALIDATION_FAILED, form({ ...signup, ...change }))
     expect(Object.keys(errors)).toEqual([field])
+  })
+
+  it("points at each invalid field of the password recovery", () => {
+    const code = AUTH_ERROR_CODE.VALIDATION_FAILED
+    expect(resetLinkFieldErrors(code, form({ email: "ada" }))).toEqual({
+      email: "Escribe un email completo, como nombre@correo.com.",
+    })
+    expect(resetPasswordFieldErrors(code, form({ password: "short", confirmPassword: "short" }))).toEqual({
+      password: "Escribe una contraseña de entre 6 y 128 caracteres.",
+    })
+    expect(
+      resetPasswordFieldErrors(code, form({ password: "correct-horse", confirmPassword: "another-horse" }))
+    ).toEqual({ confirmPassword: "Las contraseñas no coinciden." })
+    expect(resetPasswordFieldErrors(AUTH_ERROR_CODE.RATE_LIMITED, form({ password: "" }))).toEqual({})
   })
 
   it("never says which credential was wrong", () => {

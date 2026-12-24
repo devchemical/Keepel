@@ -59,7 +59,7 @@ export default function PrivacyPage() {
             <div>
               <dt>Última actualización</dt>
               <dd>
-                <time dateTime="2026-12-08">8 de diciembre de 2026</time>
+                <time dateTime="2026-12-24">24 de diciembre de 2026</time>
               </dd>
             </div>
           </dl>
@@ -198,7 +198,8 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Proveedor de correo transaccional:</strong> recibe tu nombre y tu correo electrónico
-                  únicamente para enviarte el mensaje de confirmación de la cuenta.
+                  únicamente para enviarte el mensaje de confirmación de la cuenta y, si lo pides, el enlace para
+                  cambiar la contraseña.
                 </li>
                 <li>
                   <strong>Upstash, Frankfurt:</strong> limitación de intentos. Recibe identificadores protegidos

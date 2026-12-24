@@ -17,6 +17,9 @@ export function createTestAuth() {
       sendEmail: async (message) => {
         outbox.push(message)
       },
+      sendEmailLater: (message) => {
+        outbox.push(message)
+      },
       google: { clientId: "test-google-client", clientSecret: "test-google-secret" },
       production: false,
     })

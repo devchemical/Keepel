@@ -375,6 +375,8 @@ Keepel/
 │   │   ├── login/                   # Inicio de sesión
 │   │   ├── signup/                  # Registro de usuario
 │   │   ├── signup-success/          # Confirmación de registro
+│   │   ├── forgot-password/         # Pedir un enlace para cambiar la contraseña
+│   │   ├── reset-password/          # Elegir otra contraseña con el enlace
 │   │   ├── callback/                # OAuth callback
 │   │   └── error/                   # Página de errores
 │   ├── actions/privacy.ts           # Preferencias firmadas de privacidad
@@ -483,6 +485,7 @@ graph TD
 **Características de Seguridad:**
 
 - ✅ Registro con email y contraseña
+- ✅ Recuperación de la contraseña por email
 - ✅ Inicio de sesión seguro
 - ✅ OAuth con Google
 - ✅ Protección de rutas con proxy y claims verificados

@@ -1,5 +1,6 @@
 import { AUTH_ERROR_CODE, type AuthErrorCode } from "@/lib/auth/contracts"
 import { parsePasswordLoginCredentials } from "@/lib/auth/password-login-validation"
+import { parseResetLinkInput, parseResetPasswordInput } from "@/lib/auth/password-recovery-validation"
 import { parseSignupInput } from "@/lib/auth/signup-validation"
 
 const FIELD_MESSAGES = {
@@ -11,6 +12,7 @@ const FIELD_MESSAGES = {
 
 type SignupField = keyof typeof FIELD_MESSAGES
 type LoginField = "email" | "password"
+type ResetPasswordField = "password" | "confirmPassword"
 
 export type AuthFieldErrors<Field extends string> = Partial<Record<Field, string>>
 
@@ -45,4 +47,24 @@ export function signupFieldErrors(code: AuthErrorCode, formData: FormData): Auth
     fullName: formData.get("fullName"),
   })
   return parsed.success ? {} : messagesFor(parsed.error.issues, FIELD_MESSAGES)
+}
+
+export function resetLinkFieldErrors(code: string, formData: FormData): AuthFieldErrors<"email"> {
+  if (code !== AUTH_ERROR_CODE.VALIDATION_FAILED) return {}
+  const parsed = parseResetLinkInput({ email: formData.get("email") })
+  return parsed.success ? {} : messagesFor(parsed.error.issues, { email: FIELD_MESSAGES.email })
+}
+
+export function resetPasswordFieldErrors(code: string, formData: FormData): AuthFieldErrors<ResetPasswordField> {
+  if (code !== AUTH_ERROR_CODE.VALIDATION_FAILED) return {}
+  const parsed = parseResetPasswordInput({
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  })
+  return parsed.success
+    ? {}
+    : messagesFor(parsed.error.issues, {
+        password: "Escribe una contraseña de entre 6 y 128 caracteres.",
+        confirmPassword: FIELD_MESSAGES.confirmPassword,
+      })
 }

@@ -67,6 +67,15 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse)
     return
   }
 
+  // The link travels by email, which no controlled service receives.
+  if (request.method === "GET" && url.pathname === "/__test__/reset-token") {
+    const { rows } = await database.query<{ identifier: string }>(
+      `SELECT identifier FROM auth."verification" WHERE identifier LIKE 'reset-password:%' ORDER BY "createdAt" DESC LIMIT 1`
+    )
+    sendJson(response, 200, { token: rows[0]?.identifier.slice("reset-password:".length) ?? null })
+    return
+  }
+
   if (request.method === "GET" && url.pathname === "/__test__/analytics") {
     sendJson(response, 200, { events: analyticsEvents })
     return

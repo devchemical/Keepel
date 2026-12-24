@@ -39,6 +39,7 @@ export const SIGN_UP_RATE_LIMIT_SCOPE = {
 export const AUTH_UNAVAILABLE_STAGE = {
   ACTION: "action",
   AUTH_PROVIDER: "auth_provider",
+  EMAIL: "email",
   RATE_LIMIT: "rate_limit",
 } as const
 
