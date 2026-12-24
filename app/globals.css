@@ -23,8 +23,11 @@
   --accent-foreground: #0f172a;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
+  /* Text on a soft destructive background; --destructive-foreground is for solid ones. */
+  --on-danger-soft: #9e1818;
   --border: #f1f5f9;
-  --input: #f8fafc;
+  /* Border of fields and secondary buttons: at least 3:1 (WCAG 1.4.11). */
+  --input: #7f8d85;
   --ring: #15803d;
   --chart-1: #15803d;
   --chart-2: #3b82f6;
@@ -60,8 +63,9 @@
   --accent-foreground: #0f172a;
   --destructive: #ef4444;
   --destructive-foreground: #f1f5f9;
+  --on-danger-soft: #ffb2aa;
   --border: #334155;
-  --input: #1e293b;
+  --input: #7c8ba1;
   --ring: #22c55e;
   --chart-1: #4ade80;
   --chart-2: #60a5fa;
@@ -97,6 +101,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-on-danger-soft: var(--on-danger-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -211,6 +216,11 @@
   meter {
     accent-color: var(--primary);
     caret-color: var(--primary);
+  }
+
+  /* Browsers size a fieldset to its content, which overflows narrow dialogs. */
+  fieldset {
+    min-inline-size: 0;
   }
 
   textarea {

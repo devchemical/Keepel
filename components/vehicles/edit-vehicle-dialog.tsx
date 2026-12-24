@@ -8,6 +8,7 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
+import { FormError } from "@/components/ui/form-error"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -182,14 +183,7 @@ export function EditVehicleDialog({ vehicle, open, onOpenChange }: EditVehicleDi
               />
             </div>
 
-            {editor.error && (
-              <div
-                role="alert"
-                className="text-destructive-foreground bg-destructive/10 border-destructive/20 rounded-md border p-3 text-sm"
-              >
-                {editor.error}
-              </div>
-            )}
+            {editor.error && <FormError>{editor.error}</FormError>}
 
             <div className="flex gap-2 pt-4">
               <Button

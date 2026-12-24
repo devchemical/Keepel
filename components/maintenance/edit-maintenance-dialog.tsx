@@ -10,6 +10,7 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
+import { FormError } from "@/components/ui/form-error"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -95,7 +96,7 @@ export function EditMaintenanceDialog({ record, vehicleId, open, onOpenChange }:
               <div className="space-y-2">
                 <Label htmlFor="type">Tipo de Mantenimiento *</Label>
                 <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger disabled={editor.frozen || editor.submitting}>
+                  <SelectTrigger id="type" disabled={editor.frozen || editor.submitting}>
                     <SelectValue placeholder="Seleccionar tipo" />
                   </SelectTrigger>
                   <SelectContent>
@@ -164,29 +165,22 @@ export function EditMaintenanceDialog({ record, vehicleId, open, onOpenChange }:
               />
             </div>
 
-            {editor.error && (
-              <div
-                role="alert"
-                className="text-destructive-foreground bg-destructive/10 border-destructive/20 rounded-md border p-3 text-sm"
-              >
-                {editor.error}
-              </div>
-            )}
+            {editor.error && <FormError>{editor.error}</FormError>}
 
-            <div className="flex gap-2 pt-4">
+            <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row">
               <Button
                 type="button"
                 variant="outline"
                 disabled={editor.submitting}
                 onClick={() => editor.setOpen(false)}
-                className="flex-1"
+                className="sm:flex-1"
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
                 disabled={editor.submitting || !formData.type}
-                className="bg-primary hover:bg-primary/90 flex-1"
+                className="bg-primary hover:bg-primary/90 sm:flex-1"
               >
                 {editor.submitting ? (
                   <>

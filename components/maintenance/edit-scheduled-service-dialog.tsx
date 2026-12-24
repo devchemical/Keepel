@@ -7,6 +7,7 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
+import { FormError } from "@/components/ui/form-error"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -163,14 +164,7 @@ export function EditScheduledServiceDialog({ service, open, onOpenChange }: Edit
               />
             </div>
 
-            {editor.error && (
-              <div
-                role="alert"
-                className="text-destructive-foreground bg-destructive/10 border-destructive/20 rounded-md border p-2.5 text-xs sm:text-sm"
-              >
-                {editor.error}
-              </div>
-            )}
+            {editor.error && <FormError>{editor.error}</FormError>}
 
             <div className="border-border flex flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:gap-3">
               <Button

@@ -1,3 +1,4 @@
+import { FormError } from "@/components/ui/form-error"
 import { AUTH_ERROR_CODE, SIGN_UP_RATE_LIMIT_SCOPE, type SignUpError } from "@/lib/auth/contracts"
 
 function getSignupErrorMessage(error: SignUpError) {
@@ -36,18 +37,14 @@ export function SignupFeedback({ error }: SignupFeedbackProps) {
   }
 
   return (
-    <div
-      role="alert"
-      aria-live="polite"
-      className="text-destructive bg-destructive/10 border-destructive/20 rounded-md border p-3 text-sm"
-    >
+    <FormError>
       {getSignupErrorMessage(error)}
       {error.code === AUTH_ERROR_CODE.TEMPORARILY_UNAVAILABLE && (
-        <span className="text-muted-foreground mt-2 block text-xs">
+        <span className="mt-2 block text-xs">
           Si el problema persiste, contacta con soporte e indica esta referencia.
-          <span className="text-destructive mt-1 block font-mono select-all">Referencia: {error.reference}</span>
+          <span className="mt-1 block font-mono select-all">Referencia: {error.reference}</span>
         </span>
       )}
-    </div>
+    </FormError>
   )
 }

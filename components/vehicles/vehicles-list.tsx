@@ -80,12 +80,8 @@ export function VehiclesList({ vehicles, isLoading }: VehiclesListProps) {
           </CardHeader>
           <CardContent className="space-y-3">
             {vehicle.color && (
-              <div className="text-muted-foreground flex items-center gap-2 text-sm">
-                <div
-                  className="border-border h-4 w-4 rounded-full border"
-                  style={{ backgroundColor: vehicle.color.toLowerCase() }}
-                />
-                <span className="capitalize">{vehicle.color}</span>
+              <div className="text-muted-foreground text-sm">
+                Color: <span className="text-foreground font-medium">{vehicle.color}</span>
               </div>
             )}
 

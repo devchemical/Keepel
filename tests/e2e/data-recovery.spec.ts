@@ -101,6 +101,7 @@ test("cancelled scheduled writes remain explicitly unknown until their receipt i
   })
   await page.getByRole("button", { name: "Acciones de Cambio de Aceite", exact: true }).click()
   await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar previsión", exact: true }).click()
   await expect(page.getByRole("status")).toContainText("Resultado pendiente de confirmar")
   await expect(page.getByRole("listitem", { name: "Cambio de Aceite", exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Comprobar resultado" }).click()

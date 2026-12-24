@@ -56,7 +56,7 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
               <div className="flex items-center gap-3">
                 <Car className="text-primary h-6 w-6" />
                 <div className="min-w-0 flex-1">
-                  <CardTitle className="truncate text-2xl">
+                  <CardTitle className="text-2xl leading-tight wrap-anywhere">
                     {vehicle.make} {vehicle.model}
                   </CardTitle>
                   <CardDescription className="mt-1 flex flex-wrap items-center gap-2 sm:gap-4">
