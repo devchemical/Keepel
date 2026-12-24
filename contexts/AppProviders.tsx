@@ -37,7 +37,12 @@ export function AppProviders({ children, initialAuthState, initialPrivacyConsent
             <DataApiProvider>
               <DataProvider>
                 <AuthenticatedApplicationBoundary>{children}</AuthenticatedApplicationBoundary>
-                <Toaster style={TOAST_STYLE} offset={TOAST_OFFSET} mobileOffset={TOAST_OFFSET} />
+                <Toaster
+                  containerAriaLabel="Avisos"
+                  style={TOAST_STYLE}
+                  offset={TOAST_OFFSET}
+                  mobileOffset={TOAST_OFFSET}
+                />
               </DataProvider>
             </DataApiProvider>
           </AuthProjectionSynchronization>
