@@ -3,7 +3,7 @@
 /* eslint-disable react/no-array-index-key -- Static skeleton placeholders are not data-backed and have no stable ids. */
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
+import { ButtonLink } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Car, Plus, Gauge } from "lucide-react"
@@ -76,12 +76,10 @@ export function VehicleOverview({ vehicles, isLoading }: VehicleOverviewProps) {
           <div className="py-8 text-center">
             <Car className="text-muted-foreground/30 mx-auto mb-4 h-12 w-12" />
             <p className="text-muted-foreground mb-6 leading-relaxed">Comienza agregando tu primer vehículo</p>
-            <Button asChild>
-              <Link href="/vehicles">
-                <Plus className="mr-2 h-4 w-4" />
-                Agregar Vehículo
-              </Link>
-            </Button>
+            <ButtonLink href="/vehicles">
+              <Plus />
+              Agregar Vehículo
+            </ButtonLink>
           </div>
         </CardContent>
       </Card>
@@ -101,9 +99,9 @@ export function VehicleOverview({ vehicles, isLoading }: VehicleOverviewProps) {
               {vehicles.length} vehículo{vehicles.length !== 1 ? "s" : ""} registrado{vehicles.length !== 1 ? "s" : ""}
             </CardDescription>
           </div>
-          <Button variant="default" size="sm" className="w-full sm:w-auto" asChild>
-            <Link href="/vehicles">Ver Todos</Link>
-          </Button>
+          <ButtonLink size="small" className="w-full sm:w-auto" href="/vehicles">
+            Ver Todos
+          </ButtonLink>
         </div>
       </CardHeader>
       <CardContent>
@@ -123,9 +121,7 @@ export function VehicleOverview({ vehicles, isLoading }: VehicleOverviewProps) {
                     {vehicle.make} {vehicle.model}
                   </div>
                   <div className="mt-0.5 flex items-center gap-2 text-sm">
-                    <Badge variant="secondary" className="text-xs">
-                      {vehicle.year}
-                    </Badge>
+                    <Badge>{vehicle.year}</Badge>
                     {vehicle.license_plate && <span className="text-muted-foreground">{vehicle.license_plate}</span>}
                   </div>
                 </div>
@@ -139,12 +135,10 @@ export function VehicleOverview({ vehicles, isLoading }: VehicleOverviewProps) {
 
           {vehicles.length > 3 && (
             <div className="pt-3 text-center">
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/vehicles">
-                  Ver {vehicles.length - 3} vehículo
-                  {vehicles.length - 3 !== 1 ? "s" : ""} más
-                </Link>
-              </Button>
+              <ButtonLink variant="quiet" size="small" href="/vehicles">
+                Ver {vehicles.length - 3} vehículo
+                {vehicles.length - 3 !== 1 ? "s" : ""} más
+              </ButtonLink>
             </div>
           )}
         </div>

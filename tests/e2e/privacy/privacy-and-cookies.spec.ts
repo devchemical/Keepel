@@ -123,7 +123,7 @@ test.describe("privacy and cookies", () => {
 
     await page.getByRole("button", { name: "Configurar cookies" }).click()
     await expect(page.getByRole("heading", { name: "Preferencias de privacidad" })).toBeVisible()
-    expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true)
+    expect(await page.evaluate(() => document.activeElement?.closest("dialog") !== null)).toBe(true)
     releaseSave()
     await expect(page.getByRole("button", { name: "Permitir analítica" })).toBeEnabled()
     await page.unroute("**/*")

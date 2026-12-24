@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Menu, MenuItem } from "@/components/ui/menu"
 import { AddMaintenanceDialog } from "@/components/maintenance/add-maintenance-dialog"
 import { ScheduleServiceDialog } from "@/components/maintenance/schedule-service-dialog"
 import { Plus, Wrench, Calendar } from "lucide-react"
@@ -17,32 +17,26 @@ export function MaintenanceActionsDropdown({ vehicleId }: MaintenanceActionsDrop
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <Menu
+        trigger={
           <Button className="w-full sm:w-auto">
-            <Plus className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Agregar</span>
-            <span className="sm:hidden">Agregar</span>
+            <Plus />
+            Agregar
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setAddOpen(true)}>
-            <Wrench className="mr-2 h-4 w-4" />
-            Registrar Mantenimiento
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setScheduleOpen(true)}>
-            <Calendar className="mr-2 h-4 w-4" />
-            Programar Servicio
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      >
+        <MenuItem onClick={() => setAddOpen(true)}>
+          <Wrench />
+          Registrar Mantenimiento
+        </MenuItem>
+        <MenuItem onClick={() => setScheduleOpen(true)}>
+          <Calendar />
+          Programar Servicio
+        </MenuItem>
+      </Menu>
 
-      <AddMaintenanceDialog vehicleId={vehicleId} open={addOpen} onOpenChange={setAddOpen}>
-        <span />
-      </AddMaintenanceDialog>
-      <ScheduleServiceDialog vehicleId={vehicleId} open={scheduleOpen} onOpenChange={setScheduleOpen}>
-        <span />
-      </ScheduleServiceDialog>
+      <AddMaintenanceDialog vehicleId={vehicleId} open={addOpen} onOpenChange={setAddOpen} />
+      <ScheduleServiceDialog vehicleId={vehicleId} open={scheduleOpen} onOpenChange={setScheduleOpen} />
     </>
   )
 }

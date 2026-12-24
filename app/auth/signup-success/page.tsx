@@ -1,6 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { ButtonLink } from "@/components/ui/button"
 import { Mail } from "lucide-react"
 import { Layout } from "@/components/layout/Layout"
 
@@ -25,9 +24,9 @@ export default function SignUpSuccessPage() {
                 clic en el enlace para activar tu cuenta.
               </p>
               <div className="space-y-3">
-                <Button asChild className="w-full">
-                  <Link href="/auth/login">Ir a Iniciar Sesión</Link>
-                </Button>
+                <ButtonLink className="w-full" href="/auth/login">
+                  Ir a Iniciar Sesión
+                </ButtonLink>
                 <p className="text-muted-foreground text-xs">¿No recibiste el email? Revisa tu carpeta de spam.</p>
               </div>
             </CardContent>

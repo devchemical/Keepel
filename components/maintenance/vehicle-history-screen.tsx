@@ -7,7 +7,7 @@ import { DataRecovery } from "@/components/data/data-recovery"
 import { MaintenanceList } from "@/components/maintenance/maintenance-list"
 import { AddMaintenanceDialog } from "@/components/maintenance/add-maintenance-dialog"
 import { MaintenanceActionsDropdown } from "@/components/maintenance/maintenance-actions-dropdown"
-import { Button } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Car, Plus, Wrench, Gauge } from "lucide-react"
@@ -43,12 +43,10 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
     <div className="container mx-auto px-4 py-8" data-snapshot-status={snapshot.status}>
       <DataRecovery />
       <div className="mb-6">
-        <Button variant="ghost" asChild className="mb-4">
-          <Link href="/vehicles" className="flex items-center gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            Volver a Vehículos
-          </Link>
-        </Button>
+        <ButtonLink variant="quiet" className="mb-4" href="/vehicles">
+          <ArrowLeft />
+          Volver a Vehículos
+        </ButtonLink>
 
         <Card className="mb-6">
           <CardHeader>
@@ -60,7 +58,7 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
                     {vehicle.make} {vehicle.model}
                   </CardTitle>
                   <CardDescription className="mt-1 flex flex-wrap items-center gap-2 sm:gap-4">
-                    <Badge variant="secondary">{vehicle.year}</Badge>
+                    <Badge>{vehicle.year}</Badge>
                     {vehicle.license_plate && <span className="text-sm">Placa: {vehicle.license_plate}</span>}
                     <span className="flex items-center gap-1 text-sm">
                       <Gauge className="h-4 w-4" />
@@ -104,7 +102,7 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
           aria-busy={isLoading}
         >
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={isLoading || currentHistory.page <= 1}
             onClick={() => changeHistoryPage("previous")}
           >
@@ -112,7 +110,7 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
           </Button>
           <span role="status">Página {currentHistory.page}</span>
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={isLoading || !currentHistory.hasNext}
             onClick={() => changeHistoryPage("next")}
           >
@@ -135,8 +133,8 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
           </CardHeader>
           <CardContent>
             <AddMaintenanceDialog vehicleId={id}>
-              <Button size="lg" className="h-auto min-h-10 w-full py-2.5 whitespace-normal sm:w-auto">
-                <Plus className="mr-2 h-5 w-5" />
+              <Button className="w-full sm:w-auto">
+                <Plus />
                 Agregar Primer Mantenimiento
               </Button>
             </AddMaintenanceDialog>

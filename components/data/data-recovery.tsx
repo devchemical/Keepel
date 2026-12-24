@@ -9,7 +9,7 @@ export function DataRecovery() {
     <div className="mb-4 space-y-2">
       <OperationRecovery />
       {loadError && <p role="alert">{loadError}</p>}
-      <Button variant="outline" disabled={isLoading} onClick={() => void refreshAll()}>
+      <Button variant="secondary" disabled={isLoading} onClick={() => void refreshAll()}>
         {loadError ? "Reintentar carga" : "Actualizar datos"}
       </Button>
     </div>

@@ -11,7 +11,6 @@
 @layer theme, tokens, base, components, utilities, legacy, ui;
 
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "../styles/tokens.css";
 @import "../styles/base.css";
 @import "../styles/legacy.css";

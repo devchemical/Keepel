@@ -6,10 +6,9 @@ import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { ButtonLink } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Activity, Car } from "lucide-react"
-import Link from "next/link"
 import { formatShortDate, formatCurrency } from "@/lib/formatters"
 
 interface MaintenanceRecord {
@@ -77,9 +76,9 @@ export function RecentActivity({ maintenanceRecords, isLoading }: RecentActivity
           <div className="py-8 text-center">
             <Activity className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
             <p className="text-muted-foreground mb-6 leading-relaxed">Aún no has registrado ningún mantenimiento</p>
-            <Button variant="outline" asChild>
-              <Link href="/vehicles">Agregar Mantenimiento</Link>
-            </Button>
+            <ButtonLink variant="secondary" href="/vehicles">
+              Agregar Mantenimiento
+            </ButtonLink>
           </div>
         </CardContent>
       </Card>
@@ -97,9 +96,9 @@ export function RecentActivity({ maintenanceRecords, isLoading }: RecentActivity
             </CardTitle>
             <CardDescription>Últimos {Math.min(maintenanceRecords.length, 5)} mantenimientos</CardDescription>
           </div>
-          <Button variant="default" size="sm" asChild>
-            <Link href="/vehicles">Ver Todos</Link>
-          </Button>
+          <ButtonLink size="small" href="/vehicles">
+            Ver Todos
+          </ButtonLink>
         </div>
       </CardHeader>
       <CardContent>
@@ -116,7 +115,7 @@ export function RecentActivity({ maintenanceRecords, isLoading }: RecentActivity
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-foreground text-sm font-medium">{maintenanceTypeLabel(record.type)}</span>
-                  <Badge variant="secondary">{formatCurrency(record.cost ?? null)}</Badge>
+                  <Badge>{formatCurrency(record.cost ?? null)}</Badge>
                 </div>
 
                 <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">

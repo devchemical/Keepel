@@ -2,13 +2,12 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button, ButtonLink } from "@/components/ui/button"
+import { Menu, MenuItem, MenuLink } from "@/components/ui/menu"
 import { Car, MoreVertical, Edit, Trash2, Calendar, Gauge } from "lucide-react"
 import { EditVehicleDialog } from "./edit-vehicle-dialog"
 import { DeleteVehicleDialog } from "./delete-vehicle-dialog"
 import { useReducer } from "react"
-import Link from "next/link"
 import { formatMileage } from "@/lib/formatters"
 import { VehiclesSkeleton } from "@/components/skeletons/vehicles-skeleton"
 import { NO_ROW_ACTION, transitionRowAction } from "@/lib/ui/row-action"
@@ -39,44 +38,31 @@ export function VehiclesList({ vehicles, isLoading }: VehiclesListProps) {
                   {vehicle.make} {vehicle.model}
                 </CardTitle>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    aria-label={`Acciones de ${vehicle.make} ${vehicle.model}`}
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                  >
-                    <MoreVertical className="h-4 w-4" />
+              <Menu
+                trigger={
+                  <Button aria-label={`Acciones de ${vehicle.make} ${vehicle.model}`} variant="quiet" size="icon">
+                    <MoreVertical />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    className="cursor-pointer"
-                    onClick={() => dispatchRowAction({ type: "SELECT", action: "editing", row: vehicle })}
-                  >
-                    <Edit className="mr-2 h-4 w-4" />
-                    Editar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href={`/vehicles/${vehicle.id}/maintenance`}>
-                      <Calendar className="mr-2 h-4 w-4" />
-                      Ver Mantenimientos
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: vehicle })}
-                    className="text-on-danger-soft focus:bg-danger-soft focus:text-on-danger-soft cursor-pointer"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Eliminar
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                }
+              >
+                <MenuItem onClick={() => dispatchRowAction({ type: "SELECT", action: "editing", row: vehicle })}>
+                  <Edit />
+                  Editar
+                </MenuItem>
+                <MenuLink href={`/vehicles/${vehicle.id}/maintenance`}>
+                  <Calendar />
+                  Ver Mantenimientos
+                </MenuLink>
+                <MenuItem
+                  tone="danger"
+                  onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: vehicle })}
+                >
+                  <Trash2 />
+                  Eliminar
+                </MenuItem>
+              </Menu>
             </div>
-            <Badge variant="secondary" className="w-fit">
-              {vehicle.year}
-            </Badge>
+            <Badge>{vehicle.year}</Badge>
           </CardHeader>
           <CardContent className="space-y-3">
             {vehicle.color && (
@@ -88,7 +74,7 @@ export function VehiclesList({ vehicles, isLoading }: VehiclesListProps) {
             {vehicle.license_plate && (
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-foreground font-medium">Placa:</span>
-                <Badge variant="outline">{vehicle.license_plate}</Badge>
+                <Badge tone="outline">{vehicle.license_plate}</Badge>
               </div>
             )}
 
@@ -105,12 +91,10 @@ export function VehiclesList({ vehicles, isLoading }: VehiclesListProps) {
             )}
 
             <div className="pt-2">
-              <Button asChild size="sm" className="w-full">
-                <Link href={`/vehicles/${vehicle.id}/maintenance`}>
-                  <Calendar className="mr-2 h-4 w-4" />
-                  Ver Mantenimientos
-                </Link>
-              </Button>
+              <ButtonLink size="small" className="w-full" href={`/vehicles/${vehicle.id}/maintenance`}>
+                <Calendar />
+                Ver Mantenimientos
+              </ButtonLink>
             </div>
           </CardContent>
         </Card>

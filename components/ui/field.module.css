@@ -1,0 +1,144 @@
+@layer ui {
+  .field {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .hint,
+  .error {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .hint {
+    color: var(--ink-2);
+  }
+
+  .error {
+    color: var(--on-danger-soft);
+    font-weight: 600;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1rem;
+  }
+
+  .group {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .control {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2.875rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--control);
+    border-radius: var(--radius-control);
+    background-color: var(--surface);
+    color: var(--ink);
+    /* Below 16 px, iOS zooms the page when the field takes focus. */
+    font-size: 1rem;
+    line-height: 1.5;
+
+    &::placeholder {
+      color: var(--ink-2);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: inset 0 0 0 1px var(--danger);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .textarea {
+    display: block;
+    min-block-size: 5rem;
+    resize: none;
+    field-sizing: content;
+  }
+
+  .wrapper {
+    position: relative;
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .select {
+    padding-inline-end: 2.5rem;
+    appearance: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+
+    &:has(option[value=""]:checked) {
+      color: var(--ink-2);
+    }
+
+    option {
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+  }
+
+  .chevron {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.75rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin-block: auto;
+    color: var(--ink-2);
+    pointer-events: none;
+  }
+
+  .password {
+    padding-inline-end: 6rem;
+  }
+
+  .reveal {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    block-size: var(--size-control);
+    margin-block: auto;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-control);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

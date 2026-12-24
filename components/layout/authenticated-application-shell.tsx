@@ -9,15 +9,7 @@ import { usePrivacyConsent } from "@/components/privacy/consent-provider"
 import { Button } from "@/components/ui/button"
 import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
 import { Logo } from "@/components/ui/logo"
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+import { Dialog } from "@/components/ui/dialog"
 import { useAuthProjection } from "@/contexts"
 import { AUTH_STATE_STATUS, type CurrentUser } from "@/lib/auth/contracts"
 import { applyDocumentTheme, readDocumentTheme, subscribeToDocumentTheme } from "@/lib/theme/document-theme"
@@ -87,16 +79,17 @@ function RowLabel({ placement, children }: { placement: Placement; children: Rea
   return <span className={className}>{children}</span>
 }
 
-function NavigationLinks({ placement }: { placement: Placement }) {
+function NavigationLinks({ placement, onNavigate }: { placement: Placement; onNavigate?(): void }) {
   const pathname = usePathname()
   return (
     <nav aria-label="Navegación principal" className="flex flex-col gap-2">
       {NAVIGATION.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href)
-        const link = (
+        return (
           <Link
             key={href}
             href={href}
+            onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             title={rowTitle(placement, label)}
             className={cn(rowClassName(placement, active ? "active" : "inactive"), "font-medium")}
@@ -106,13 +99,6 @@ function NavigationLinks({ placement }: { placement: Placement }) {
             </RowIcon>
             <RowLabel placement={placement}>{label}</RowLabel>
           </Link>
-        )
-        return placement.mobile ? (
-          <SheetClose asChild key={href}>
-            {link}
-          </SheetClose>
-        ) : (
-          link
         )
       })}
     </nav>
@@ -158,16 +144,19 @@ function AccountControls({
   user,
   placement,
   openCookiePreferences,
+  onNavigate,
 }: {
   user: CurrentUser
   placement: Placement
   openCookiePreferences(): void
+  onNavigate?(): void
 }) {
   const pathname = usePathname()
   const privacyActive = pathname === PRIVACY_PATH
   const privacyLink = (
     <Link
       href={PRIVACY_PATH}
+      onClick={onNavigate}
       aria-current={privacyActive ? "page" : undefined}
       title={rowTitle(placement, "Privacidad")}
       className={rowClassName(placement, privacyActive ? "active" : "inactive")}
@@ -193,10 +182,9 @@ function AccountControls({
         </RowLabel>
       </div>
       <nav aria-label="Cuenta y privacidad" className="flex flex-col gap-1">
-        {placement.mobile ? <SheetClose asChild>{privacyLink}</SheetClose> : privacyLink}
-        <Button
+        {privacyLink}
+        <button
           type="button"
-          variant="ghost"
           title={rowTitle(placement, "Configurar cookies")}
           onClick={openCookiePreferences}
           className={rowClassName(placement)}
@@ -205,14 +193,13 @@ function AccountControls({
             <Cookie className="h-5 w-5" aria-hidden="true" />
           </RowIcon>
           <RowLabel placement={placement}>Configurar cookies</RowLabel>
-        </Button>
+        </button>
         <ThemeControl placement={placement} />
       </nav>
       <LogoutControl className="w-full">
         {({ isPending }) => (
-          <Button
+          <button
             type="submit"
-            variant="ghost"
             disabled={isPending}
             title={rowTitle(placement, "Cerrar sesión")}
             className={rowClassName(placement)}
@@ -221,7 +208,7 @@ function AccountControls({
               <LogOut className="h-5 w-5" aria-hidden="true" />
             </RowIcon>
             <RowLabel placement={placement}>{isPending ? "Cerrando sesión…" : "Cerrar sesión"}</RowLabel>
-          </Button>
+          </button>
         )}
       </LogoutControl>
     </div>
@@ -269,6 +256,10 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
     writeRailPreference(next)
   }
 
+  function closeDrawer() {
+    setMobileOpen(false)
+  }
+
   function openCookiePreferencesFromDrawer() {
     // Close the drawer first so two modal surfaces are never stacked; focus returns to the drawer trigger.
     setMobileOpen(false)
@@ -289,33 +280,29 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
             <Logo width={36} />
             <span className="text-xl font-semibold tracking-tight">Keepel</span>
           </Link>
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <Button ref={mobileTriggerRef} variant="outline" size="icon" className="md:hidden">
-                <Menu className="h-5 w-5" aria-hidden="true" />
-                <span className="sr-only">Abrir navegación</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="border-border bg-card text-foreground flex w-[min(20rem,88vw)] flex-col"
+          <div className="md:hidden">
+            <Button
+              ref={mobileTriggerRef}
+              variant="secondary"
+              size="icon"
+              aria-haspopup="dialog"
+              onClick={() => setMobileOpen(true)}
             >
-              <SheetHeader className="text-left">
-                <SheetTitle>Navegación de Keepel</SheetTitle>
-                <SheetDescription className="sr-only">
-                  Accede al dashboard, a tus vehículos, a la privacidad, al tema y a la sesión.
-                </SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 flex flex-1 flex-col justify-between gap-6">
-                <NavigationLinks placement={mobile} />
-                <AccountControls
-                  user={user}
-                  placement={mobile}
-                  openCookiePreferences={openCookiePreferencesFromDrawer}
-                />
-              </div>
-            </SheetContent>
-          </Sheet>
+              <Menu aria-hidden="true" />
+              <span className="sr-only">Abrir navegación</span>
+            </Button>
+          </div>
+          <Dialog open={mobileOpen} onOpenChange={setMobileOpen} placement="left" title="Navegación de Keepel">
+            <div className="flex flex-col justify-between gap-6">
+              <NavigationLinks placement={mobile} onNavigate={closeDrawer} />
+              <AccountControls
+                user={user}
+                placement={mobile}
+                onNavigate={closeDrawer}
+                openCookiePreferences={openCookiePreferencesFromDrawer}
+              />
+            </div>
+          </Dialog>
         </div>
       </header>
 
@@ -326,9 +313,8 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
         )}
       >
         <div className="flex flex-1 flex-col gap-2">
-          <Button
+          <button
             type="button"
-            variant="ghost"
             onClick={toggleRail}
             aria-expanded={expanded}
             className={cn(rowClassName({ mobile: false, expanded: false }), "mt-2 hidden lg:flex")}
@@ -341,7 +327,7 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
               )}
             </RowIcon>
             <span className="sr-only">{expanded ? "Contraer navegación" : "Expandir navegación"}</span>
-          </Button>
+          </button>
           <NavigationLinks placement={desktop} />
         </div>
         <AccountControls user={user} placement={desktop} openCookiePreferences={() => openPreferences()} />

@@ -158,7 +158,7 @@ test.describe("phone width with touch", () => {
     await expect(page.getByRole("heading", { name: "Preferencias de privacidad" })).toBeVisible()
     await expect(drawer).toBeHidden()
     await expect(page.getByRole("dialog")).toHaveCount(1)
-    expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true)
+    expect(await page.evaluate(() => document.activeElement?.closest("dialog") !== null)).toBe(true)
     await page.keyboard.press("Escape")
     await expect(page.getByRole("heading", { name: "Preferencias de privacidad" })).toBeHidden()
     await expect(trigger).toBeFocused()

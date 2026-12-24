@@ -7,13 +7,9 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
-import { FormError } from "@/components/ui/form-error"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Calendar, Loader2 } from "lucide-react"
+import { Dialog, DialogActions } from "@/components/ui/dialog"
+import { Field, FieldGroup, FieldRow, Input, Select, Textarea } from "@/components/ui/field"
+import { FormError, Notice } from "@/components/ui/notice"
 
 import { MAINTENANCE_TYPES as maintenanceTypes } from "@/lib/data/maintenance-types"
 import { scheduledServiceSchema } from "@/lib/data/scheduled-command"
@@ -74,126 +70,83 @@ export function EditScheduledServiceDialog({ service, open, onOpenChange }: Edit
   }
 
   return (
-    <Dialog open={editor.open} onOpenChange={editor.setOpen}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader className="space-y-2">
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            <Calendar className="text-primary h-5 w-5" />
-            <span>Editar Servicio Programado</span>
-          </DialogTitle>
-          <DialogDescription className="text-sm">Modifica los detalles del mantenimiento programado.</DialogDescription>
-        </DialogHeader>
+    <Dialog
+      open={editor.open}
+      onOpenChange={editor.setOpen}
+      title="Editar Servicio Programado"
+      description="Modifica los detalles del mantenimiento programado."
+    >
+      <form onSubmit={handleSubmit} data-editor-state={editor.state.status}>
+        <OperationRecovery ownedOperationId={editor.ownedOperationId} />
+        <FieldGroup disabled={editor.frozen || editor.submitting}>
+          <Field id="type" label="Tipo de Servicio *">
+            <Select
+              value={formData.type}
+              onValueChange={(value) => setFormData({ ...formData, type: value })}
+              placeholder="Seleccionar tipo"
+            >
+              {maintenanceTypes.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
 
-        <form onSubmit={handleSubmit} className="space-y-4" data-editor-state={editor.state.status}>
-          <OperationRecovery ownedOperationId={editor.ownedOperationId} />
-          <fieldset disabled={editor.frozen || editor.submitting} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="type" className="text-sm font-medium">
-                Tipo de Servicio *
-              </Label>
-              <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                <SelectTrigger disabled={editor.frozen || editor.submitting} id="type" className="h-10">
-                  <SelectValue placeholder="Seleccionar tipo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {maintenanceTypes.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <Field id="description" label="Descripción">
+            <Input
+              placeholder="Detalles adicionales del servicio..."
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
+          </Field>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="description" className="text-sm font-medium">
-                Descripción
-              </Label>
+          <FieldRow>
+            <Field id="scheduled_date" label="Fecha Programada">
               <Input
-                id="description"
-                placeholder="Detalles adicionales del servicio..."
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="h-10"
+                type="date"
+                value={formData.scheduled_date}
+                onChange={(e) => setFormData({ ...formData, scheduled_date: e.target.value })}
               />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="scheduled_date" className="text-sm font-medium">
-                  Fecha Programada
-                </Label>
-                <Input
-                  id="scheduled_date"
-                  type="date"
-                  value={formData.scheduled_date}
-                  onChange={(e) => setFormData({ ...formData, scheduled_date: e.target.value })}
-                  className="h-10"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="scheduled_mileage" className="text-sm font-medium">
-                  Kilometraje Programado
-                </Label>
-                <Input
-                  id="scheduled_mileage"
-                  type="number"
-                  placeholder="55000"
-                  value={formData.scheduled_mileage}
-                  onChange={(e) => setFormData({ ...formData, scheduled_mileage: e.target.value })}
-                  className="h-10"
-                />
-              </div>
-            </div>
-
-            <div className="border-border bg-muted/30 text-muted-foreground rounded-md p-2 text-xs">
-              Indica al menos una fecha o un kilometraje para programar el servicio.
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="notes" className="text-sm font-medium">
-                Notas
-              </Label>
-              <Textarea
-                id="notes"
-                placeholder="Información adicional..."
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                rows={3}
-                className="resize-none text-sm"
+            </Field>
+            <Field id="scheduled_mileage" label="Kilometraje Programado">
+              <Input
+                type="number"
+                placeholder="55000"
+                value={formData.scheduled_mileage}
+                onChange={(e) => setFormData({ ...formData, scheduled_mileage: e.target.value })}
               />
-            </div>
+            </Field>
+          </FieldRow>
 
-            {editor.error && <FormError>{editor.error}</FormError>}
+          <Notice>Indica al menos una fecha o un kilometraje para programar el servicio.</Notice>
 
-            <div className="border-border flex flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={editor.submitting}
-                onClick={() => editor.setOpen(false)}
-                className="h-10 flex-1 sm:h-11"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={editor.submitting || !formData.type}
-                className="h-10 flex-1 font-medium sm:h-11"
-              >
-                {editor.submitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Actualizando...
-                  </>
-                ) : (
-                  "Guardar Cambios"
-                )}
-              </Button>
-            </div>
-          </fieldset>
-        </form>
-      </DialogContent>
+          <Field id="notes" label="Notas">
+            <Textarea
+              placeholder="Información adicional..."
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              rows={3}
+            />
+          </Field>
+
+          {editor.error && <FormError>{editor.error}</FormError>}
+
+          <DialogActions>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={editor.submitting}
+              onClick={() => editor.setOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={!formData.type} pending={editor.submitting}>
+              {editor.submitting ? "Actualizando..." : "Guardar Cambios"}
+            </Button>
+          </DialogActions>
+        </FieldGroup>
+      </form>
     </Dialog>
   )
 }

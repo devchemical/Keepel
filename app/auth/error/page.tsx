@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { ButtonLink } from "@/components/ui/button"
 import { AlertCircle } from "lucide-react"
 import { Layout } from "../../../components/layout/Layout"
 import { getOAuthErrorMessage } from "@/lib/auth/oauth-error-message"
@@ -27,9 +26,9 @@ export default async function AuthErrorPage({
             </CardHeader>
             <CardContent className="text-center">
               <p className="text-muted-foreground mb-6 text-sm">{getOAuthErrorMessage(error)}</p>
-              <Button asChild className="w-full">
-                <Link href="/auth/login">Volver a Iniciar Sesión</Link>
-              </Button>
+              <ButtonLink className="w-full" href="/auth/login">
+                Volver a Iniciar Sesión
+              </ButtonLink>
             </CardContent>
           </Card>
         </div>

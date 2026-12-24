@@ -1,203 +1,152 @@
 "use client"
 
-import * as React from "react"
-import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { XIcon } from "lucide-react"
-import { useMediaQuery } from "@/hooks/use-media-query"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import {
+  cloneElement,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react"
+import { createPortal } from "react-dom"
+import { clsx } from "clsx"
+import { X } from "lucide-react"
+import { buttonClassName } from "./button"
+import styles from "./dialog.module.css"
 
-import { cn } from "@/lib/utils"
+/** Matches the media query that turns the dialog into a sheet in dialog.module.css. */
+const SHEET_QUERY = "(max-width: 40rem)"
 
-// Wrapper inteligente que decide entre Dialog y Sheet
-const Dialog = ({ children, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) => {
-  const isMobile = useMediaQuery("(max-width: 640px)")
-
-  if (isMobile) {
-    return <Sheet {...props}>{children}</Sheet>
-  }
-
-  return <DialogPrimitive.Root {...props}>{children}</DialogPrimitive.Root>
+interface DialogProps extends Omit<ComponentProps<"dialog">, "title" | "open"> {
+  open: boolean
+  /** Asks to close. The owner may refuse by leaving `open` as it is. */
+  onOpenChange(open: boolean): void
+  title: ReactNode
+  description?: ReactNode
+  size?: "small" | "medium" | "large"
+  /** `left` and `right` are full-height drawers; `center` becomes a bottom sheet on a phone. */
+  placement?: "center" | "left" | "right"
 }
-
-const DialogTrigger = ({ children, ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) => {
-  const isMobile = useMediaQuery("(max-width: 640px)")
-
-  if (isMobile) {
-    return <SheetTrigger {...props}>{children}</SheetTrigger>
-  }
-
-  return (
-    <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props}>
-      {children}
-    </DialogPrimitive.Trigger>
-  )
-}
-DialogTrigger.displayName = "DialogTrigger"
-
-const DialogPortal = DialogPrimitive.Portal
-
-const DialogClose = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Close>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>
->(({ ...props }, ref) => <DialogPrimitive.Close data-slot="dialog-close" ref={ref} {...props} />)
-DialogClose.displayName = DialogPrimitive.Close.displayName
-
-const DialogOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    ref={ref}
-    data-slot="dialog-overlay"
-    className={cn(
-      "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-scrim",
-      className
-    )}
-    {...props}
-  />
-))
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 /**
- * Radix only returns focus to a `DialogTrigger`. A dialog opened from a menu has none, and its menu
- * item is gone by the time it closes, so focus goes back to the button that opened the menu.
+ * A modal on the browser's own `<dialog>`: the browser keeps focus inside, makes the page inert and gives focus
+ * back to the control that had it. Rendered in the body so that a hidden or centred parent cannot affect it.
  */
-function useReturnFocus() {
-  const opener = React.useRef<HTMLElement | null>(null)
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  size = "medium",
+  placement = "center",
+  className,
+  children,
+  ...props
+}: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const pressedOutside = useRef(false)
+  const id = useId()
+  // The content outlives `open` while the dialog animates out.
+  const [mounted, setMounted] = useState(open)
+  const [forcedCloses, setForcedCloses] = useState(0)
+  if (open && !mounted) setMounted(true)
 
-  return {
-    rememberOpener() {
-      const active = document.activeElement
-      const menuButtonId = active?.closest('[role="menu"]')?.getAttribute("aria-labelledby")
-      const element = menuButtonId ? document.getElementById(menuButtonId) : active
-      opener.current = element instanceof HTMLElement && element !== document.body ? element : null
-    },
-    returnFocus(event: Event) {
-      if (!opener.current?.isConnected) return
-      event.preventDefault()
-      opener.current.focus()
-    },
-  }
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    if (!open || !dialog) return
+    dialog.showModal()
+    // Focusing the first field of a sheet would open the on-screen keyboard over it.
+    if (placement === "center" && window.matchMedia(SHEET_QUERY).matches) dialog.focus()
+    return () => dialog.close()
+  }, [open, placement, forcedCloses])
+
+  useEffect(() => {
+    if (open || !mounted) return
+    let current = true
+    const animations = ref.current?.getAnimations() ?? []
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (current) setMounted(false)
+    })
+    return () => {
+      current = false
+    }
+  }, [open, mounted])
+
+  if (!mounted) return null
+
+  return createPortal(
+    <dialog
+      {...props}
+      ref={ref}
+      tabIndex={-1}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={description ? `${id}-description` : undefined}
+      className={clsx(styles.dialog, styles[size], placement !== "center" && styles[placement], className)}
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
+        event.preventDefault()
+        onOpenChange(false)
+      }}
+      onClose={(event) => {
+        // The browser may close it without asking, for example on a second Escape. If the owner refuses, it reopens.
+        if (event.target !== event.currentTarget || !open || event.currentTarget.open) return
+        onOpenChange(false)
+        setForcedCloses((count) => count + 1)
+      }}
+      onPointerDown={(event) => {
+        pressedOutside.current = isOutside(event)
+      }}
+      onClick={(event) => {
+        if (pressedOutside.current && isOutside(event)) onOpenChange(false)
+      }}
+    >
+      <header className={styles.header}>
+        <h2 id={`${id}-title`} className={styles.title}>
+          {title}
+        </h2>
+        {description && (
+          <p id={`${id}-description`} className={styles.description}>
+            {description}
+          </p>
+        )}
+      </header>
+      {children}
+      {/* Last in the document so that the first field, and not this button, takes focus. */}
+      <button
+        type="button"
+        onClick={() => onOpenChange(false)}
+        className={buttonClassName({ variant: "quiet", size: "icon" }, styles.close)}
+      >
+        <X aria-hidden="true" />
+        <span className="sr-only">Cerrar</span>
+      </button>
+    </dialog>,
+    document.body
+  )
 }
 
-const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
-    showCloseButton?: boolean
-  }
->(({ className, children, showCloseButton = true, ...props }, ref) => {
-  const isMobile = useMediaQuery("(max-width: 640px)")
-  const { rememberOpener, returnFocus } = useReturnFocus()
+/** The backdrop belongs to the dialog, so a click there has the dialog as its target. */
+function isOutside(event: MouseEvent<HTMLDialogElement>) {
+  if (event.target !== event.currentTarget) return false
+  const box = event.currentTarget.getBoundingClientRect()
+  return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
+}
 
-  if (isMobile) {
-    // En mobile, usar Sheet (bottom drawer) - más moderno y ocupa toda la pantalla
-    return (
-      <SheetContent
-        side="bottom"
-        className={cn("max-h-[100dvh] h-auto overflow-y-auto rounded-t-[1.5rem] p-4 outline-none", className)}
-        // Focus the sheet itself: focusing its first field would open the on-screen keyboard.
-        onOpenAutoFocus={(event) => {
-          rememberOpener()
-          event.preventDefault()
-          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
-        }}
-        onCloseAutoFocus={returnFocus}
-      >
-        {children}
-      </SheetContent>
-    )
-  }
+/**
+ * The buttons that end a dialog: first the way out, last the main action. With `equal` no option stands out, as
+ * consent requires.
+ */
+export function DialogActions({ equal = false, children }: { equal?: boolean; children: ReactNode }) {
+  return <div className={equal ? styles.choices : styles.actions}>{children}</div>
+}
 
-  // En desktop, usar Dialog tradicional centrado
-  return (
-    <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
-        data-slot="dialog-content"
-        className={cn(
-          "bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed left-[50%] top-[50%] z-50 grid max-h-[90dvh] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg",
-          className
-        )}
-        onOpenAutoFocus={rememberOpener}
-        onCloseAutoFocus={returnFocus}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-0.5 right-0.5 rounded-md p-3.5 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
-          >
-            <XIcon className="h-4 w-4" />
-            <span className="sr-only">Cerrar</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Content>
-    </DialogPortal>
-  )
-})
-DialogContent.displayName = DialogPrimitive.Content.displayName
+export type DialogTriggerElement = ReactElement<ComponentProps<"button">>
 
-const DialogHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 pr-8 text-left", className)}
-      {...props}
-    />
-  )
-)
-DialogHeader.displayName = "DialogHeader"
-
-const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
-      {...props}
-    />
-  )
-)
-DialogFooter.displayName = "DialogFooter"
-
-const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    data-slot="dialog-title"
-    className={cn("text-lg leading-tight font-semibold text-balance", className)}
-    {...props}
-  />
-))
-DialogTitle.displayName = DialogPrimitive.Title.displayName
-
-const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    data-slot="dialog-description"
-    className={cn("text-muted-foreground text-sm", className)}
-    {...props}
-  />
-))
-DialogDescription.displayName = DialogPrimitive.Description.displayName
-
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
+/** Makes the button given by the parent open the dialog. */
+export function DialogTrigger({ children, onOpen }: { children: DialogTriggerElement; onOpen(): void }) {
+  return cloneElement(children, { onClick: onOpen, "aria-haspopup": "dialog" })
 }

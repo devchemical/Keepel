@@ -1,3 +1,5 @@
+// First: it declares the order of the cascade layers, which any CSS Module loaded before would fix instead (ADR 0006).
+import "./globals.css"
 import type React from "react"
 import type { Metadata } from "next"
 import { Mona_Sans } from "next/font/google"
@@ -6,7 +8,6 @@ import { AppProviders } from "@/contexts/AppProviders"
 import { getAuthState } from "@/lib/auth/server"
 import { readPrivacyConsent } from "@/lib/privacy/server"
 import { parseTheme, THEME_COOKIE_NAME, themeAttribute, themeBarColor } from "@/lib/theme/theme"
-import "./globals.css"
 
 const monaSans = Mona_Sans({
   variable: "--font-mona-sans",

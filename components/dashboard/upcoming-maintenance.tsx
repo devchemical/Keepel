@@ -5,8 +5,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Menu, MenuItem } from "@/components/ui/menu"
 import { Skeleton } from "@/components/ui/skeleton"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
   Calendar,
   AlertTriangle,
@@ -135,7 +135,7 @@ export function UpcomingMaintenance({
 
             {upcomingMaintenance.length > 5 && !showAll && (
               <div className="pt-3 text-center">
-                <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
+                <Button variant="quiet" size="small" onClick={() => setShowAll(true)}>
                   Ver {upcomingMaintenance.length - 5} más
                 </Button>
               </div>
@@ -153,8 +153,8 @@ export function UpcomingMaintenance({
         {laterMaintenance.length > 0 && (
           <div className="border-border mt-4 border-t pt-4">
             <Button
-              variant="ghost"
-              size="sm"
+              variant="quiet"
+              size="small"
               aria-expanded={showLater}
               aria-controls={laterListId}
               data-state={showLater ? "expanded" : "collapsed"}
@@ -254,7 +254,7 @@ function ScheduledServiceRow({
         <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-foreground text-sm font-medium">{serviceLabel}</span>
           {!later && (
-            <Badge variant={overdue ? "destructive" : "warning"}>
+            <Badge tone={overdue ? "danger" : "warn"}>
               {overdue ? "Vencido" : urgency === "today" ? "Hoy" : `${daysUntil} días`}
             </Badge>
           )}
@@ -279,41 +279,26 @@ function ScheduledServiceRow({
         </div>
       </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={`Acciones de ${accessibleName}`}
-            className="-mt-1 -mr-2 h-10 w-10 shrink-0 p-0"
-          >
-            <MoreVertical className="h-4 w-4" />
+      <Menu
+        trigger={
+          <Button variant="quiet" size="icon" aria-label={`Acciones de ${accessibleName}`}>
+            <MoreVertical />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            disabled={actionsDisabled}
-            onClick={() => onSelect({ action: "completing", row: maintenance })}
-          >
-            <CheckCircle className="mr-2 h-4 w-4" />
-            Completar previsión
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={actionsDisabled}
-            onClick={() => onSelect({ action: "cancelling", row: maintenance })}
-          >
-            <XCircle className="mr-2 h-4 w-4" />
-            Cancelar previsión
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={actionsDisabled}
-            onClick={() => onSelect({ action: "editing", row: maintenance })}
-          >
-            <Edit className="mr-2 h-4 w-4" />
-            Editar
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        }
+      >
+        <MenuItem disabled={actionsDisabled} onClick={() => onSelect({ action: "completing", row: maintenance })}>
+          <CheckCircle />
+          Completar previsión
+        </MenuItem>
+        <MenuItem disabled={actionsDisabled} onClick={() => onSelect({ action: "cancelling", row: maintenance })}>
+          <XCircle />
+          Cancelar previsión
+        </MenuItem>
+        <MenuItem disabled={actionsDisabled} onClick={() => onSelect({ action: "editing", row: maintenance })}>
+          <Edit />
+          Editar
+        </MenuItem>
+      </Menu>
     </div>
   )
 }

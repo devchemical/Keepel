@@ -78,7 +78,7 @@ export function OperationRecovery({ ownedOperationId = null }: OperationRecovery
           {status !== "sending" && (
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={status === "checking"}
               onClick={() =>
                 void (command.action === "maintenance.batch"
@@ -92,7 +92,7 @@ export function OperationRecovery({ ownedOperationId = null }: OperationRecovery
           {status !== "sending" && (
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={status === "checking"}
               onClick={() => void replay(command)}
             >

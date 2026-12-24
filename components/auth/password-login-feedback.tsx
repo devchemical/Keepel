@@ -1,4 +1,4 @@
-import { FormError } from "@/components/ui/form-error"
+import { FormError } from "@/components/ui/notice"
 import { AUTH_ERROR_CODE, type AuthError } from "@/lib/auth/contracts"
 
 function getPasswordLoginErrorMessage(error: AuthError) {

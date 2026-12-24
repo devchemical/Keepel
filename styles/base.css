@@ -15,6 +15,11 @@
   }
 
   /* 3. Page and body typography */
+  html {
+    /* Keeps the page still when a dialog hides its scrollbar. */
+    scrollbar-gutter: stable;
+  }
+
   body {
     background-color: var(--canvas);
     color: var(--ink);
@@ -81,14 +86,6 @@
   textarea {
     field-sizing: content;
     min-height: 2.5rem;
-  }
-
-  /* 7. Native dialog / popover backdrop */
-  dialog::backdrop,
-  [popover]::backdrop {
-    background-color: var(--scrim);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
   }
 
   /* 8. Scrollbar theming */

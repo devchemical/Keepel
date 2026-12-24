@@ -6,13 +6,18 @@ The migration takes several releases, so both systems live together and cascade 
 
 The theme follows the system by default. A person can choose light or dark in the account area. The choice is a device preference, so it lives in the `keepel_theme` cookie and not in the account.
 
+Overlays and pickers come from the browser: `Dialog` is a `<dialog>`, `Menu` is a popover placed with CSS anchors and `Select` is a `<select>`. The browser keeps focus, makes the page inert and gives focus back, so nothing locks the page by hand. Radix did, and left the page unclickable when a dialog closed while the menu that opened it was still animating out.
+
 ## Consequences
 
-- No application CSS outside a layer: it would beat all of them. `app/globals.css` declares the order and is imported only by the root layout, before any CSS Module.
+- No application CSS outside a layer: it would beat all of them. `app/globals.css` declares the order and is the first import of the root layout: a CSS Module loaded before it would put `ui` first, where it loses to every other layer.
 - `@theme inline` in `app/globals.css` gives the tokens Tailwind names, including the shadcn ones, so views that are not migrated already use the final palette. New Tailwind names are added only for an existing token.
 - `dark:` variants and palette classes such as `bg-slate-50` are not used: they follow only one theme or ignore the chosen one.
 - Text on a solid or soft colour uses the matching `--on-*` role. `--line` separates and is too faint to mark a control, which uses `--control`. `tests/unit/ui/design-tokens.test.ts` fails when a pair falls below 4.5:1 for text or 3:1 for marks; a new pair is added there with its token.
 - The theme is set only on `<html>`. The build rewrites `light-dark()` for older browsers and resolves the tokens there, so `color-scheme` on an inner element does not switch them.
 - The server reads the cookie and renders `data-theme` on `<html>`, so the first paint has the right theme without an inline script. Following the system stores nothing and deletes the cookie. It is a necessary cookie, set only at the person's request, and is listed in the privacy page.
 - Mona Sans is the only downloaded family, self-hosted by `next/font` with its weight and width axes. Headings and figures use the wide cut. Code uses the monospace font of the device.
-- Tailwind, tailwind-merge, cva and the unused Radix packages are removed when no view depends on them. The `theme`, `components`, `utilities` and `legacy` layers go with them.
+- A view does not restyle a component from `components/ui`. It chooses a variant, and its classes only place the component in the layout.
+- A browser without CSS anchors shows menus at the bottom of the window. One without `@starting-style` shows dialogs and menus without animation.
+- `Card` and `Skeleton` still use Tailwind and move with the views that use them.
+- Tailwind and tailwind-merge are removed when no view depends on them. The `theme`, `components`, `utilities` and `legacy` layers go with them.

@@ -1,50 +1,40 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
+import Link from "next/link"
+import type { ComponentProps } from "react"
+import { clsx } from "clsx"
+import { LoaderCircle } from "lucide-react"
+import styles from "./button.module.css"
 
-import { cn } from "@/lib/utils"
-
-const buttonVariants = cva(
-  "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-brand-hover",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-danger-hover",
-        outline: "border border-input bg-card hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-8 rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-lg px-6 has-[>svg]:px-4",
-        icon: "size-9",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+interface ButtonStyle {
+  /** One `primary` per area. `danger` is only for deleting or cancelling for good. */
+  variant?: "primary" | "secondary" | "quiet" | "danger"
+  size?: "default" | "small" | "icon"
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    if (asChild) {
-      return <Slot data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
-    }
+/** The look of a button for the few controls that cannot be a `Button` or a `ButtonLink`. */
+export function buttonClassName({ variant = "primary", size = "default" }: ButtonStyle = {}, className?: string) {
+  return clsx(styles.button, styles[variant], size !== "default" && styles[size], className)
+}
 
-    return (
-      <button data-slot="button" className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
-    )
-  }
-)
-Button.displayName = "Button"
+interface ButtonProps extends ComponentProps<"button">, ButtonStyle {
+  /** Work in progress: shows a spinner and blocks the button. */
+  pending?: boolean
+}
 
-export { Button, buttonVariants }
+export function Button({ variant, size, pending = false, disabled, className, children, ...props }: ButtonProps) {
+  return (
+    <button
+      type="button"
+      {...props}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      className={buttonClassName({ variant, size }, className)}
+    >
+      {pending && <LoaderCircle aria-hidden="true" className={styles.spinner} />}
+      {children}
+    </button>
+  )
+}
+
+export function ButtonLink({ variant, size, className, ...props }: ComponentProps<typeof Link> & ButtonStyle) {
+  return <Link {...props} className={buttonClassName({ variant, size }, className)} />
+}
