@@ -1,3 +1,4 @@
+import { FormError } from "@/components/ui/form-error"
 import { AUTH_ERROR_CODE, type AuthError } from "@/lib/auth/contracts"
 
 function getPasswordLoginErrorMessage(error: AuthError) {
@@ -30,18 +31,14 @@ export function PasswordLoginFeedback({ error }: PasswordLoginFeedbackProps) {
   }
 
   return (
-    <div
-      role="alert"
-      aria-live="polite"
-      className="text-destructive bg-destructive/10 border-destructive/20 rounded-md border p-3 text-sm"
-    >
+    <FormError>
       {getPasswordLoginErrorMessage(error)}
       {error.code === AUTH_ERROR_CODE.TEMPORARILY_UNAVAILABLE && (
-        <span className="text-muted-foreground mt-2 block text-xs">
+        <span className="mt-2 block text-xs">
           Si el problema persiste, contacta con soporte e indica esta referencia.
-          <span className="text-destructive mt-1 block font-mono select-all">Referencia: {error.reference}</span>
+          <span className="mt-1 block font-mono select-all">Referencia: {error.reference}</span>
         </span>
       )}
-    </div>
+    </FormError>
   )
 }
