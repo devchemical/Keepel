@@ -67,11 +67,22 @@
     --toast: light-dark(var(--slate-900), var(--slate-100));
     --on-toast: light-dark(var(--white), var(--slate-900));
 
+    /* The floating bar, over any content: opaque enough to read --ink on it. */
+    --glass: light-dark(rgb(255 255 255 / 0.74), rgb(30 41 59 / 0.74));
+    --glass-edge: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.14));
+
+    /* A number plate looks the same in both themes. */
+    --plate: var(--white);
+    --on-plate: var(--slate-900);
+    --plate-edge: light-dark(var(--slate-900), var(--slate-400));
+    --plate-band: #2d5cac;
+
     /* Shape */
     --radius-control: 0.625rem;
     --radius-panel: 1.125rem;
     --size-control: 2.75rem;
     --shadow-lift: 0 1rem 2.5rem rgb(15 23 42 / 0.22);
+    --shadow-float: 0 0.625rem 1.875rem rgb(15 23 42 / 0.16);
 
     /* Type: one variable family. Headings and figures use its wide cut. */
     --font-text: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;

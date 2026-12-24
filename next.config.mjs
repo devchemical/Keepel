@@ -12,8 +12,8 @@ const nextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
-  // The authenticated navigation rail owns the bottom-left corner, where the dev indicator would cover its controls.
-  devIndicators: { position: "bottom-right" },
+  // On a phone the floating bar takes both bottom corners, and the account menu the top right one.
+  devIndicators: { position: "top-left" },
   async headers() {
     return [
       {

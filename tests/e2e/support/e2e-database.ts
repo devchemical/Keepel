@@ -31,11 +31,14 @@ export interface E2EReset {
   maintenance?: boolean
   emptyVehicles?: boolean
   vehicleMileage?: number
+  /** More vehicles for the driver, besides the synthetic one. */
+  otherVehicles?: { id: string; make: string; model: string; license_plate?: string }[]
   maintenanceSchedule?: boolean
   schedules?: Record<string, unknown>[]
   records?: Record<string, unknown>[]
 }
 
+const VEHICLE_COLUMNS = ["id", "user_id", "make", "model", "year", "license_plate", "created_at", "updated_at"]
 const RECORD_COLUMNS = [
   "id",
   "vehicle_id",
@@ -99,6 +102,14 @@ export async function resetE2EData(pool: Pool, options: E2EReset) {
          VALUES ($1, $2, 'Synthetic', 'Maintenance', 2020, $3, $4, $4)`,
         [SYNTHETIC_VEHICLE_ID, DRIVER_ID, options.vehicleMileage ?? 0, STAMP]
       )
+      for (const vehicle of options.otherVehicles ?? [])
+        await insert(client, "vehicles", VEHICLE_COLUMNS, {
+          user_id: DRIVER_ID,
+          year: 2021,
+          created_at: STAMP,
+          updated_at: STAMP,
+          ...vehicle,
+        })
       const defaults = { vehicle_id: SYNTHETIC_VEHICLE_ID, user_id: DRIVER_ID, created_at: STAMP, updated_at: STAMP }
       for (const record of options.records ?? [])
         await insert(client, "maintenance_records", RECORD_COLUMNS, { ...defaults, ...record })

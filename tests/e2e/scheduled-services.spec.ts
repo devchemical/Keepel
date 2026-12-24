@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
+import { openNewForecast } from "./support/shell"
 import { readStoredData, resetControlledServices } from "./support/controlled-services-config"
 import { routeDataOperation, unavailable } from "./support/data-api-routes"
 
@@ -95,11 +96,11 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
       await expect(list.getByRole("listitem", { name: "Umbral", exact: true })).toContainText("Vencido")
       await page.getByRole("button", { name: "Acciones de Ayer", exact: true }).click()
       await page.getByRole("menuitem", { name: "Completar previsión", exact: true }).click()
-      const dialog = page.getByRole("dialog", { name: "Agregar Mantenimiento" })
-      await expect(dialog.getByLabel("Resolver una previsión (opcional)")).toContainText(yesterday)
-      await dialog.getByLabel("Fecha de Servicio", { exact: false }).fill(yesterday)
+      const dialog = page.getByRole("dialog", { name: "Completar previsión" })
+      await expect(dialog).toContainText("Registra el mantenimiento que completa Ayer.")
+      await dialog.getByLabel("Fecha", { exact: true }).fill(yesterday)
       await dialog.getByRole("combobox").first().selectOption({ label: "Otro" })
-      await dialog.getByRole("button", { name: "Agregar Mantenimiento", exact: true }).click()
+      await dialog.getByRole("button", { name: "Guardar mantenimiento", exact: true }).click()
       await expect(dialog).toBeHidden()
       await expect(list.getByRole("listitem")).toHaveCount(3)
       await expect(page.getByText("Próximos Servicios", { exact: true }).locator("../..")).toContainText("3")
@@ -128,17 +129,15 @@ test("creating and editing optional criteria validates the whole form and clears
 }) => {
   await resetControlledServices(request, { maintenance: true })
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
-  await page.getByRole("button", { name: "Agregar", exact: true }).click()
-  await page.getByRole("menuitem", { name: "Programar Servicio", exact: true }).click()
-  let dialog = page.getByRole("dialog", { name: "Programar Servicio", exact: true })
-  await dialog.getByLabel("Tipo de Servicio", { exact: false }).selectOption({ label: "Otro" })
-  await dialog.getByRole("button", { name: "Programar Servicio", exact: true }).click()
+  let dialog = await openNewForecast(page)
+  await dialog.getByLabel("Qué toca hacer").selectOption({ label: "Otro" })
+  await dialog.getByRole("button", { name: "Guardar previsión", exact: true }).click()
   await expect(dialog.getByRole("alert")).toBeVisible()
   expect((await readStoredData(request)).schedules).toEqual([])
-  await dialog.getByLabel("Kilometraje Programado").fill("0")
-  await dialog.getByLabel("Descripción").fill("Criterios opcionales")
+  await dialog.getByLabel("Kilómetros").fill("0")
+  await dialog.getByLabel("Detalle").fill("Criterios opcionales")
   await dialog.getByLabel("Notas", { exact: true }).fill("Una nota")
-  await dialog.getByRole("button", { name: "Programar Servicio", exact: true }).click()
+  await dialog.getByRole("button", { name: "Guardar previsión", exact: true }).click()
   await expect(dialog).toBeHidden()
   await page.goto("/")
   await expect(page.getByRole("listitem", { name: "Criterios opcionales", exact: true })).toContainText("0 km")
@@ -360,10 +359,10 @@ test.describe("later forecasts", () => {
     const later = page.getByRole("list", { name: "Más adelante" })
     await later.getByRole("button", { name: "Acciones de En 60 días", exact: true }).click()
     await page.getByRole("menuitem", { name: "Completar previsión", exact: true }).click()
-    const dialog = page.getByRole("dialog", { name: "Agregar Mantenimiento" })
-    await expect(dialog.getByLabel("Resolver una previsión (opcional)")).toContainText("2027-01-04")
+    const dialog = page.getByRole("dialog", { name: "Completar previsión" })
+    await expect(dialog).toContainText("Registra el mantenimiento que completa En 60 días.")
     await dialog.getByRole("combobox").first().selectOption({ label: "Otro" })
-    await dialog.getByRole("button", { name: "Agregar Mantenimiento", exact: true }).click()
+    await dialog.getByRole("button", { name: "Guardar mantenimiento", exact: true }).click()
     await expect(dialog).toBeHidden()
 
     await expect(later.getByRole("listitem", { name: "En 60 días" })).toHaveCount(0)

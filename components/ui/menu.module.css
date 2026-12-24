@@ -85,6 +85,23 @@
       outline-offset: -2px;
     }
 
+    &[aria-current="page"] {
+      background-color: var(--brand-soft);
+      color: var(--on-brand-soft);
+
+      > svg {
+        color: inherit;
+      }
+    }
+
+    &[aria-checked="false"] > svg {
+      visibility: hidden;
+    }
+
+    &[aria-checked="true"] > svg {
+      color: var(--brand);
+    }
+
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;

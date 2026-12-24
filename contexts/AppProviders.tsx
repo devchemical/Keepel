@@ -19,6 +19,9 @@ const TOAST_STYLE = {
   "--normal-border": "var(--toast)",
 } as React.CSSProperties
 
+/** Above the floating bar of a phone, when there is one. */
+const TOAST_OFFSET = { bottom: "calc(var(--floating-bar-space, 0rem) + 1rem)" }
+
 interface AppProvidersProps {
   children: React.ReactNode
   initialAuthState: AuthState
@@ -34,7 +37,7 @@ export function AppProviders({ children, initialAuthState, initialPrivacyConsent
             <DataApiProvider>
               <DataProvider>
                 <AuthenticatedApplicationBoundary>{children}</AuthenticatedApplicationBoundary>
-                <Toaster style={TOAST_STYLE} />
+                <Toaster style={TOAST_STYLE} offset={TOAST_OFFSET} mobileOffset={TOAST_OFFSET} />
               </DataProvider>
             </DataApiProvider>
           </AuthProjectionSynchronization>

@@ -3,6 +3,7 @@
 import { cloneElement, useId, useRef, type ComponentProps, type KeyboardEvent, type ReactElement } from "react"
 import Link from "next/link"
 import { clsx } from "clsx"
+import { Check } from "lucide-react"
 import styles from "./menu.module.css"
 
 interface MenuProps {
@@ -56,7 +57,7 @@ export function Menu({ trigger, children }: MenuProps) {
 }
 
 function menuItems(menu: HTMLElement) {
-  return [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')]
+  return [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')]
 }
 
 function moveFocus(event: KeyboardEvent<HTMLElement>) {
@@ -129,6 +130,38 @@ export function MenuLink({ className, ...props }: Omit<ComponentProps<typeof Lin
       onPointerMove={(event) => event.currentTarget.focus({ preventScroll: true })}
       onClick={(event) => closeMenu(event.currentTarget)}
     />
+  )
+}
+
+interface MenuChoiceProps<Value extends string> {
+  /** Names the group, and is shown above it. */
+  label: string
+  value: Value
+  options: readonly { value: Value; label: string }[]
+  onValueChange(value: Value): void
+}
+
+/** One choice out of a few. The menu stays open, so its effect can be seen and changed again. */
+export function MenuChoice<Value extends string>({ label, value, options, onValueChange }: MenuChoiceProps<Value>) {
+  return (
+    <div role="group" aria-label={label}>
+      <MenuLabel aria-hidden="true">{label}</MenuLabel>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="menuitemradio"
+          aria-checked={option.value === value}
+          tabIndex={-1}
+          className={styles.item}
+          onPointerMove={(event) => event.currentTarget.focus({ preventScroll: true })}
+          onClick={() => onValueChange(option.value)}
+        >
+          <Check aria-hidden="true" />
+          {option.label}
+        </button>
+      ))}
+    </div>
   )
 }
 

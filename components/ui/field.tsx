@@ -58,9 +58,9 @@ function useFieldControl() {
   return { id: field.id, "aria-describedby": field.describedBy, "aria-invalid": field.invalid || undefined }
 }
 
-/** Fields side by side while each has room. */
-export function FieldRow({ children }: { children: ReactNode }) {
-  return <div className={styles.row}>{children}</div>
+/** Fields side by side while each has room. With `compact`, for short labels and values, they still fit on a phone. */
+export function FieldRow({ compact = false, children }: { compact?: boolean; children: ReactNode }) {
+  return <div className={clsx(styles.row, compact && styles.compact)}>{children}</div>
 }
 
 /** A stack of fields that are enabled and disabled together. */

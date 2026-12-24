@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
 import { readStoredData, resetControlledServices } from "./support/controlled-services-config"
+import { addMaintenanceDialog, openAddMaintenance } from "./support/shell"
 import { rejected, routeDataOperation } from "./support/data-api-routes"
 
 const vehicleId = "00000000-0000-4000-8000-000000000093"
@@ -91,13 +92,14 @@ test.describe("dialogs", () => {
     await resetControlledServices(request, { maintenance: true })
     await loginWithPassword(page, history)
     await page.getByRole("button", { name: "Agregar Primer Mantenimiento" }).click()
-    const dialog = page.getByRole("dialog", { name: "Agregar Mantenimiento" })
-    await dialog.getByRole("button", { name: "Agregar", exact: true }).click()
-    await dialog.getByLabel("Descripción").nth(1).fill("Segundo")
-    await dialog.getByLabel("Costo (€)").nth(1).fill("12")
-    await dialog.getByRole("button", { name: "Quitar servicio 1", exact: true }).click()
-    await expect(dialog.getByLabel("Descripción")).toHaveValue("Segundo")
-    await expect(dialog.getByLabel("Costo (€)")).toHaveValue("12")
+    const dialog = addMaintenanceDialog(page)
+    await dialog.getByRole("button", { name: "Añadir otro trabajo" }).click()
+    const second = dialog.getByRole("group", { name: "Trabajo 2", exact: true })
+    await second.getByLabel("Pieza o marca").fill("Segundo")
+    await second.getByLabel("Coste (€)").fill("12")
+    await dialog.getByRole("button", { name: "Quitar trabajo 1", exact: true }).click()
+    await expect(dialog.getByLabel("Pieza o marca")).toHaveValue("Segundo")
+    await expect(dialog.getByLabel("Coste (€)")).toHaveValue("12")
   })
 })
 
@@ -133,18 +135,12 @@ test.describe("at 320 px", () => {
     await page.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
 
-    for (const [item, name] of [
-      ["Registrar Mantenimiento", "Agregar Mantenimiento"],
-      ["Programar Servicio", "Programar Servicio"],
-    ]) {
-      await page.getByRole("button", { name: "Agregar", exact: true }).click()
-      await page.getByRole("menuitem", { name: item, exact: true }).click()
-      const create = page.getByRole("dialog", { name, exact: true })
-      await expect(create).toBeVisible()
-      expect(await overflow(create)).toBe(0)
-      await page.keyboard.press("Escape")
-      await expect(create).toBeHidden()
-    }
+    const create = await openAddMaintenance(page)
+    expect(await overflow(create)).toBe(0)
+    await create.getByRole("radio", { name: "Está por hacer" }).check()
+    expect(await overflow(create)).toBe(0)
+    await page.keyboard.press("Escape")
+    await expect(create).toBeHidden()
 
     await page.goto("/vehicles")
     await page.getByRole("button", { name: "Acciones de Synthetic Maintenance" }).click()

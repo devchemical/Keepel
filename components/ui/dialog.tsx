@@ -28,8 +28,8 @@ interface DialogProps extends Omit<ComponentProps<"dialog">, "title" | "open"> {
   title: ReactNode
   description?: ReactNode
   size?: "small" | "medium" | "large"
-  /** `left` and `right` are full-height drawers; `center` becomes a bottom sheet on a phone. */
-  placement?: "center" | "left" | "right"
+  /** `right` is a full-height drawer; `center` becomes a bottom sheet on a phone. */
+  placement?: "center" | "right"
 }
 
 /**

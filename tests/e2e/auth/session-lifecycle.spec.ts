@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { loginWithPassword } from "../support/auth"
+import { logOut, openAccountMenu } from "../support/shell"
 import { resetControlledServices } from "../support/controlled-services-config"
 
 test.beforeEach(async ({ request }) => {
@@ -10,7 +11,7 @@ test("an authenticated user can log out", async ({ page }) => {
   await loginWithPassword(page)
   await expect(page.getByText("Hola, Ada Driver", { exact: true })).toBeAttached()
 
-  await page.getByRole("button", { name: "Cerrar sesión" }).click()
+  await logOut(page)
 
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(page.getByText("Hola, Ada Driver", { exact: true })).toHaveCount(0)
@@ -40,7 +41,7 @@ test("an expired session returns the user to login with a safe return path", asy
   await expect(page.getByText("Hola, Ada Driver", { exact: true })).toBeAttached()
   await context.clearCookies()
 
-  await page.getByRole("button", { name: "Cerrar sesión" }).click()
+  await logOut(page)
 
   await expect(page).toHaveURL(/\/auth\/login\?redirect=%2Fvehicles$/)
   await expect(page.getByText("Hola, Ada Driver", { exact: true })).toHaveCount(0)
@@ -50,11 +51,11 @@ test("logout in one tab revalidates the authenticated projection in another tab"
   await loginWithPassword(page)
   const secondPage = await context.newPage()
   await secondPage.goto("/")
-  // The greeting is server-rendered; expanding the rail proves the tab hydrated and listens for invalidation.
-  await secondPage.getByRole("button", { name: "Expandir navegación" }).click()
+  // The greeting is server-rendered; opening the account menu proves the tab hydrated and listens for invalidation.
+  await openAccountMenu(secondPage)
   await expect(secondPage.getByText("Hola, Ada Driver", { exact: true })).toBeVisible()
 
-  await page.getByRole("button", { name: "Cerrar sesión" }).click()
+  await logOut(page)
 
   await expect(page).toHaveURL(/\/auth\/login$/)
   await expect(secondPage.getByText("Hola, Ada Driver", { exact: true })).toHaveCount(0)

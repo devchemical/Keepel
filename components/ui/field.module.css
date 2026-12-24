@@ -29,8 +29,12 @@
 
   .row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--field-min, 11rem)), 1fr));
     gap: 1rem;
+  }
+
+  .compact {
+    --field-min: 8.5rem;
   }
 
   .group {

@@ -50,6 +50,9 @@ const PAIRS: [foreground: string, background: string, minimum: number][] = [
   ["control", "canvas", MARK],
   ["control", "surface", MARK],
   ["logo", "surface", MARK],
+  ["on-plate", "plate", TEXT],
+  ["ink", "brand-soft", TEXT],
+  ["surface", "ink", TEXT],
 ]
 
 describe.each(["light", "dark"] as const)("design tokens in the %s theme", (theme) => {
@@ -57,6 +60,19 @@ describe.each(["light", "dark"] as const)("design tokens in the %s theme", (them
 
   it.each(PAIRS)("--%s on --%s reaches %s:1", (foreground, background, minimum) => {
     expect(contrast(color(foreground), color(background))).toBeGreaterThanOrEqual(minimum)
+  })
+
+  it("keeps the floating bar readable over any content", () => {
+    const glass = /^light-dark\((rgb\(.+?\)), (rgb\(.+?\))\)$/.exec(declarations.get("--glass") ?? "")
+    const [red, green, blue, alpha] = glass?.[theme === "light" ? 1 : 2].match(/[\d.]+/g)?.map(Number) ?? []
+    // The worst backdrop is a solid block of the text colour itself.
+    const backdrop = color("ink")
+    const mixed = [red, green, blue].map((channel, index) => {
+      const behind = parseInt(backdrop.slice(1 + index * 2, 3 + index * 2), 16)
+      return Math.round(channel * alpha + behind * (1 - alpha))
+    })
+    const hex = `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`
+    expect(contrast(color("ink"), hex)).toBeGreaterThanOrEqual(TEXT)
   })
 
   it("gives the browser bar the surface colour", () => {
