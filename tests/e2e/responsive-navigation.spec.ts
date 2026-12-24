@@ -10,7 +10,7 @@ async function loginOnPhone(page: Page) {
   await page.goto("/auth/login")
   await page.getByLabel("Email").fill("driver@keepel.test")
   await page.getByLabel("Contraseña").fill("correct-horse")
-  await page.getByRole("button", { name: "Iniciar Sesión", exact: true }).tap()
+  await page.getByRole("button", { name: "Entrar", exact: true }).tap()
   await expect(page.getByText("Tus vehículos", { exact: true })).toBeVisible()
 }
 

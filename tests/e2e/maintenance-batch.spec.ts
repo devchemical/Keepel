@@ -158,7 +158,7 @@ test("unknown batch returns only to its account after auth invalidation and anot
   await page.goto("/auth/login?redirect=/vehicles")
   await page.getByLabel("Email").fill("other@keepel.test")
   await page.getByLabel("Contraseña").fill("correct-horse")
-  await page.getByRole("button", { name: "Iniciar Sesión", exact: true }).click()
+  await page.getByRole("button", { name: "Entrar", exact: true }).click()
   await expect(page.getByText("Hola, Ada Driver", { exact: true })).toBeAttached()
   await expect(page.getByText(reference, { exact: true })).toHaveCount(0)
   await logOut(page)

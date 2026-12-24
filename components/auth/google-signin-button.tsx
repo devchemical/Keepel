@@ -1,21 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { LoaderCircle } from "lucide-react"
 import { buttonClassName } from "@/components/ui/button"
-import { Icons } from "@/components/ui/icons"
+import { GoogleMark } from "@/components/ui/icons"
 import { sanitizeInternalRedirect } from "@/lib/auth/redirects"
 
 interface GoogleSignInButtonProps {
   redirectTo?: string
-  className?: string
-  children?: React.ReactNode
 }
 
-export function GoogleSignInButton({
-  redirectTo = "/",
-  className,
-  children = "Continuar con Google",
-}: GoogleSignInButtonProps) {
+export function GoogleSignInButton({ redirectTo = "/" }: GoogleSignInButtonProps) {
   const [isLoading, setIsLoading] = useState(false)
   const searchParams = new URLSearchParams({ redirectTo: sanitizeInternalRedirect(redirectTo) })
   const initiationUrl = `/auth/google?${searchParams.toString()}`
@@ -36,10 +31,10 @@ export function GoogleSignInButton({
       href={initiationUrl}
       onClick={handleGoogleSignIn}
       aria-busy={isLoading}
-      className={buttonClassName({ variant: "secondary" }, className)}
+      className={buttonClassName({ variant: "secondary" })}
     >
-      {isLoading ? <Icons.spinner className="animate-spin" /> : <Icons.google />}
-      {children}
+      {isLoading ? <LoaderCircle aria-hidden="true" /> : <GoogleMark />}
+      Continuar con Google
     </a>
   )
 }

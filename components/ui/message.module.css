@@ -25,6 +25,7 @@
   }
 
   .page {
+    align-content: start;
     justify-items: center;
     max-inline-size: 28rem;
     margin-inline: auto;

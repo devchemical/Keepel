@@ -21,9 +21,18 @@ export function EmptyMessage({ title, children, action }: MessageProps) {
 }
 
 /** Takes the place of a whole view that could not be shown. */
-export function PageFailure({ title, children, action }: MessageProps) {
+export function PageFailure(props: MessageProps) {
   return (
-    <section role="alert" className={clsx(styles.message, styles.page)}>
+    <div role="alert">
+      <PageMessage {...props} />
+    </div>
+  )
+}
+
+/** All that a page has to say. */
+export function PageMessage({ title, children, action }: MessageProps) {
+  return (
+    <section className={clsx(styles.message, styles.page)}>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.text}>{children}</p>
       {action && <div className={styles.action}>{action}</div>}

@@ -93,7 +93,7 @@
     padding: 0;
   }
 
-  .spinner {
+  .button[aria-busy="true"] > svg:first-child {
     animation: spin 800ms linear infinite;
   }
 

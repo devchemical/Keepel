@@ -54,7 +54,7 @@
     overflow: clip;
 
     @media (hover: hover) {
-      &:hover {
+      &:any-link:hover {
         background-color: var(--surface-hover);
       }
     }

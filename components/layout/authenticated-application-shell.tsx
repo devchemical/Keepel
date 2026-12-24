@@ -29,7 +29,7 @@ const NAVIGATION = [
  * Presentation membership only: the proxy and every private server operation still authenticate on their own.
  * `/privacidad` is public and joins the shell only while the visitor is authenticated.
  */
-function isShellPath(pathname: string) {
+export function isShellPath(pathname: string) {
   return pathname === "/" || pathname === PRIVACY_PATH || isWithin(pathname, "/vehicles")
 }
 

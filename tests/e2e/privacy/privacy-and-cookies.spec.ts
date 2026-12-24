@@ -27,7 +27,7 @@ async function loginWithEmail(page: Page) {
   await page.goto("/auth/login")
   await page.getByLabel("Email").fill("driver@keepel.test")
   await page.getByLabel("Contraseña").fill("correct-horse")
-  await page.getByRole("button", { name: "Iniciar Sesión", exact: true }).click()
+  await page.getByRole("button", { name: "Entrar", exact: true }).click()
   await expect(page).toHaveURL(/\/$/)
 }
 
@@ -129,6 +129,21 @@ test.describe("privacy and cookies", () => {
     await page.unroute("**/*")
     await page.getByRole("button", { name: "Permitir analítica" }).click()
     await expect(page.getByRole("heading", { name: "Preferencias de privacidad" })).toBeHidden()
+  })
+
+  test("the consent notice never covers the end of a page", async ({ page }) => {
+    for (const height of [844, 600]) {
+      await page.setViewportSize({ width: 390, height })
+      await page.goto("/")
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      const noticeTop = await page
+        .getByRole("region", { name: "Preferencias de privacidad" })
+        .evaluate((notice) => notice.getBoundingClientRect().top)
+      const footerBottom = await page
+        .getByRole("contentinfo")
+        .evaluate((footer) => footer.getBoundingClientRect().bottom)
+      expect(footerBottom).toBeLessThanOrEqual(noticeTop + 1)
+    }
   })
 
   test("shows an informational privacy notice at signup without a checkbox", async ({ page }) => {

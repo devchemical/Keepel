@@ -29,7 +29,7 @@ export function Button({ variant, size, pending = false, disabled, className, ch
       aria-busy={pending || undefined}
       className={buttonClassName({ variant, size }, className)}
     >
-      {pending && <LoaderCircle aria-hidden="true" className={styles.spinner} />}
+      {pending && <LoaderCircle aria-hidden="true" />}
       {children}
     </button>
   )

@@ -1,18 +1,17 @@
 "use client"
 
 import { useActionState, useEffect, useRef } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuthProjectionInvalidation } from "@/contexts"
 import { AuthField } from "./auth-field"
 import { loginFieldErrors } from "./auth-form-errors"
-import { GoogleSignInButton } from "./google-signin-button"
 import { PasswordLoginFeedback } from "./password-login-feedback"
 import { runPasswordLoginFormAction } from "./password-login-form-action"
 import { loginAction } from "@/app/auth/actions"
 import { Button } from "@/components/ui/button"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE } from "@/lib/auth/contracts"
 import type { PasswordLoginResult } from "@/lib/auth/password-login"
+import styles from "./auth.module.css"
 
 interface PasswordLoginFormProps {
   redirectTo: string
@@ -63,7 +62,7 @@ export function PasswordLoginForm({ redirectTo }: PasswordLoginFormProps) {
   return (
     <form ref={formRef} action={formAction} aria-busy={isPending}>
       <input type="hidden" name="redirectTo" value={redirectTo} />
-      <div className="flex flex-col gap-4">
+      <div className={styles.form}>
         <AuthField
           name="email"
           label="Email"
@@ -87,26 +86,9 @@ export function PasswordLoginForm({ redirectTo }: PasswordLoginFormProps) {
         {/* A field that says how to fix it needs no general message. */}
         <PasswordLoginFeedback error={Object.keys(fieldErrors).length > 0 ? null : error} />
 
-        <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? "Iniciando sesión..." : "Iniciar Sesión"}
+        <Button type="submit" pending={isPending}>
+          {isPending ? "Entrando…" : "Entrar"}
         </Button>
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="border-border w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card text-muted-foreground px-2">O continúa con</span>
-          </div>
-        </div>
-
-        <GoogleSignInButton redirectTo={redirectTo} className="w-full" />
-      </div>
-      <div className="text-muted-foreground mt-4 text-center text-sm">
-        ¿No tienes una cuenta?{" "}
-        <Link href="/auth/signup" className="text-primary hover:text-brand-hover underline underline-offset-4">
-          Regístrate
-        </Link>
       </div>
     </form>
   )

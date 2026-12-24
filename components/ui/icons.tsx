@@ -1,9 +1,7 @@
-import { Loader2 } from "lucide-react"
-
-export const Icons = {
-  spinner: Loader2,
-  google: (props: React.SVGProps<SVGSVGElement>) => (
-    <svg {...props} viewBox="0 0 24 24" fill="currentColor" className={props.className}>
+/** Google asks for its mark in its own colours. */
+export function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
       <path
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
         fill="#4285F4"
@@ -21,5 +19,5 @@ export const Icons = {
         fill="#EA4335"
       />
     </svg>
-  ),
+  )
 }

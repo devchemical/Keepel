@@ -1,0 +1,66 @@
+@layer ui {
+  /* Sticks to the foot of the window, but has its own place after the page: it never hides the end of it. */
+  :global(body):has(> .banner) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
+  }
+
+  .banner {
+    --foot: calc(var(--floating-bar-space, 0rem) + 0.75rem);
+
+    position: sticky;
+    inset-block-end: var(--foot);
+    z-index: 50;
+    display: grid;
+    gap: 1rem;
+    inline-size: min(100% - 1.5rem, 46rem);
+    margin: auto auto var(--foot);
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lift);
+
+    > div > h2 {
+      margin-block-end: 0.25rem;
+      font-weight: 650;
+    }
+
+    > div > p {
+      color: var(--ink-2);
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Neither answer stands out: consent has to be as easy to refuse as to give. */
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.5rem;
+  }
+
+  .kinds {
+    display: grid;
+    gap: 1.25rem;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+
+    > section {
+      display: grid;
+      gap: 0.25rem;
+      padding-block-end: 1.25rem;
+      border-block-end: 1px solid var(--line);
+    }
+
+    h3 {
+      color: var(--ink);
+      font-weight: 600;
+    }
+  }
+
+  .state {
+    color: var(--ink);
+    font-weight: 500;
+  }
+}

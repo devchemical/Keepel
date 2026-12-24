@@ -1,38 +1,20 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { Metadata } from "next"
+import { AuthView } from "@/components/auth/auth-view"
 import { ButtonLink } from "@/components/ui/button"
-import { AlertCircle } from "lucide-react"
-import { Layout } from "../../../components/layout/Layout"
 import { getOAuthErrorMessage } from "@/lib/auth/oauth-error-message"
 
-export default async function AuthErrorPage({
-  searchParams,
-}: {
+export const metadata: Metadata = { title: "No se pudo entrar - Keepel" }
+
+interface AuthErrorPageProps {
   searchParams: Promise<{ error?: string | string[] }>
-}) {
+}
+
+export default async function AuthErrorPage({ searchParams }: AuthErrorPageProps) {
   const { error } = await searchParams
 
   return (
-    <Layout showHeader={true}>
-      <div className="flex min-h-screen items-center justify-center p-6">
-        <div className="w-full max-w-md">
-          <Card className="border-border/50 shadow-lg">
-            <CardHeader className="text-center">
-              <div className="mb-4 flex justify-center">
-                <div className="bg-danger-soft rounded-full p-3">
-                  <AlertCircle className="text-destructive h-8 w-8" />
-                </div>
-              </div>
-              <CardTitle className="text-foreground text-2xl">Error de Autenticación</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <p className="text-muted-foreground mb-6 text-sm">{getOAuthErrorMessage(error)}</p>
-              <ButtonLink className="w-full" href="/auth/login">
-                Volver a Iniciar Sesión
-              </ButtonLink>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </Layout>
+    <AuthView title="No se pudo entrar" description={getOAuthErrorMessage(error)}>
+      <ButtonLink href="/auth/login">Volver a entrar</ButtonLink>
+    </AuthView>
   )
 }

@@ -3,12 +3,11 @@
 /* eslint-disable no-console -- Error boundaries intentionally log render failures until centralized observability is added. */
 
 import React from "react"
-import { AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PageFailure } from "@/components/ui/message"
 
 interface ErrorBoundaryState {
   hasError: boolean
-  error?: Error
 }
 
 interface ErrorBoundaryProps {
@@ -22,8 +21,8 @@ export class ContextErrorBoundary extends React.Component<ErrorBoundaryProps, Er
     this.state = { hasError: false }
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { hasError: true, error }
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true }
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
@@ -32,33 +31,17 @@ export class ContextErrorBoundary extends React.Component<ErrorBoundaryProps, Er
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback
-      }
-
       return (
-        <div className="from-background to-muted flex min-h-screen items-center justify-center bg-gradient-to-br">
-          <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-6 text-center">
-            <AlertCircle className="text-destructive h-12 w-12" />
-            <h2 className="text-foreground text-xl font-semibold">Error de Inicialización</h2>
-            <p className="text-muted-foreground">
-              Hubo un problema al cargar la aplicación. Por favor, recarga la página.
-            </p>
-            <Button onClick={() => window.location.reload()} className="mt-4">
-              Recargar Página
-            </Button>
-            {process.env.NODE_ENV === "development" && this.state.error && (
-              <details className="mt-4 text-left text-sm">
-                <summary className="text-muted-foreground cursor-pointer">Detalles del error (desarrollo)</summary>
-                <pre className="bg-muted mt-2 overflow-x-auto rounded p-2 text-xs">
-                  {this.state.error.message}
-                  {"\n"}
-                  {this.state.error.stack}
-                </pre>
-              </details>
-            )}
-          </div>
-        </div>
+        this.props.fallback ?? (
+          <main>
+            <PageFailure
+              title="No se pudo abrir Keepel"
+              action={<Button onClick={() => window.location.reload()}>Recargar página</Button>}
+            >
+              Recarga la página. Si sigue igual, espera unos minutos.
+            </PageFailure>
+          </main>
+        )
       )
     }
 

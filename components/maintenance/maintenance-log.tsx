@@ -33,30 +33,31 @@ export function LogRecords({ label, children }: { label: string; children: React
 }
 
 interface LogRecordProps {
-  record: MaintenanceRecord
-  /** The history of one vehicle: dates without the year, every detail and what can be done. */
+  record: Pick<MaintenanceRecord, "service_date" | "type" | "description" | "mileage" | "cost" | "notes" | "vehicles">
+  /** The history of one vehicle: dates without the year, every detail and what can be done, or `null` for nothing. */
   menu?: ReactNode
 }
 
 export function LogRecord({ record, menu }: LogRecordProps) {
   const { service_date: date, vehicles: vehicle } = record
+  const detailed = menu !== undefined
   return (
     <li className={clsx(styles.record, menu && styles.withMenu)}>
       <time dateTime={date} className={styles.date}>
-        {menu ? formatCalendarDay(date, { day: "numeric", month: "short" }) : formatShortDate(date)}
+        {detailed ? formatCalendarDay(date, { day: "numeric", month: "short" }) : formatShortDate(date)}
       </time>
       <div className={styles.job}>
         <strong>{maintenanceTypeLabel(record.type)}</strong>
-        {menu ? (
+        {detailed ? (
           record.description && <p className={styles.detail}>{record.description}</p>
         ) : (
           <p className={styles.detail}>{vehicle ? `${vehicle.make} ${vehicle.model}` : "Vehículo no disponible"}</p>
         )}
       </div>
-      {menu && <span className={styles.mileage}>{formatMileage(record.mileage)}</span>}
+      {detailed && <span className={styles.mileage}>{formatMileage(record.mileage)}</span>}
       <span className={styles.cost}>{formatCurrency(record.cost)}</span>
       {menu && <div className={styles.menu}>{menu}</div>}
-      {menu && record.notes && <p className={clsx(styles.detail, styles.note)}>{record.notes}</p>}
+      {detailed && record.notes && <p className={clsx(styles.detail, styles.note)}>{record.notes}</p>}
     </li>
   )
 }
