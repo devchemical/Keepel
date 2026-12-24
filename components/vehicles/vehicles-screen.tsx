@@ -33,7 +33,7 @@ export function VehiclesScreen() {
           <div hidden={vehicles.length === 0} className="mt-6">
             <AddVehicleDialog>
               <Button className="w-full sm:w-auto">
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus />
                 Agregar Vehículo
               </Button>
             </AddVehicleDialog>
@@ -52,8 +52,8 @@ export function VehiclesScreen() {
             </CardHeader>
             <CardContent>
               <AddVehicleDialog>
-                <Button size="lg">
-                  <Plus className="mr-2 h-5 w-5" />
+                <Button>
+                  <Plus />
                   Agregar Mi Primer Vehículo
                 </Button>
               </AddVehicleDialog>

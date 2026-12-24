@@ -6,7 +6,7 @@ import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Menu, MenuItem } from "@/components/ui/menu"
 import { Calendar, DollarSign, Gauge, MoreVertical, Edit, Trash2 } from "lucide-react"
 import { EditMaintenanceDialog } from "./edit-maintenance-dialog"
 import { DeleteMaintenanceDialog } from "./delete-maintenance-dialog"
@@ -54,33 +54,29 @@ export function MaintenanceList({ records, vehicleId, isLoading }: MaintenanceLi
                   <p className="text-muted-foreground text-sm">{formatDate(record.service_date)}</p>
                 </div>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+              <Menu
+                trigger={
                   <Button
                     aria-label={`Acciones del mantenimiento ${maintenanceTypeLabel(record.type)}`}
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
+                    variant="quiet"
+                    size="icon"
                   >
-                    <MoreVertical className="h-4 w-4" />
+                    <MoreVertical />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onClick={() => dispatchRowAction({ type: "SELECT", action: "editing", row: record })}
-                  >
-                    <Edit className="mr-2 h-4 w-4" />
-                    Editar
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: record })}
-                    className="text-on-danger-soft focus:bg-danger-soft focus:text-on-danger-soft"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Eliminar
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                }
+              >
+                <MenuItem onClick={() => dispatchRowAction({ type: "SELECT", action: "editing", row: record })}>
+                  <Edit />
+                  Editar
+                </MenuItem>
+                <MenuItem
+                  tone="danger"
+                  onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: record })}
+                >
+                  <Trash2 />
+                  Eliminar
+                </MenuItem>
+              </Menu>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">

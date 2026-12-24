@@ -363,7 +363,7 @@ export default function PrivacyPage() {
               agente de usuario del visitante. Keepel envía desde su servidor únicamente el nombre de una acción
               completada y permitida.
             </p>
-            <PrivacySettingsTrigger variant="outline">Cambiar preferencias de privacidad</PrivacySettingsTrigger>
+            <PrivacySettingsTrigger variant="secondary">Cambiar preferencias de privacidad</PrivacySettingsTrigger>
           </section>
 
           <section id="derechos" className={sectionClassName}>

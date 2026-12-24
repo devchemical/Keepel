@@ -1,0 +1,40 @@
+@layer ui {
+  .badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    inline-size: fit-content;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.4375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .neutral {
+    background-color: var(--sunken);
+    color: var(--ink);
+  }
+
+  .brand {
+    background-color: var(--brand-soft);
+    color: var(--on-brand-soft);
+  }
+
+  .warn {
+    background-color: var(--warn-soft);
+    color: var(--on-warn-soft);
+  }
+
+  .danger {
+    background-color: var(--danger-soft);
+    color: var(--on-danger-soft);
+  }
+
+  .outline {
+    border-color: var(--control);
+    color: var(--ink);
+  }
+}

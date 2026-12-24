@@ -1,7 +1,6 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { ButtonLink } from "@/components/ui/button"
 import { Car, CheckCircle } from "lucide-react"
 import { DashboardStats } from "@/components/dashboard/dashboard-stats"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
@@ -38,18 +37,14 @@ export function Dashboard({ vehicles, maintenanceRecords, upcomingMaintenance, i
 
       {/* Quick Actions */}
       <div className="mb-10 flex flex-wrap gap-3">
-        <Button asChild>
-          <Link href="/vehicles">
-            <Car className="mr-2 h-4 w-4" />
-            Ver Vehículos
-          </Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href="/vehicles">
-            <CheckCircle className="mr-2 h-4 w-4" />
-            Agregar Vehículo
-          </Link>
-        </Button>
+        <ButtonLink href="/vehicles">
+          <Car />
+          Ver Vehículos
+        </ButtonLink>
+        <ButtonLink variant="secondary" href="/vehicles">
+          <CheckCircle />
+          Agregar Vehículo
+        </ButtonLink>
       </div>
 
       {/* Dashboard Stats */}

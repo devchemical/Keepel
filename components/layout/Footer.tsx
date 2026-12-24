@@ -23,7 +23,7 @@ export function Footer() {
           >
             Privacidad y cookies
           </Link>
-          <PrivacySettingsTrigger variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+          <PrivacySettingsTrigger variant="quiet" size="small">
             Configurar cookies
           </PrivacySettingsTrigger>
         </nav>

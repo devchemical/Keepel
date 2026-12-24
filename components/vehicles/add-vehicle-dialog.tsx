@@ -8,22 +8,12 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
-import { FormError } from "@/components/ui/form-error"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Car, Loader2 } from "lucide-react"
+import { Dialog, DialogActions, DialogTrigger, type DialogTriggerElement } from "@/components/ui/dialog"
+import { Field, FieldGroup, FieldRow, Input, Select } from "@/components/ui/field"
+import { FormError } from "@/components/ui/notice"
 
 interface AddVehicleDialogProps {
-  children: React.ReactNode
+  children: DialogTriggerElement
 }
 
 const currentYear = new Date().getFullYear()
@@ -84,129 +74,108 @@ export function AddVehicleDialog({ children }: AddVehicleDialogProps) {
   }
 
   return (
-    <Dialog open={editor.open} onOpenChange={editor.setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Car className="text-primary h-5 w-5" />
-            Agregar Nuevo Vehículo
-          </DialogTitle>
-          <DialogDescription>
-            Ingresa la información de tu vehículo para comenzar a gestionar su mantenimiento.
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="space-y-4" data-editor-state={editor.state.status}>
+    <>
+      <DialogTrigger onOpen={() => editor.setOpen(true)}>{children}</DialogTrigger>
+      <Dialog
+        open={editor.open}
+        onOpenChange={editor.setOpen}
+        title="Agregar Nuevo Vehículo"
+        description="Ingresa la información de tu vehículo para comenzar a gestionar su mantenimiento."
+      >
+        <form onSubmit={handleSubmit} data-editor-state={editor.state.status}>
           <OperationRecovery ownedOperationId={editor.ownedOperationId} />
-          <fieldset disabled={editor.frozen || editor.submitting} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="make">Marca *</Label>
+          <FieldGroup disabled={editor.frozen || editor.submitting}>
+            <FieldRow>
+              <Field id="make" label="Marca *">
                 <Input
-                  id="make"
                   placeholder="Toyota, Honda, Ford..."
                   value={formData.make}
                   onChange={(e) => setFormData({ ...formData, make: e.target.value })}
                   required
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="model">Modelo *</Label>
+              </Field>
+              <Field id="model" label="Modelo *">
                 <Input
-                  id="model"
                   placeholder="Corolla, Civic, Focus..."
                   value={formData.model}
                   onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                   required
                 />
-              </div>
-            </div>
+              </Field>
+            </FieldRow>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="year">Año *</Label>
-                <Select value={formData.year} onValueChange={(value) => setFormData({ ...formData, year: value })}>
-                  <SelectTrigger id="year" disabled={editor.frozen || editor.submitting}>
-                    <SelectValue placeholder="Seleccionar año" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((year) => (
-                      <SelectItem key={year} value={year.toString()}>
-                        {year}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+            <FieldRow>
+              <Field id="year" label="Año *">
+                <Select
+                  value={formData.year}
+                  onValueChange={(value) => setFormData({ ...formData, year: value })}
+                  placeholder="Seleccionar año"
+                >
+                  {years.map((year) => (
+                    <option key={year} value={year.toString()}>
+                      {year}
+                    </option>
+                  ))}
                 </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="color">Color</Label>
-                <Select value={formData.color} onValueChange={(value) => setFormData({ ...formData, color: value })}>
-                  <SelectTrigger id="color" disabled={editor.frozen || editor.submitting}>
-                    <SelectValue placeholder="Seleccionar color" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {colors.map((color) => (
-                      <SelectItem key={color} value={color}>
-                        {color}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+              </Field>
+              <Field id="color" label="Color">
+                <Select
+                  value={formData.color}
+                  onValueChange={(value) => setFormData({ ...formData, color: value })}
+                  placeholder="Seleccionar color"
+                >
+                  {colors.map((color) => (
+                    <option key={color} value={color}>
+                      {color}
+                    </option>
+                  ))}
                 </Select>
-              </div>
-            </div>
+              </Field>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="license_plate">Placa</Label>
+            <Field id="license_plate" label="Placa">
               <Input
-                id="license_plate"
                 placeholder="ABC-123"
                 value={formData.license_plate}
                 onChange={(e) => setFormData({ ...formData, license_plate: e.target.value })}
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="mileage">Kilometraje Actual</Label>
+            <Field id="mileage" label="Kilometraje Actual">
               <Input
-                id="mileage"
                 type="number"
                 placeholder="50000"
                 value={formData.mileage}
                 onChange={(e) => setFormData({ ...formData, mileage: e.target.value })}
               />
-            </div>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="vin">VIN (Opcional)</Label>
+            <Field id="vin" label="VIN (Opcional)">
               <Input
-                id="vin"
                 placeholder="1HGBH41JXMN109186"
                 value={formData.vin}
                 onChange={(e) => setFormData({ ...formData, vin: e.target.value })}
               />
-            </div>
+            </Field>
 
             {editor.error && <FormError>{editor.error}</FormError>}
 
-            <div className="flex gap-2 pt-4">
+            <DialogActions>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 disabled={editor.submitting}
                 onClick={() => editor.setOpen(false)}
-                className="flex-1"
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={editor.submitting} className="flex-1">
-                {editor.submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" pending={editor.submitting}>
                 Agregar Vehículo
               </Button>
-            </div>
-          </fieldset>
+            </DialogActions>
+          </FieldGroup>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </>
   )
 }

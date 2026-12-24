@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
+import { buttonClassName } from "@/components/ui/button"
 import { Icons } from "@/components/ui/icons"
 import { sanitizeInternalRedirect } from "@/lib/auth/redirects"
 
@@ -32,15 +32,14 @@ export function GoogleSignInButton({
   }
 
   return (
-    <Button asChild variant="outline" className={className}>
-      <a href={initiationUrl} onClick={handleGoogleSignIn} aria-busy={isLoading}>
-        {isLoading ? (
-          <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Icons.google className="mr-2 h-4 w-4" />
-        )}
-        {children}
-      </a>
-    </Button>
+    <a
+      href={initiationUrl}
+      onClick={handleGoogleSignIn}
+      aria-busy={isLoading}
+      className={buttonClassName({ variant: "secondary" }, className)}
+    >
+      {isLoading ? <Icons.spinner className="animate-spin" /> : <Icons.google />}
+      {children}
+    </a>
   )
 }

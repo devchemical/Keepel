@@ -1,0 +1,23 @@
+@layer ui {
+  .notice {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-control);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .neutral {
+    background-color: var(--sunken);
+    color: var(--ink);
+  }
+
+  .warn {
+    background-color: var(--warn-soft);
+    color: var(--on-warn-soft);
+  }
+
+  .danger {
+    background-color: var(--danger-soft);
+    color: var(--on-danger-soft);
+  }
+}

@@ -71,6 +71,7 @@
     --radius-control: 0.625rem;
     --radius-panel: 1.125rem;
     --size-control: 2.75rem;
+    --shadow-lift: 0 1rem 2.5rem rgb(15 23 42 / 0.22);
 
     /* Type: one variable family. Headings and figures use its wide cut. */
     --font-text: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;

@@ -1,4 +1,4 @@
-import { FormError } from "@/components/ui/form-error"
+import { FormError } from "@/components/ui/notice"
 import { AUTH_ERROR_CODE, SIGN_UP_RATE_LIMIT_SCOPE, type SignUpError } from "@/lib/auth/contracts"
 
 function getSignupErrorMessage(error: SignUpError) {

@@ -1,0 +1,169 @@
+@layer ui {
+  /* The page behind keeps its place and its width while a dialog is open. */
+  :global(html):has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  .dialog {
+    --dialog-size: 28.75rem;
+    --dialog-away: 0 0.75rem;
+
+    position: fixed;
+    inset: 0;
+    gap: 1.5rem;
+    align-content: start;
+    inline-size: min(100% - 2rem, var(--dialog-size));
+    max-inline-size: none;
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: var(--radius-panel);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lift);
+    color: var(--ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* While it fades out, a press reaches the page. */
+    pointer-events: none;
+    opacity: 0;
+    translate: var(--dialog-away);
+    transition:
+      opacity 120ms ease-in,
+      translate 120ms ease-in,
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+
+    &:focus {
+      outline: none;
+    }
+
+    &[open] {
+      display: grid;
+      pointer-events: auto;
+      opacity: 1;
+      translate: none;
+      transition-duration: 220ms;
+      transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+      @starting-style {
+        opacity: 0;
+        translate: var(--dialog-away);
+      }
+    }
+
+    &::backdrop {
+      pointer-events: none;
+      background-color: var(--scrim);
+      opacity: 0;
+      transition:
+        opacity 120ms,
+        display 120ms allow-discrete,
+        overlay 120ms allow-discrete;
+    }
+
+    &[open]::backdrop {
+      pointer-events: auto;
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+      min-inline-size: 0;
+    }
+  }
+
+  .small {
+    --dialog-size: 25rem;
+  }
+
+  .large {
+    --dialog-size: 37.5rem;
+  }
+
+  /* A sheet that floats at the bottom of a phone, within reach of the thumb. */
+  @media (max-width: 40rem) {
+    .dialog {
+      --dialog-away: 0 100%;
+
+      inline-size: calc(100% - 1rem);
+      max-block-size: calc(100dvh - 1rem);
+      margin-block-end: max(0.5rem, env(safe-area-inset-bottom));
+      padding: clamp(1rem, 5vw, 1.5rem);
+      border-radius: 1.375rem;
+    }
+  }
+
+  .left,
+  .right {
+    inline-size: min(20rem, 88vw);
+    block-size: 100dvh;
+    max-block-size: none;
+    border-radius: 0;
+    grid-template-rows: auto 1fr;
+  }
+
+  .left {
+    --dialog-away: -100% 0;
+
+    margin: 0 auto 0 0;
+  }
+
+  .right {
+    --dialog-away: 100% 0;
+
+    margin: 0 0 0 auto;
+  }
+
+  .header {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .title {
+    padding-inline-end: 2.5rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-stretch: var(--stretch-display);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .description {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .close {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+  }
+
+  /* When both do not fit in a row, the main action goes on top. */
+  .actions {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 0.75rem;
+
+    > * {
+      flex: 1 1 auto;
+    }
+
+    > :last-child {
+      flex-grow: 4;
+    }
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem;
+  }
+}

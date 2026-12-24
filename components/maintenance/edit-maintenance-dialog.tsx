@@ -10,13 +10,9 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
-import { FormError } from "@/components/ui/form-error"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Wrench, Loader2 } from "lucide-react"
+import { Dialog, DialogActions } from "@/components/ui/dialog"
+import { Field, FieldGroup, FieldRow, Input, Select, Textarea } from "@/components/ui/field"
+import { FormError } from "@/components/ui/notice"
 
 interface MaintenanceRecord {
   id: string
@@ -79,118 +75,94 @@ export function EditMaintenanceDialog({ record, vehicleId, open, onOpenChange }:
   }
 
   return (
-    <Dialog open={editor.open} onOpenChange={editor.setOpen}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[600px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Wrench className="text-primary h-5 w-5" />
-            Editar Registro de Mantenimiento
-          </DialogTitle>
-          <DialogDescription>Actualiza la información del registro de mantenimiento.</DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit} className="space-y-4" data-editor-state={editor.state.status}>
-          <OperationRecovery ownedOperationId={editor.ownedOperationId} />
-          <fieldset disabled={editor.frozen || editor.submitting} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="type">Tipo de Mantenimiento *</Label>
-                <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger id="type" disabled={editor.frozen || editor.submitting}>
-                    <SelectValue placeholder="Seleccionar tipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {maintenanceTypes.map((type) => (
-                      <SelectItem key={type.value} value={type.value}>
-                        {type.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="service_date">Fecha de Servicio *</Label>
-                <Input
-                  id="service_date"
-                  type="date"
-                  value={formData.service_date}
-                  onChange={(e) => setFormData({ ...formData, service_date: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="description">Descripción</Label>
-              <Input
-                id="description"
-                placeholder="Descripción breve del servicio realizado"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="cost">Costo (€)</Label>
-                <Input
-                  id="cost"
-                  type="number"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={formData.cost}
-                  onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="mileage">Kilometraje</Label>
-                <Input
-                  id="mileage"
-                  type="number"
-                  placeholder="50000"
-                  value={formData.mileage}
-                  onChange={(e) => setFormData({ ...formData, mileage: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="notes">Notas Adicionales</Label>
-              <Textarea
-                id="notes"
-                placeholder="Cualquier información adicional sobre el servicio..."
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                rows={3}
-              />
-            </div>
-
-            {editor.error && <FormError>{editor.error}</FormError>}
-
-            <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={editor.submitting}
-                onClick={() => editor.setOpen(false)}
-                className="sm:flex-1"
+    <Dialog
+      open={editor.open}
+      onOpenChange={editor.setOpen}
+      size="large"
+      title="Editar Registro de Mantenimiento"
+      description="Actualiza la información del registro de mantenimiento."
+    >
+      <form onSubmit={handleSubmit} data-editor-state={editor.state.status}>
+        <OperationRecovery ownedOperationId={editor.ownedOperationId} />
+        <FieldGroup disabled={editor.frozen || editor.submitting}>
+          <FieldRow>
+            <Field id="type" label="Tipo de Mantenimiento *">
+              <Select
+                value={formData.type}
+                onValueChange={(value) => setFormData({ ...formData, type: value })}
+                placeholder="Seleccionar tipo"
               >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={editor.submitting || !formData.type} className="sm:flex-1">
-                {editor.submitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Actualizando...
-                  </>
-                ) : (
-                  "Actualizar Mantenimiento"
-                )}
-              </Button>
-            </div>
-          </fieldset>
-        </form>
-      </DialogContent>
+                {maintenanceTypes.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field id="service_date" label="Fecha de Servicio *">
+              <Input
+                type="date"
+                value={formData.service_date}
+                onChange={(e) => setFormData({ ...formData, service_date: e.target.value })}
+                required
+              />
+            </Field>
+          </FieldRow>
+
+          <Field id="description" label="Descripción">
+            <Input
+              placeholder="Descripción breve del servicio realizado"
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
+          </Field>
+
+          <FieldRow>
+            <Field id="cost" label="Costo (€)">
+              <Input
+                type="number"
+                step="0.01"
+                placeholder="0.00"
+                value={formData.cost}
+                onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
+              />
+            </Field>
+            <Field id="mileage" label="Kilometraje">
+              <Input
+                type="number"
+                placeholder="50000"
+                value={formData.mileage}
+                onChange={(e) => setFormData({ ...formData, mileage: e.target.value })}
+              />
+            </Field>
+          </FieldRow>
+
+          <Field id="notes" label="Notas Adicionales">
+            <Textarea
+              placeholder="Cualquier información adicional sobre el servicio..."
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              rows={3}
+            />
+          </Field>
+
+          {editor.error && <FormError>{editor.error}</FormError>}
+
+          <DialogActions>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={editor.submitting}
+              onClick={() => editor.setOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={!formData.type} pending={editor.submitting}>
+              {editor.submitting ? "Actualizando..." : "Actualizar Mantenimiento"}
+            </Button>
+          </DialogActions>
+        </FieldGroup>
+      </form>
     </Dialog>
   )
 }

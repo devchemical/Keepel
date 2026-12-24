@@ -38,10 +38,10 @@ export function PrivacyConsentBanner({ error, isPending, onAccept, onReject }: P
         )}
 
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" variant="outline" disabled={isPending} onClick={onReject}>
+          <Button type="button" variant="secondary" disabled={isPending} onClick={onReject}>
             Rechazar analítica
           </Button>
-          <Button type="button" variant="outline" disabled={isPending} onClick={onAccept}>
+          <Button type="button" variant="secondary" disabled={isPending} onClick={onAccept}>
             Aceptar analítica
           </Button>
         </div>

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 import { loginWithPassword } from "./support/auth"
 import { readStoredData, resetControlledServices } from "./support/controlled-services-config"
 import { rejected, routeDataOperation } from "./support/data-api-routes"
@@ -35,8 +35,6 @@ function contrast(locator: Locator, property: "color" | "borderTopColor" = "colo
   }, property)
 }
 
-/** A dialog closed while the menu that opened it is still animating out leaves the page unclickable (Radix). */
-const menuGone = (page: Page) => expect(page.locator('[role="menu"]')).toHaveCount(0)
 const overflow = (locator: Locator) => locator.evaluate((element) => element.scrollWidth - element.clientWidth)
 const focusInside = (locator: Locator) => locator.evaluate((element) => element.contains(document.activeElement))
 
@@ -83,7 +81,6 @@ test.describe("dialogs", () => {
       const dialog = page.getByRole("dialog", { name: "Editar Vehículo" })
       await expect(dialog).toBeVisible()
       await expect.poll(() => focusInside(dialog)).toBe(true)
-      await menuGone(page)
       await page.keyboard.press("Escape")
       await expect(dialog).toBeHidden()
       await expect(trigger).toBeFocused()
@@ -133,7 +130,6 @@ test.describe("at 320 px", () => {
     const dialog = page.getByRole("dialog", { name: "Editar Registro de Mantenimiento" })
     await expect(dialog).toBeVisible()
     expect(await overflow(dialog)).toBe(0)
-    await menuGone(page)
     await page.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
 
@@ -146,7 +142,6 @@ test.describe("at 320 px", () => {
       const create = page.getByRole("dialog", { name, exact: true })
       await expect(create).toBeVisible()
       expect(await overflow(create)).toBe(0)
-      await menuGone(page)
       await page.keyboard.press("Escape")
       await expect(create).toBeHidden()
     }
