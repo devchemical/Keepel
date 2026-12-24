@@ -1,11 +1,11 @@
 "use client"
 
-import { startTransition, useState, type CSSProperties } from "react"
+import { useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { clsx } from "clsx"
 import { Button } from "@/components/ui/button"
 import { Plate } from "@/components/ui/plate"
-import { FORWARD, SharedTransition } from "@/components/ui/transition"
+import { changeInPlace, FORWARD, SharedTransition } from "@/components/ui/transition"
 import type { ScheduledService, Vehicle } from "@/contexts"
 import { forecastDue, forecastName } from "@/lib/data/forecast-messages"
 import { TIMELINE_NOW, timelineMonths, vehicleTimeline, type ActivityDay } from "@/lib/data/maintenance-activity"
@@ -132,7 +132,7 @@ export function VehicleTimelines({ vehicles, activity, forecasts, today, linked 
         </ul>
       </div>
       {hidden > 0 && (
-        <Button variant="quiet" size="small" onClick={() => startTransition(() => setShowAll(true))}>
+        <Button variant="quiet" size="small" onClick={() => changeInPlace(() => setShowAll(true))}>
           Ver {hidden} {hidden === 1 ? "vehículo" : "vehículos"} más
         </Button>
       )}

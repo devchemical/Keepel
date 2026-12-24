@@ -10,6 +10,8 @@ const item = (page: Page, name: string) => page.getByRole("menuitem", { name, ex
 async function openVehicles(page: Page) {
   await loginWithPassword(page, "/vehicles")
   await page.getByRole("button", { name: "Rechazar analítica" }).click()
+  // The page is shorter without the notice, and over it a press would first scroll.
+  await expect(page.getByRole("region", { name: "Preferencias de privacidad" })).toHaveCount(0)
 }
 
 test.beforeEach(async ({ request }) => {

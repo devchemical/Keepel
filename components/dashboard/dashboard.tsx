@@ -12,7 +12,7 @@ import { LogRecord, LogRecords, MaintenanceLog } from "@/components/maintenance/
 import { Button } from "@/components/ui/button"
 import { EmptyMessage } from "@/components/ui/message"
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton"
-import { ReflowTransition, RevealTransition, useDeferredData, useSnapshotView } from "@/components/ui/transition"
+import { ReflowTransition, RevealTransition, useSettledData, useSnapshotView } from "@/components/ui/transition"
 import { AddVehicleDialog } from "@/components/vehicles/add-vehicle-dialog"
 import { useData } from "@/contexts"
 import { localToday } from "@/lib/data/calendar-day"
@@ -58,10 +58,10 @@ export function Dashboard() {
 
 function Overview({ onAddVehicle }: { onAddVehicle(): void }) {
   const data = useData()
-  const vehicles = useDeferredData(data.vehicles)
-  const maintenanceRecords = useDeferredData(data.maintenanceRecords)
-  const scheduledServices = useDeferredData(data.scheduledServices)
-  const activity = useDeferredData(data.activity)
+  const vehicles = useSettledData(data.vehicles)
+  const maintenanceRecords = useSettledData(data.maintenanceRecords)
+  const scheduledServices = useSettledData(data.scheduledServices)
+  const activity = useSettledData(data.activity)
   const addMaintenance = useAddMaintenance()
   const today = localToday()
   const due = selectScheduledServices(scheduledServices, today)

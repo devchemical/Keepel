@@ -15,7 +15,7 @@ import {
   RevealTransition,
   RowTransition,
   SharedTransition,
-  useDeferredData,
+  useSettledData,
   useSnapshotView,
 } from "@/components/ui/transition"
 import { AddVehicleDialog } from "@/components/vehicles/add-vehicle-dialog"
@@ -96,8 +96,8 @@ export function VehiclesSkeleton() {
 function VehicleList({ onSelect }: { onSelect(action: VehicleAction, vehicle: Vehicle): void }) {
   const data = useData()
   // Deferred, a vehicle that joins or leaves the list moves the rest.
-  const vehicles = useDeferredData(data.vehicles)
-  const scheduledServices = useDeferredData(data.scheduledServices)
+  const vehicles = useSettledData(data.vehicles)
+  const scheduledServices = useSettledData(data.scheduledServices)
   const today = localToday()
   const forecasts = [
     ...selectScheduledServices(scheduledServices, today),

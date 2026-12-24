@@ -1,6 +1,6 @@
 "use client"
 
-import { startTransition, useId, useReducer, useRef, useState } from "react"
+import { useId, useReducer, useRef, useState } from "react"
 import { ChevronDown, MoreVertical, Pencil, X } from "lucide-react"
 import { toast } from "sonner"
 import { CompleteForecastDialog } from "@/components/maintenance/complete-forecast-dialog"
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Menu, MenuItem } from "@/components/ui/menu"
 import { Plate } from "@/components/ui/plate"
 import { ToastAction } from "@/components/ui/toast-action"
-import { RowTransition } from "@/components/ui/transition"
+import { changeInPlace, RowTransition } from "@/components/ui/transition"
 import { useData, type ScheduledService } from "@/contexts"
 import { forecastCriteria, forecastDue, forecastName } from "@/lib/data/forecast-messages"
 import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
@@ -127,7 +127,7 @@ export function ForecastList({ forecasts, later = [], showVehicle = false }: For
           variant="quiet"
           size="small"
           className={styles.more}
-          onClick={() => startTransition(() => setShowAll(true))}
+          onClick={() => changeInPlace(() => setShowAll(true))}
         >
           Ver {hidden} más
         </Button>
@@ -139,7 +139,7 @@ export function ForecastList({ forecasts, later = [], showVehicle = false }: For
           aria-expanded={showLater}
           aria-controls={laterListId}
           className={styles.more}
-          onClick={() => startTransition(() => setShowLater((open) => !open))}
+          onClick={() => changeInPlace(() => setShowLater((open) => !open))}
         >
           Más adelante ({later.length})
           <ChevronDown aria-hidden="true" />

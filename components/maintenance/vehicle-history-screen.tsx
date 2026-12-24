@@ -18,7 +18,7 @@ import {
   ReflowTransition,
   RevealTransition,
   SharedTransition,
-  useDeferredData,
+  useSettledData,
   useSnapshotView,
 } from "@/components/ui/transition"
 import { MileageDialog } from "@/components/vehicles/mileage-dialog"
@@ -123,7 +123,7 @@ function VehicleHeader({ vehicle }: { vehicle: Vehicle }) {
 }
 
 function Forecasts({ vehicleId }: { vehicleId: string }) {
-  const scheduledServices = useDeferredData(useData().scheduledServices)
+  const scheduledServices = useSettledData(useData().scheduledServices)
   const addMaintenance = useAddMaintenance()
   const own = scheduledServices.filter((service) => service.vehicle_id === vehicleId)
   const today = localToday()
@@ -152,7 +152,7 @@ function History({ vehicleId }: { vehicleId: string }) {
   const addMaintenance = useAddMaintenance()
   const current = loaded?.vehicleId === vehicleId ? loaded : null
   // One list gives way to the next. The filter over it answers at once, and is not a change of the list.
-  const history = useDeferredData(current && { ...current, requestedType: current.type })
+  const history = useSettledData(current && { ...current, requestedType: current.type })
   const years = history ? yearTotals(history.summary, history.type) : []
   // While another type loads its choice shows at once; if the load fails, the choice is again the list on screen.
   const chosen = current && (isLoading ? current.requestedType : current.type)

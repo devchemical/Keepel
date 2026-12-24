@@ -71,6 +71,10 @@ test("a vehicle keeps its name and plate from one view to the next, which opens 
     )
   expect(await page.evaluate(() => scrollY)).toBe(0)
 
+  // React writes `r-…` in place of a name that is not valid, and later fails to find it.
+  expect((await transitions(page)).filter((name) => name.includes("(r-"))).toEqual([])
+  expect((await transitions(page)).some((name) => name.includes("(page-vehicles-"))).toBe(true)
+
   // What stays over the page does not take part.
   expect((await transitions(page)).filter((name) => name.includes("(top-bar)"))).toEqual([])
 })
@@ -111,4 +115,60 @@ test("nothing is painted over an open dialog or menu, and the theme changes as o
   const images = (await transitions(page)).filter((name) => /-(old|new)\(/.test(name))
   expect(images.filter((name) => !name.includes("(root)"))).toEqual([])
   await expect(page.locator("html")).not.toHaveAttribute("data-theme-swap")
+})
+
+/** Writes and presses as the browser starts to capture the page, when React answers no event until it has updated it. */
+async function duringNextCapture(page: Page, action: { write?: string; press: string }) {
+  await page.evaluate(({ write, press }) => {
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      document.startViewTransition = start
+      const transition = start(update)
+      if (write) document.execCommand("insertText", false, write)
+      document.querySelector<HTMLElement>(press)?.click()
+      return transition
+    }
+    // Without React, the browser would follow the link or send the form by loading the page again.
+    Object.assign(window, { samePage: true })
+  }, action)
+}
+const samePage = (page: Page) => page.evaluate(() => "samePage" in window)
+
+test("a link pressed while the browser captures the page is followed without loading it again", async ({ page }) => {
+  await loginWithPassword(page)
+  await settled(page)
+  await duringNextCapture(page, { press: 'nav a[href="/"]' })
+  await page.getByRole("navigation").getByRole("link", { name: "Vehículos" }).first().click()
+  await page.waitForURL("/vehicles")
+  await page.waitForURL("/")
+  await expect(page.getByRole("heading", { level: 1, name: "Una previsión vencida" })).toBeVisible()
+  expect(await samePage(page)).toBe(true)
+})
+
+test("a form written and sent while the browser captures the page is saved whole", async ({ page, request }) => {
+  const later = { id: "00000000-0000-4000-8000-000000000094", type: "oil_change", scheduled_date: "2099-01-01" }
+  await resetControlledServices(request, { maintenance: true, schedules: [later] })
+  await loginWithPassword(page)
+  const add = page.getByRole("main").getByRole("button", { name: "Añadir vehículo" })
+  const dialog = page.getByRole("dialog", { name: "Añadir vehículo" })
+  await add.click()
+  await dialog.getByLabel("Modelo").fill("Ibiza")
+  await dialog.getByLabel("Año").fill("2020")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+  await settled(page)
+
+  await duringNextCapture(page, { write: "Seat", press: "dialog button[type=submit]" })
+  // In one task: the list starts to open, and before the page is captured the form is there.
+  await page.getByRole("button", { name: /^Más adelante/ }).evaluate((button: HTMLElement) => {
+    button.click()
+    const open = [...document.querySelectorAll<HTMLElement>("main button")].find(
+      ({ textContent }) => textContent === "Añadir vehículo"
+    )
+    open?.click()
+    queueMicrotask(() => document.querySelector<HTMLElement>("dialog input")?.focus())
+  })
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole("link", { name: /Seat Ibiza/ })).toBeVisible()
+  expect(await samePage(page)).toBe(true)
 })
