@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Una aplicación web moderna y completa para gestionar el mantenimiento de vehículos, construida con Next.js, TailwindCSS, PostgreSQL y Better Auth.
+  Una aplicación web moderna y completa para gestionar el mantenimiento de vehículos, construida con Next.js, CSS nativo, PostgreSQL y Better Auth.
 </p>
 
 <p align="center">
@@ -24,7 +24,6 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Better Auth](https://img.shields.io/badge/Better_Auth-1.7-black)](https://www.better-auth.com/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-blue?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## 🎯 Características Destacadas
@@ -123,12 +122,12 @@ Keepel mantiene la sesión y los comandos de autenticación en el servidor:
 
 <div align="center">
 
-|                                             Frontend                                             |                                        Backend & Database                                        |                                       Tools & Utilities                                       |
-| :----------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------: |
-|    ![Next.js](https://img.shields.io/badge/Next.js-16.2.9-black?logo=next.js&logoColor=white)    | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white) | ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white) |
-|         ![React](https://img.shields.io/badge/React-19-blue?logo=react&logoColor=white)          |               ![Better Auth](https://img.shields.io/badge/Auth-Better_Auth-black)                |                    ![Zod](https://img.shields.io/badge/Zod-Validation-red)                    |
-| ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-blue?logo=tailwindcss&logoColor=white) |              ![Row Level Security](https://img.shields.io/badge/RLS-Enabled-green)               |            ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7-pink)            |
-|              ![shadcn/ui](https://img.shields.io/badge/shadcn/ui-Components-black)               |               ![Data API](https://img.shields.io/badge/Data_API-Server_only-green)               |                ![Lucide React](https://img.shields.io/badge/Lucide-Icons-blue)                |
+|                                          Frontend                                          |                                        Backend & Database                                        |                                       Tools & Utilities                                       |
+| :----------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------: |
+| ![Next.js](https://img.shields.io/badge/Next.js-16.2.9-black?logo=next.js&logoColor=white) | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white) | ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white) |
+|      ![React](https://img.shields.io/badge/React-19-blue?logo=react&logoColor=white)       |               ![Better Auth](https://img.shields.io/badge/Auth-Better_Auth-black)                |                    ![Zod](https://img.shields.io/badge/Zod-Validation-red)                    |
+|      ![CSS](https://img.shields.io/badge/CSS-Modules-663399?logo=css&logoColor=white)      |              ![Row Level Security](https://img.shields.io/badge/RLS-Enabled-green)               |                ![Lucide React](https://img.shields.io/badge/Lucide-Icons-blue)                |
+|                                                                                            |               ![Data API](https://img.shields.io/badge/Data_API-Server_only-green)               |                                                                                               |
 
 </div>
 
@@ -180,7 +179,7 @@ sequenceDiagram
 - **💾 Proyección de Sesión**: Identidad mínima y tipada para la interfaz
 - **🔗 Cross-Tab Sync**: Invalidación semántica de auth entre pestañas
 - **🔒 Type Safety**: TypeScript en toda la aplicación
-- **✅ Form Validation**: Validación robusta con Zod y React Hook Form
+- **✅ Form Validation**: Validación con Zod en el servidor
 
 ## 📋 Requisitos Previos
 
@@ -387,7 +386,7 @@ Keepel/
 │   ├── not-found.tsx                # Página 404
 │   ├── error.tsx                    # Error al cargar una página
 │   ├── global-error.tsx             # Error del layout principal
-│   └── globals.css                  # Orden de capas y nombres de Tailwind
+│   └── globals.css                  # Orden de las capas CSS
 ├── 📁 components/                   # Componentes React
 │   ├── privacy/                     # Consentimiento y preferencias de privacidad
 │   ├── auth/                        # Componentes de autenticación
@@ -422,8 +421,7 @@ Keepel/
 │   ├── data/server/                 # Handler y SQL de la Data API (/api/data)
 │   ├── db/                          # Pools de Postgres y withUserTransaction
 │   ├── formatters.ts                # Formateadores de datos
-│   ├── ratelimit.ts                 # Configuración de rate limiting
-│   └── utils.ts                     # Funciones de utilidad
+│   └── ratelimit.ts                 # Configuración de rate limiting
 ├── 📁 db/migrations/                # Esquema (bun run db:migrate)
 ├── 📁 scripts/                      # Migrador, importación desde Supabase y SQL histórico
 │   ├── 001_create_tables.sql        # Creación de tablas
@@ -911,7 +909,7 @@ graph LR
 
 #### Styling
 
-- ✅ TailwindCSS para estilos
+- ✅ CSS Modules con los tokens de `styles/tokens.css`
 - ✅ Usa los componentes de `components/ui`
 - ✅ Mantén consistencia visual
 - ✅ Responsive design obligatorio
@@ -1092,7 +1090,6 @@ Ver el archivo [`LICENSE`](LICENSE) para más detalles.
 - [Documentación de Better Auth](https://www.better-auth.com/docs)
 - [Documentación de PostgreSQL](https://www.postgresql.org/docs/17/)
 - [Documentación de Next.js](https://nextjs.org/docs)
-- [TailwindCSS Docs](https://tailwindcss.com/docs)
 
 </td>
 </tr>

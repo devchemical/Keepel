@@ -47,6 +47,10 @@
       font-weight: 400;
       text-decoration: none;
 
+      @media (pointer: coarse) {
+        padding-block: 0.625rem;
+      }
+
       @media (hover: hover) {
         &:hover {
           color: var(--ink);

@@ -10,9 +10,9 @@ vehicles, maintenance records, schedules, costs, and reports.
 
 - **Runtime:** Node.js 20.9+ and Bun 1.3+
 - **Application:** Next.js 16 App Router, React 19, strict TypeScript
-- **UI:** native CSS design system in progress (ADR 0006): `components/ui` on browser primitives and CSS Modules; Tailwind CSS 4 until each view moves
+- **UI:** own design system in native CSS (ADR 0006): `components/ui` on browser primitives and CSS Modules
 - **Backend:** self-hosted PostgreSQL 17 with Row Level Security, Better Auth, and a server-only Data API (ADR 0005)
-- **Validation and forms:** Zod and React Hook Form
+- **Validation and forms:** Zod, native forms and Server Actions
 - **Tests:** Vitest for unit/integration tests and Playwright for end-to-end tests
 - **Quality tools:** Oxlint and Oxfmt
 
@@ -152,8 +152,8 @@ messages.
   `UPPER_SNAKE_CASE` constants. Match the surrounding file convention when legacy filenames differ.
 - Reuse existing UI primitives, contexts, hooks, and utilities before adding a parallel abstraction.
 - Use `sonner` for toasts and `lucide-react` for icons.
-- Colour comes from the roles in `styles/tokens.css`. Do not use `dark:` variants, palette classes or CSS
-  outside a cascade layer (ADR 0006).
+- Colour comes from the roles in `styles/tokens.css`. Do not use palette steps in components, utility
+  classes or CSS outside a cascade layer (ADR 0006).
 - Preserve responsive behavior, keyboard access, focus handling, labels, and light/dark themes in UI
   changes.
 - Keep comments focused on intent, invariants, or non-obvious trade-offs.

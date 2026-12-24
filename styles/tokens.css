@@ -90,7 +90,8 @@
     --shadow-float: 0 0.625rem 1.875rem rgb(15 23 42 / 0.16);
 
     /* Type: one variable family. Headings and figures use its wide cut. */
-    --font-text: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
+    /* Without the root layout, as when it fails, there is no downloaded family. */
+    --font-text: var(--font-mona-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
     --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
     --stretch-display: 112%;
     --stretch-figure: 122%;

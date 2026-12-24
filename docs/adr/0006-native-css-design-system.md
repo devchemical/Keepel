@@ -1,8 +1,8 @@
 # Build the design system on native CSS, with roles that carry both themes
 
-Keepel's interface moves from Tailwind, shadcn/ui and cva to its own design system written in native CSS. Design tokens live in `styles/tokens.css` and mirror the "Keepel – Sistema de diseño" file in Penpot. Components read roles (`--surface`, `--ink-2`, `--on-danger-soft`), never palette steps. Each role holds its light and dark value in one `light-dark()` declaration, so the theme is a single `color-scheme` switch and no component writes a rule for the dark theme. Components styled by the new system use a CSS Module next to them.
+Keepel's interface moved from Tailwind, shadcn/ui and cva to its own design system written in native CSS. Design tokens live in `styles/tokens.css` and mirror the "Keepel – Sistema de diseño" file in Penpot. Components read roles (`--surface`, `--ink-2`, `--on-danger-soft`), never palette steps. Each role holds its light and dark value in one `light-dark()` declaration, so the theme is a single `color-scheme` switch and no component writes a rule for the dark theme. Each component has its CSS Module next to it.
 
-The migration takes several releases, so both systems live together and cascade layers decide who wins: `theme, tokens, base, components, utilities, legacy, ui`. Tailwind keeps its own layers. `legacy` holds the rules that patch Tailwind classes and used to sit outside every layer. `ui` is last and holds every CSS Module, so a migrated component cannot be altered by a Tailwind class or by a patch.
+Three cascade layers decide who wins: `tokens, base, ui`. `base` is `styles/base.css`: it evens out what browsers do by default and holds the few defaults of Keepel. `ui` is last and holds every CSS Module, so an element default never beats a component, whatever its specificity. The migration took several releases with Tailwind in layers of its own under `ui`, which is why the order is explicit.
 
 The theme follows the system by default. A person can choose light or dark in the account area. The choice is a device preference, so it lives in the `keepel_theme` cookie and not in the account.
 
@@ -11,8 +11,7 @@ Overlays and pickers come from the browser: `Dialog` is a `<dialog>`, `Menu` is 
 ## Consequences
 
 - No application CSS outside a layer: it would beat all of them. `app/globals.css` declares the order and is the first import of the root layout: a CSS Module loaded before it would put `ui` first, where it loses to every other layer.
-- `@theme inline` in `app/globals.css` gives the tokens Tailwind names, including the shadcn ones, so views that are not migrated already use the final palette. New Tailwind names are added only for an existing token.
-- `dark:` variants and palette classes such as `bg-slate-50` are not used: they follow only one theme or ignore the chosen one.
+- There are no utility classes. The only global class is `.sr-only`, in `styles/base.css`, for text that only screen readers get.
 - Text on a solid or soft colour uses the matching `--on-*` role. `--line` separates and is too faint to mark a control, which uses `--control`. `tests/unit/ui/design-tokens.test.ts` fails when a pair falls below 4.5:1 for text or 3:1 for marks; a new pair is added there with its token.
 - The theme is set only on `<html>`. The build rewrites `light-dark()` for older browsers and resolves the tokens there, so `color-scheme` on an inner element does not switch them.
 - The server reads the cookie and renders `data-theme` on `<html>`, so the first paint has the right theme without an inline script. Following the system stores nothing and deletes the cookie. It is a necessary cookie, set only at the person's request, and is listed in the privacy page.
@@ -22,4 +21,3 @@ Overlays and pickers come from the browser: `Dialog` is a `<dialog>`, `Menu` is 
 - Private views share `components/layout/view.tsx`, which is a size container: their parts ask how wide the view is, not the window. Those container queries have no name, because CSS Modules would rename it in each file.
 - `components/layout/public-layout.tsx` frames every page outside the authenticated shell, and steps aside inside it. The landing page shows the parts of the private views with made-up vehicles, not pictures of them.
 - `--deep` is a green field with the same colour in both themes. A section on it reassigns the roles its buttons read, inside its own CSS Module; the tokens stay as they are.
-- No view uses Tailwind any more. Tailwind and tailwind-merge are removed next. The `theme`, `components`, `utilities` and `legacy` layers go with them.
