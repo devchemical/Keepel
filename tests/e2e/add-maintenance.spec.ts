@@ -23,7 +23,7 @@ test("maintenance is added from any view to the vehicle that is chosen", async (
   await dialog.getByLabel("Coste (€)").fill("119")
   await dialog.getByRole("button", { name: "Guardar mantenimiento" }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByText("Mantenimiento registrado correctamente")).toBeVisible()
+  await expect(page.getByText("Mantenimiento guardado")).toBeVisible()
   expect((await readStoredData(request)).records).toMatchObject([{ vehicle_id: leon.id, type: "battery", cost: 119 }])
 
   // The next one starts from nothing.
@@ -84,7 +84,7 @@ test("a forecast of the same type is offered, and completed only when it is tick
   const completes = dialog.getByRole("checkbox", { name: "Completa la previsión del 1 de enero de 2026" })
   for (const status of ["pending", "completed"]) {
     await expect(completes).toHaveCount(0)
-    await dialog.getByLabel("Qué se ha hecho").selectOption({ label: "Cambio de Aceite" })
+    await dialog.getByLabel("Qué se ha hecho").selectOption({ label: "Cambio de aceite" })
     await expect(completes).not.toBeChecked()
     if (status === "completed") await completes.check()
     await dialog.getByRole("button", { name: "Guardar mantenimiento" }).click()
@@ -106,13 +106,15 @@ test("a draft whose write is confirmed from the recovery panel cannot be saved t
   await expect(dialog).toBeHidden()
   lost.restore()
   await page.getByRole("main").getByRole("button", { name: "Comprobar resultado" }).click()
-  await expect(page.getByText("1 registro(s) de mantenimiento")).toBeVisible()
+  await expect(page.getByRole("heading", { level: 3, name: /^\d{4}$/ })).toBeVisible()
 
   await openAddMaintenance(page)
   await expect(dialog.getByLabel("Qué se ha hecho")).toHaveValue("")
 })
 
 test("without vehicles, the dialog says what to do first", async ({ page, request }) => {
+  // On a phone the floating bar offers it even before there is a vehicle.
+  await page.setViewportSize({ width: 390, height: 844 })
   await resetControlledServices(request, { emptyVehicles: true })
   await loginWithPassword(page)
   const dialog = await openAddMaintenance(page)

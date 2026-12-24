@@ -1,0 +1,137 @@
+@layer ui {
+  .vehicles {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto minmax(0, 1fr) auto;
+    column-gap: 2rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .vehicle {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding-block: 1.25rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .identity {
+    display: grid;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+
+  .name {
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+
+    /* The whole row leads to the vehicle, except its menu. */
+    > a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-control);
+    }
+
+    > a:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--brand);
+        outline-offset: -2px;
+      }
+    }
+
+    @media (hover: hover) {
+      .vehicle:hover & > a {
+        text-decoration: underline;
+        text-decoration-color: var(--control);
+        text-underline-offset: 0.25em;
+      }
+    }
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .mileage {
+    font-size: 1.25rem;
+    font-weight: 650;
+    font-stretch: var(--stretch-figure);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .noMileage {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    text-align: end;
+  }
+
+  .next {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    > b {
+      display: block;
+      color: var(--ink);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    &[data-overdue] > b {
+      color: var(--on-danger-soft);
+    }
+  }
+
+  .menu {
+    position: relative;
+  }
+
+  @container (width < 40rem) {
+    .vehicles {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1rem;
+    }
+
+    .vehicle {
+      row-gap: 0.75rem;
+    }
+
+    .menu {
+      grid-row: 1;
+      grid-column: 2;
+      align-self: start;
+      justify-self: end;
+      margin-block-start: -0.5rem;
+      margin-inline-end: -0.625rem;
+    }
+
+    .next {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .mileage,
+    .noMileage {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: start;
+    }
+
+    .mileage {
+      font-size: 1.0625rem;
+    }
+  }
+}

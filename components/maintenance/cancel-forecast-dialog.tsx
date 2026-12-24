@@ -19,8 +19,7 @@ export function CancelForecastDialog({ forecastName, open, onOpenChange, onConfi
       title="Cancelar previsión"
       description={
         <>
-          La previsión <span className="font-semibold">{forecastName}</span> dejará de aparecer en tus avisos. No se
-          puede recuperar.
+          La previsión <strong>{forecastName}</strong> dejará de aparecer en tus avisos. No se puede recuperar.
         </>
       }
     >

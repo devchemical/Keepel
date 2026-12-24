@@ -13,7 +13,7 @@ test("a user can sign in with a password and continue to a protected route", asy
 
   await expect(page).toHaveURL(/\/vehicles$/)
   await expect(page.getByRole("button", { name: "Cuenta de Ada" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Mis Vehículos" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Vehículos" })).toBeVisible()
 })
 
 test("invalid password credentials show stable user-facing feedback", async ({ page }) => {

@@ -389,25 +389,25 @@ Keepel/
 │   ├── privacy/                     # Consentimiento y preferencias de privacidad
 │   ├── auth/                        # Componentes de autenticación
 │   ├── dashboard/                   # Componentes del dashboard
-│   │   ├── Dashboard.tsx            # Dashboard principal
-│   │   ├── dashboard-stats.tsx      # Estadísticas generales
-│   │   ├── recent-activity.tsx      # Actividad reciente
-│   │   ├── upcoming-maintenance.tsx # Próximos mantenimientos
-│   │   └── vehicle-overview.tsx     # Vista general de vehículos
+│   │   ├── dashboard.tsx            # Página de inicio con sesión
+│   │   ├── vehicle-timelines.tsx    # Línea de tiempo de cada vehículo
+│   │   └── monthly-spending.tsx     # Gasto por meses
 │   ├── home/                        # Landing page components
-│   ├── layout/                      # Header, Layout
+│   ├── layout/                      # Estructura: barra, vistas, Header público
 │   ├── maintenance/                 # Componentes de mantenimiento
 │   │   ├── add-maintenance.tsx           # Diálogo único para añadir mantenimiento
 │   │   ├── edit-maintenance-dialog.tsx   # Editar mantenimiento
 │   │   ├── delete-maintenance-dialog.tsx # Eliminar mantenimiento
-│   │   └── maintenance-list.tsx          # Lista de mantenimientos
-│   ├── skeletons/                   # Loading skeletons
+│   │   ├── forecast-list.tsx             # Previsiones pendientes
+│   │   ├── maintenance-log.tsx           # Filas de mantenimientos por años
+│   │   └── vehicle-history-screen.tsx    # Página de un vehículo
 │   ├── ui/                          # Componentes del sistema de diseño
 │   └── vehicles/                    # Componentes de vehículos
-│       ├── add-vehicle-dialog.tsx   # Diálogo agregar vehículo
+│       ├── add-vehicle-dialog.tsx   # Diálogo añadir vehículo
 │       ├── edit-vehicle-dialog.tsx  # Diálogo editar vehículo
 │       ├── delete-vehicle-dialog.tsx# Diálogo eliminar vehículo
-│       └── vehicles-list.tsx        # Lista de vehículos
+│       ├── mileage-dialog.tsx       # Diálogo actualizar kilómetros
+│       └── vehicles-screen.tsx      # Página de vehículos
 ├── 📁 contexts/                     # React Contexts
 │   ├── AppProviders.tsx             # Root provider tree
 │   ├── AuthProjectionContext.tsx    # Proyección de auth desde el servidor
@@ -511,7 +511,7 @@ graph TD
 
 | Función                | Descripción                           | Estado |
 | ---------------------- | ------------------------------------- | ------ |
-| **Agregar Vehículo**   | Registro completo con todos los datos | ✅     |
+| **Añadir vehículo**    | Registro completo con todos los datos | ✅     |
 | **Editar Información** | Actualización de datos existentes     | ✅     |
 | **Eliminar Vehículo**  | Borrado seguro con confirmación       | ✅     |
 | **Vista de Lista**     | Listado con información resumida      | ✅     |
@@ -716,15 +716,15 @@ La política pública está disponible en [`/privacidad`](https://keepel.chemica
 <details>
 <summary><strong>2. 🚗 Gestionar Vehículos</strong></summary>
 
-1. **Agregar primer vehículo:**
-   - Desde el dashboard, click "Agregar Vehículo"
+1. **Añadir el primer vehículo:**
+   - Desde el inicio, pulsa «Añadir vehículo»
    - Completa información básica (marca, modelo, año)
    - Agrega datos opcionales (placa, VIN, color)
    - Guarda y verifica en la lista
 
 2. **Editar vehículo:**
    - Ve a la lista de vehículos
-   - Click en el botón de editar
+   - Abre el menú de acciones del vehículo y elige «Editar»
    - Modifica la información necesaria
    - Confirma los cambios
 

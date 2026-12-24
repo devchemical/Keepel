@@ -3,15 +3,16 @@
 
 # Scheduled service reminders
 
-`lib/data/scheduled-services.ts` owns the reminder rule. Dashboard computes one selection and
-passes its length to the counter and its classified rows to the list. The caller supplies the
+`lib/data/scheduled-services.ts` owns the reminder rule. Dashboard computes one selection for
+its headline, its list and the timelines. `lib/data/forecast-messages.ts` turns a classified row into copy. The caller supplies the
 browser's local calendar day; scheduled dates are never interpreted as instants.
 
 - Pending forecasts are overdue when their date is before today OR current vehicle mileage
   reaches their threshold. Zero is a real threshold; unknown mileage cannot reach it.
 - Today is pending today unless mileage already makes it overdue.
 - Future dates through day 30 are included. Later dates and unreached mileage-only criteria
-  have no estimated due day and stay outside this reminder window.
+  have no estimated due day and stay outside this reminder window. The dashboard lists them under
+  "Más adelante"; the page of a vehicle lists all of its pending forecasts together.
 - Completed and cancelled forecasts never enter the selection. The batch dialog's forecast
   picker still offers all pending forecasts for its vehicle, including those outside the window.
 
@@ -30,8 +31,8 @@ unticked. With several jobs the user can say which one completes it, starting fr
 same type; the existing command maps that UI row to its normalized batch index. Only `create_maintenance_batch` commits completion, history, mileage,
 and receipt together. Service type never implies a link. Uncertain batch outcomes retain the
 existing lookup/replay behavior; see [maintenance-batch.md](maintenance-batch.md).
-The receipt's vehicle identity is included in immediate history projections so dashboard Recent
-Activity can render safely before the joined refresh finishes.
+The receipt's vehicle identity is included in immediate history projections so the latest maintenance
+of the dashboard can render safely before the joined refresh finishes.
 
 Canonical script010 adds `scheduled_services_requires_criterion` at the exposed table boundary:
 `scheduled_date IS NOT NULL OR scheduled_mileage IS NOT NULL`. It is transactional and replayable,
@@ -56,6 +57,6 @@ bun run test:e2e tests/e2e/scheduled-services.spec.ts tests/e2e/maintenance-batc
 
 Real API coverage checks zero/NULL, criteria validation, pending-row ownership/affected counts,
 current joined mileage, explicit batch linkage and resolved forecast removal. Controlled browser
-journeys cover create/edit/cancel, retained invalid input, matching counter/list, inclusive date
+journeys cover create/edit/cancel, retained invalid input, matching headline/list, inclusive date
 horizon, reached mileage, completion without type inference, no stale reminders after reload,
 and entered history days in America/Los_Angeles and Pacific/Kiritimati.

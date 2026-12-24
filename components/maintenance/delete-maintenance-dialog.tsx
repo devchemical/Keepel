@@ -54,20 +54,15 @@ export function DeleteMaintenanceDialog({ record, open, onOpenChange }: DeleteMa
       open={editor.open}
       onOpenChange={editor.setOpen}
       size="small"
-      title="Eliminar Registro de Mantenimiento"
+      title="Eliminar mantenimiento"
       description={
         <>
-          ¿Estás seguro de que deseas eliminar el registro de{" "}
-          <span className="font-semibold">{maintenanceTypeLabel(record.type)}</span> del{" "}
-          {formatDate(record.service_date)}?
+          Vas a eliminar <strong>{maintenanceTypeLabel(record.type)}</strong>, del {formatDate(record.service_date)}.
         </>
       }
       data-editor-state={editor.state.status}
     >
-      <Notice tone="danger">
-        <strong>Advertencia:</strong> Esta acción eliminará permanentemente este registro de mantenimiento. Esta acción
-        no se puede deshacer.
-      </Notice>
+      <Notice tone="danger">No se puede deshacer.</Notice>
 
       {forecastWarning && (
         <Notice role="note" tone="warn">
@@ -83,7 +78,7 @@ export function DeleteMaintenanceDialog({ record, open, onOpenChange }: DeleteMa
           Cancelar
         </Button>
         <Button onClick={handleDelete} disabled={editor.frozen} pending={editor.submitting} variant="danger">
-          {editor.submitting ? "Eliminando..." : "Eliminar Registro"}
+          {editor.submitting ? "Eliminando…" : "Eliminar mantenimiento"}
         </Button>
       </DialogActions>
     </Dialog>

@@ -24,7 +24,7 @@ test("authenticated visitors are redirected away from guest-only routes", async 
   await page.goto("/auth/login?redirect=%2Fvehicles")
 
   await expect(page).toHaveURL(/\/vehicles$/)
-  await expect(page.getByRole("heading", { name: "Mis Vehículos" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Vehículos" })).toBeVisible()
 })
 
 test("guest-only redirects reject external destinations", async ({ page }) => {
@@ -33,7 +33,7 @@ test("guest-only redirects reject external destinations", async ({ page }) => {
   await page.goto("/auth/login?redirect=https%3A%2F%2Fevil.example%2Fphish")
 
   await expect(page).toHaveURL("http://localhost:3100/")
-  await expect(page.getByRole("heading", { name: "Panel de Control" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Añade tu primer vehículo" })).toBeVisible()
 })
 
 test("an expired session returns the user to login with a safe return path", async ({ page, context }) => {

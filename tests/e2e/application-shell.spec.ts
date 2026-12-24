@@ -47,7 +47,7 @@ test("the shell persists across private views and Privacy", async ({ page }) => 
   await loginWithPassword(page)
   await rejectAnalytics(page)
 
-  await expect(page.getByRole("heading", { name: "Panel de Control" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Sin previsiones" })).toBeVisible()
   await expect(shellNavigation(page).getByRole("link", { name: "Inicio" })).toHaveAttribute("aria-current", "page")
   await expect(page.getByRole("main")).toHaveCount(1)
   await expect(page.getByRole("contentinfo")).toHaveCount(0)
@@ -58,14 +58,14 @@ test("the shell persists across private views and Privacy", async ({ page }) => 
 
   await shellNavigation(page).getByRole("link", { name: "Vehículos" }).click()
   await expect(page).toHaveURL(/\/vehicles$/)
-  await expect(page.getByRole("heading", { name: "Mis Vehículos" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Vehículos" })).toBeVisible()
   await expect(shellNavigation(page).getByRole("link", { name: "Vehículos" })).toHaveAttribute("aria-current", "page")
   await expect(shellNavigation(page).getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current")
   await expect(sameShell).toBeVisible()
 
-  await page.getByRole("link", { name: "Ver Mantenimientos" }).click()
+  await page.getByRole("link", { name: "Synthetic Maintenance" }).click()
   await expect(page).toHaveURL(historyPath)
-  await expect(page.getByRole("heading", { name: "Historial de Mantenimiento" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Synthetic Maintenance" })).toBeVisible()
   await expect(shellNavigation(page).getByRole("link", { name: "Vehículos" })).toHaveAttribute("aria-current", "page")
 
   await (await openAccountMenu(page)).getByRole("menuitem", { name: "Privacidad" }).click()
@@ -84,7 +84,7 @@ test("the shell persists across private views and Privacy", async ({ page }) => 
   // The top bar stays while the page scrolls.
   expect((await page.getByRole("banner").boundingBox())?.y).toBe(0)
   await shellNavigation(page).getByRole("link", { name: "Inicio" }).click()
-  await expect(page.getByRole("heading", { name: "Panel de Control" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Sin previsiones" })).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
@@ -178,7 +178,7 @@ test.describe("phone width with touch", () => {
     const banner = page.getByRole("region", { name: "Preferencias de privacidad" })
     expect(await bottom(banner)).toBeLessThanOrEqual(await bar())
     await shellNavigation(page).getByRole("link", { name: "Inicio" }).tap()
-    await expect(page.getByRole("heading", { name: "Panel de Control" })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: "Sin previsiones" })).toBeVisible()
     await page.getByRole("button", { name: "Rechazar analítica" }).tap()
 
     await floatingAdd(page).tap()

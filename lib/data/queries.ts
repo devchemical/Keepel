@@ -1,5 +1,6 @@
 import type { Database, Tables } from "@/lib/db/database.types"
 import type { DataApi } from "./data-api-client"
+import type { ActivityDay, MaintenanceSummary } from "./maintenance-activity"
 
 export const HISTORY_PAGE_SIZE = 25
 export type HistoryCursor = { service_date: string; id: string }
@@ -10,12 +11,13 @@ export type MaintenanceTotals = Database["public"]["Functions"]["maintenance_tot
 /** One history page in lexicographic descending (service_date, id) order: dates alone would skip ties. */
 export async function readMaintenanceHistory(
   api: DataApi,
-  vehicleId?: string,
+  { vehicleId, type }: { vehicleId?: string; type?: string | null } = {},
   cursor?: HistoryCursor,
   limit = HISTORY_PAGE_SIZE
 ): Promise<Tables<"maintenance_records">[]> {
   const result = await api.call("history", {
     ...(vehicleId ? { vehicleId } : {}),
+    ...(type ? { type } : {}),
     ...(cursor ? { cursor: { service_date: cursor.service_date, id: cursor.id } } : {}),
     limit,
   })
@@ -23,10 +25,11 @@ export async function readMaintenanceHistory(
   return result.data as Tables<"maintenance_records">[]
 }
 
-export async function readMaintenanceTotals(api: DataApi, vehicleId?: string): Promise<MaintenanceTotals> {
-  const result = await api.call("maintenance_totals", vehicleId ? { p_vehicle_id: vehicleId } : {})
-  if (result.error || !result.data) throw new Error("No se pudieron cargar los totales")
-  return result.data as MaintenanceTotals
+/** What the whole history of a vehicle adds up to, by year and type. */
+export async function readMaintenanceSummary(api: DataApi, vehicleId: string): Promise<MaintenanceSummary> {
+  const result = await api.call("maintenance_summary", { vehicleId })
+  if (result.error || !Array.isArray(result.data)) throw new Error("No se pudieron cargar los totales")
+  return result.data as MaintenanceSummary
 }
 
 /** A forecast completed by a maintenance record; deleting the record returns it to pending. */
@@ -50,6 +53,7 @@ interface DataSnapshot {
   maintenanceRecords: Tables<"maintenance_records">[]
   scheduledServices: Tables<"scheduled_services">[]
   totals: MaintenanceTotals
+  activity: ActivityDay[]
 }
 
 function isSnapshot(value: unknown): value is DataSnapshot {
@@ -59,12 +63,13 @@ function isSnapshot(value: unknown): value is DataSnapshot {
     Array.isArray(snapshot.vehicles) &&
     Array.isArray(snapshot.maintenanceRecords) &&
     Array.isArray(snapshot.scheduledServices) &&
+    Array.isArray(snapshot.activity) &&
     typeof snapshot.totals === "object" &&
     snapshot.totals !== null
   )
 }
 
-/** Complete vehicle and pending-forecast collections, the five latest records and account totals. */
+/** Complete vehicle and pending-forecast collections, the five latest records, account totals and recent activity. */
 export async function readDataSnapshot(api: DataApi): Promise<DataSnapshot> {
   const result = await api.call("snapshot", {})
   if (result.error || !isSnapshot(result.data)) throw new Error("No se pudieron cargar los datos")

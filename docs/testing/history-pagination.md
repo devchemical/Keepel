@@ -16,8 +16,15 @@ unchanged. Vehicle identity and odometer remain derived from the current owned v
 - History displays 25 records, reading 26 to detect a next page. Previous navigation reuses the
   last successful cursor stack; a failed request never moves the displayed page. Retry repeats
   the requested destination. No history record collection is loaded into the dashboard snapshot.
+- `history` takes an optional maintenance type. The cursor stack belongs to one vehicle and type: another
+  type starts at its first page, and the page on screen, with its type, stays until the new one arrives or
+  when it fails.
 - The dashboard recent list reads only five records. It never supplies a count or cost total.
-- `maintenance_totals(p_vehicle_id uuid DEFAULT NULL)` independently returns one row with
+- `maintenance_summary` returns count and cost of one vehicle for each year and type. Every total of its
+  history (whole, by year, by type) adds up those rows, so a year split between pages shows its real total.
+- `activity`, in the snapshot, holds the cost of each vehicle and day with maintenance in the last 14 months.
+  The spending by month and the timelines of the dashboard come from it, never from the recent list.
+- `maintenance_totals(p_vehicle_id uuid DEFAULT NULL)` gives the account totals of the snapshot. It independently returns one row with
   `record_count` and `total_cost` over all records visible to `auth.uid()`. Optional vehicle scope
   narrows that account. Count includes null-cost records; sum treats null as zero. An empty or
   inaccessible vehicle returns zero, without revealing another account. The function is stable,

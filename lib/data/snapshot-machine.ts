@@ -36,9 +36,11 @@
 // | ---------------- | ---------------- | ------------------------------------------------------ |
 // | any              | SELECT vehicle   | loading page 1 (ignored if already requested)          |
 // | any              | SELECT none      | none (ignored if already none)                         |
+// | loading          | FILTER type      | loading page 1 of that type                            |
+// | ready            | FILTER type      | ready, requested = page 1 of that type (if another)    |
 // | ready            | PAGE next        | ready, requested = committed + last record (if hasNext) |
 // | ready            | PAGE previous    | ready, requested = committed - last (if page > 1)      |
-// | loading, ready   | INVALIDATE       | loading page 1 of the same vehicle                     |
+// | loading, ready   | INVALIDATE       | loading page 1 of the same vehicle and type            |
 // | any              | LOADED request   | ready with the requested page, or none                 |
 //
 // The history is published atomically with the snapshot: the owner dispatches LOADED only for a
@@ -128,6 +130,8 @@ export function isCurrent(scope: RequestToken, token: RequestToken): boolean {
 export type HistoryCursors = (HistoryCursor | undefined)[]
 export interface HistoryRequest {
   vehicleId: string
+  /** Only this type of maintenance; `null` is all of them. */
+  type: string | null
   cursors: HistoryCursors
 }
 export interface HistoryPage<TRecord, TTotals> {
@@ -138,14 +142,15 @@ export interface HistoryPage<TRecord, TTotals> {
 
 export type HistoryState<TRecord extends HistoryCursor, TTotals> =
   | { status: "none" }
-  | { status: "loading"; vehicleId: string; cursors: HistoryCursors }
+  | { status: "loading"; vehicleId: string; type: string | null; cursors: HistoryCursors }
   | {
       status: "ready"
       vehicleId: string
-      /** Cursors of the visible page. */
+      /** Type and cursors of the visible page. */
+      type: string | null
       cursors: HistoryCursors
-      /** Cursors the next load requests; differs from `cursors` while paging. */
-      requested: HistoryCursors
+      /** What the next load requests; differs from the visible page while paging or filtering. */
+      requested: Pick<HistoryRequest, "type" | "cursors">
       page: number
       hasNext: boolean
       records: TRecord[]
@@ -154,6 +159,7 @@ export type HistoryState<TRecord extends HistoryCursor, TTotals> =
 
 export type HistoryEvent<TRecord, TTotals> =
   | { type: "SELECT"; vehicleId?: string }
+  | { type: "FILTER"; maintenanceType: string | null }
   | { type: "PAGE"; direction: "next" | "previous" }
   | { type: "INVALIDATE" }
   | { type: "LOADED"; request: HistoryRequest | null; result: HistoryPage<TRecord, TTotals> | null }
@@ -165,9 +171,9 @@ export function historyRequest<TRecord extends HistoryCursor, TTotals>(
     case "none":
       return null
     case "loading":
-      return { vehicleId: state.vehicleId, cursors: state.cursors }
+      return { vehicleId: state.vehicleId, type: state.type, cursors: state.cursors }
     case "ready":
-      return { vehicleId: state.vehicleId, cursors: state.requested }
+      return { vehicleId: state.vehicleId, ...state.requested }
     default:
       return state satisfies never
   }
@@ -181,29 +187,45 @@ export function transitionHistory<TRecord extends HistoryCursor, TTotals>(
     case "SELECT":
       if (historyRequest(state)?.vehicleId === event.vehicleId) return state
       return event.vehicleId
-        ? { status: "loading", vehicleId: event.vehicleId, cursors: [undefined] }
+        ? { status: "loading", vehicleId: event.vehicleId, type: null, cursors: [undefined] }
         : { status: "none" }
+    case "FILTER": {
+      if (state.status === "none") return state
+      // A type that is requested but not on screen may have failed to load: choosing it again retries.
+      if (historyRequest(state)?.type === event.maintenanceType && state.type === event.maintenanceType) return state
+      const requested = { type: event.maintenanceType, cursors: [undefined] }
+      // The visible page stays until the filtered one arrives.
+      return state.status === "ready" ? { ...state, requested } : { ...state, ...requested }
+    }
     case "PAGE": {
       if (state.status !== "ready") return state
-      const requested = state.cursors.slice(0, state.page)
+      const cursors = state.cursors.slice(0, state.page)
       if (event.direction === "next") {
         if (!state.hasNext) return state
-        requested.push(state.records.at(-1))
+        cursors.push(state.records.at(-1))
       } else {
         if (state.page <= 1) return state
-        requested.pop()
+        cursors.pop()
       }
-      return { ...state, requested }
+      return { ...state, requested: { type: state.type, cursors } }
     }
     case "INVALIDATE":
-      return state.status === "none" ? state : { status: "loading", vehicleId: state.vehicleId, cursors: [undefined] }
+      return state.status === "none"
+        ? state
+        : {
+            status: "loading",
+            vehicleId: state.vehicleId,
+            type: historyRequest(state)?.type ?? null,
+            cursors: [undefined],
+          }
     case "LOADED":
       if (!event.request || !event.result) return { status: "none" }
       return {
         status: "ready",
         vehicleId: event.request.vehicleId,
+        type: event.request.type,
         cursors: event.request.cursors,
-        requested: event.request.cursors,
+        requested: { type: event.request.type, cursors: event.request.cursors },
         page: event.request.cursors.length,
         ...event.result,
       }

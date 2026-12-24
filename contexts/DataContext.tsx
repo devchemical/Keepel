@@ -7,7 +7,7 @@ import { readPendingCommands, writePendingCommands, freezePendingCommand } from 
 import {
   readDataSnapshot,
   readMaintenanceHistory,
-  readMaintenanceTotals,
+  readMaintenanceSummary,
   readCompletedForecast,
   HISTORY_PAGE_SIZE,
   type CompletedForecast,
@@ -25,6 +25,7 @@ import {
   type SnapshotState,
   type SnapshotStatus,
 } from "@/lib/data/snapshot-machine"
+import type { ActivityDay, MaintenanceSummary } from "@/lib/data/maintenance-activity"
 import { snapshotLoadError } from "@/lib/data/snapshot-messages"
 import { useAuthProjection } from "./AuthProjectionContext"
 import { useDataApi } from "./DataApiContext"
@@ -84,8 +85,8 @@ export type ScheduledService = Omit<
 
 export type PendingDataOperation = PendingOperation
 
-type MaintenanceHistoryState = HistoryState<MaintenanceRecord, MaintenanceTotals>
-type MaintenanceHistoryEvent = HistoryEvent<MaintenanceRecord, MaintenanceTotals>
+type MaintenanceHistoryState = HistoryState<MaintenanceRecord, MaintenanceSummary>
+type MaintenanceHistoryEvent = HistoryEvent<MaintenanceRecord, MaintenanceSummary>
 
 /** Fields that belong to the account whose data the provider currently holds. */
 type OwnedData = Pick<
@@ -93,6 +94,7 @@ type OwnedData = Pick<
   | "snapshot"
   | "history"
   | "totals"
+  | "activity"
   | "journal"
   | "pendingOperations"
   | "rejectedOperations"
@@ -103,14 +105,21 @@ type OwnedData = Pick<
 
 interface DataContextType {
   totals: MaintenanceTotals | null
+  /** Days with maintenance over the last months. As old as the last load: `totals` is `null` while it is outdated. */
+  activity: ActivityDay[]
   history: {
     vehicleId: string
+    /** Type the records are limited to, and the one being asked for. */
+    type: string | null
+    requestedType: string | null
     records: MaintenanceRecord[]
-    totals: MaintenanceTotals
+    /** Of the whole history, whatever the type and the page. */
+    summary: MaintenanceSummary
     page: number
     hasNext: boolean
   } | null
   selectHistory: (vehicleId?: string) => void
+  filterHistory: (type: string | null) => void
   changeHistoryPage: (direction: "next" | "previous") => void
   journal: JournalHealth
   /** Derived: the journal is not healthy. */
@@ -172,6 +181,7 @@ export function DataProvider({ children }: DataProviderProps) {
   const authState = useAuthProjection()
   const userId = authState.status === AUTH_STATE_STATUS.AUTHENTICATED ? authState.user.id : null
   const [totals, setTotals] = useState<MaintenanceTotals | null>(null)
+  const [activity, setActivity] = useState<ActivityDay[]>([])
   const [history, setHistory] = useState<MaintenanceHistoryState>({ status: "none" })
   // Mirrors `history` synchronously so a load reads the latest request when it starts.
   const historyRef = React.useRef<MaintenanceHistoryState>(history)
@@ -217,11 +227,11 @@ export function DataProvider({ children }: DataProviderProps) {
             ? Promise.all([
                 readMaintenanceHistory(
                   dataApi,
-                  requestedHistory.vehicleId,
+                  requestedHistory,
                   requestedHistory.cursors.at(-1),
                   HISTORY_PAGE_SIZE + 1
                 ),
-                readMaintenanceTotals(dataApi, requestedHistory.vehicleId),
+                readMaintenanceSummary(dataApi, requestedHistory.vehicleId),
               ])
             : null,
         ])
@@ -231,6 +241,7 @@ export function DataProvider({ children }: DataProviderProps) {
           return
         }
         setTotals(snapshot.totals)
+        setActivity(snapshot.activity)
         const historyRows = historyResult?.[0] ?? []
         updateHistory({
           type: "LOADED",
@@ -260,6 +271,14 @@ export function DataProvider({ children }: DataProviderProps) {
     (vehicleId?: string) => {
       const current = historyRef.current
       if (updateHistory({ type: "SELECT", vehicleId }) === current) return
+      if (userId) void loadAllForUser(userId)
+    },
+    [userId, loadAllForUser, updateHistory]
+  )
+  const filterHistory = useCallback(
+    (maintenanceType: string | null) => {
+      const current = historyRef.current
+      if (updateHistory({ type: "FILTER", maintenanceType }) === current) return
       if (userId) void loadAllForUser(userId)
     },
     [userId, loadAllForUser, updateHistory]
@@ -638,6 +657,7 @@ export function DataProvider({ children }: DataProviderProps) {
     setRejectedOperations([])
     recordJournal(restore)
     setTotals(null)
+    setActivity([])
     updateHistory({ type: "INVALIDATE" })
     setVehicles([])
     setMaintenanceRecords([])
@@ -687,13 +707,16 @@ export function DataProvider({ children }: DataProviderProps) {
           history.status === "ready"
             ? {
                 vehicleId: history.vehicleId,
+                type: history.type,
+                requestedType: history.requested.type,
                 records: history.records,
-                totals: history.totals,
+                summary: history.totals,
                 page: history.page,
                 hasNext: history.hasNext,
               }
             : null,
         totals,
+        activity,
         journal,
         pendingOperations,
         rejectedOperations,
@@ -705,6 +728,7 @@ export function DataProvider({ children }: DataProviderProps) {
         snapshot: userId ? { status: "pending", isFetching } : { status: "signedOut" },
         history: null,
         totals: null,
+        activity: [],
         journal: "healthy",
         pendingOperations: [],
         rejectedOperations: [],
@@ -717,6 +741,7 @@ export function DataProvider({ children }: DataProviderProps) {
   const value: DataContextType = {
     ...ownedData,
     selectHistory,
+    filterHistory,
     changeHistoryPage,
     operationStorageError: ownedData.journal !== "healthy",
     reconcileDataOperation,

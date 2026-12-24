@@ -10,6 +10,7 @@ import { usePrivacyConsent } from "@/components/privacy/consent-provider"
 import { Button } from "@/components/ui/button"
 import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
 import { Logo } from "@/components/ui/logo"
+import { PageFailure } from "@/components/ui/message"
 import { Menu, MenuChoice, MenuItem, MenuLabel, MenuLink, MenuSeparator } from "@/components/ui/menu"
 import { useAuthProjection } from "@/contexts"
 import { AUTH_STATE_STATUS, type CurrentUser } from "@/lib/auth/contracts"
@@ -107,7 +108,7 @@ function FloatingBar() {
   return (
     <div className={styles.floatingBar}>
       <NavigationLinks className={styles.floatingLinks} />
-      <button type="button" aria-haspopup="dialog" onClick={addMaintenance} className={styles.add}>
+      <button type="button" aria-haspopup="dialog" onClick={() => addMaintenance()} className={styles.add}>
         <Plus aria-hidden="true" />
         <span className="sr-only">Añadir mantenimiento</span>
       </button>
@@ -161,13 +162,12 @@ export function AuthenticatedApplicationBoundary({ children }: { children: React
       <ContextErrorBoundary
         key={pathname}
         fallback={
-          <section className={styles.failure} role="alert">
-            <h1>No se pudo cargar esta vista</h1>
-            <p>La navegación sigue disponible. Recarga la página para volver a intentarlo.</p>
-            <Button type="button" onClick={() => window.location.reload()}>
-              Recargar página
-            </Button>
-          </section>
+          <PageFailure
+            title="No se pudo cargar esta vista"
+            action={<Button onClick={() => window.location.reload()}>Recargar página</Button>}
+          >
+            La navegación sigue disponible. Recarga la página para volver a intentarlo.
+          </PageFailure>
         }
       >
         {children}

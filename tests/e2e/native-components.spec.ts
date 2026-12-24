@@ -4,7 +4,7 @@ import { resetControlledServices } from "./support/controlled-services-config"
 import { routeDataOperation } from "./support/data-api-routes"
 
 const actions = (page: Page) => page.getByRole("button", { name: "Acciones de Synthetic Maintenance" })
-const editor = (page: Page) => page.getByRole("dialog", { name: "Editar Vehículo" })
+const editor = (page: Page) => page.getByRole("dialog", { name: "Editar vehículo" })
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true })
 
 async function openVehicles(page: Page) {
@@ -41,8 +41,10 @@ test("a menu is operated with the keyboard and returns focus to its button", asy
   await expect(item(page, "Editar")).toBeFocused()
   await page.keyboard.press("ArrowUp")
   await expect(item(page, "Eliminar")).toBeFocused()
-  await page.keyboard.press("v")
-  await expect(item(page, "Ver Mantenimientos")).toBeFocused()
+  await page.keyboard.press("e")
+  await expect(item(page, "Editar")).toBeFocused()
+  await page.keyboard.press("End")
+  await expect(item(page, "Eliminar")).toBeFocused()
   await page.keyboard.press("Home")
   await expect(item(page, "Editar")).toBeFocused()
   await page.keyboard.press("Escape")
@@ -72,7 +74,7 @@ test("pressing outside closes a dialog, but dragging a selection out of it does 
   await openVehicles(page)
   await actions(page).click()
   await item(page, "Editar").click()
-  const field = await editor(page).getByLabel("Marca *").boundingBox()
+  const field = await editor(page).getByLabel("Marca").boundingBox()
   if (!field) throw new Error("The field must be visible")
   await page.mouse.move(field.x + 20, field.y + 10)
   await page.mouse.down()
@@ -93,7 +95,7 @@ test("insisting with Escape does not lose a dialog whose write is in flight", as
   await openVehicles(page)
   await actions(page).click()
   await item(page, "Editar").click()
-  await editor(page).getByRole("button", { name: "Actualizar Vehículo" }).click()
+  await editor(page).getByRole("button", { name: "Guardar cambios" }).click()
   // Browsers let a second Escape close a dialog without asking the page.
   for (let press = 0; press < 3; press++) await page.keyboard.press("Escape")
   await expect(editor(page)).toBeVisible()

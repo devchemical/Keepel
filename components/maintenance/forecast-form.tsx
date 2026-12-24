@@ -60,6 +60,51 @@ export function useNewForecast({ vehicleId: chosenVehicleId, open, onOpenChange,
   }
 }
 
+export type ForecastDraft = typeof EMPTY_DRAFT
+
+interface ForecastFieldsProps {
+  draft: ForecastDraft
+  onChange(values: Partial<ForecastDraft>): void
+}
+
+/** What is asked of a forecast, whether new or being edited. */
+export function ForecastFields({ draft, onChange }: ForecastFieldsProps) {
+  return (
+    <>
+      <Field label="Qué toca hacer">
+        <Select value={draft.type} onValueChange={(type) => onChange({ type })} placeholder="Elige el trabajo">
+          <MaintenanceTypeOptions />
+        </Select>
+      </Field>
+      <div className={styles.due}>
+        <FieldRow compact>
+          <Field label="Fecha">
+            <Input
+              type="date"
+              value={draft.scheduled_date}
+              onChange={(event) => onChange({ scheduled_date: event.target.value })}
+            />
+          </Field>
+          <Field label="Kilómetros">
+            <Input
+              type="number"
+              value={draft.scheduled_mileage}
+              onChange={(event) => onChange({ scheduled_mileage: event.target.value })}
+            />
+          </Field>
+        </FieldRow>
+        <p className={styles.dueHint}>Rellena al menos uno de los dos. Vence con lo que llegue antes.</p>
+      </div>
+      <Field label="Detalle" hint="Opcional. Dará nombre a la previsión.">
+        <Input value={draft.description} onChange={(event) => onChange({ description: event.target.value })} />
+      </Field>
+      <Field label="Notas" hint={NOTES_PRIVACY_HINT}>
+        <Textarea rows={2} value={draft.notes} onChange={(event) => onChange({ notes: event.target.value })} />
+      </Field>
+    </>
+  )
+}
+
 export function ForecastForm({ form }: { form: ReturnType<typeof useNewForecast> }) {
   const { editor, draft, change, locked } = form
 
@@ -72,36 +117,7 @@ export function ForecastForm({ form }: { form: ReturnType<typeof useNewForecast>
     <form onSubmit={submit} data-editor-state={editor.state.status}>
       <OperationRecovery ownedOperationId={editor.ownedOperationId} />
       <FieldGroup disabled={locked}>
-        <Field label="Qué toca hacer">
-          <Select value={draft.type} onValueChange={(type) => change({ type })} placeholder="Elige el trabajo">
-            <MaintenanceTypeOptions />
-          </Select>
-        </Field>
-        <div className={styles.due}>
-          <FieldRow compact>
-            <Field label="Fecha">
-              <Input
-                type="date"
-                value={draft.scheduled_date}
-                onChange={(event) => change({ scheduled_date: event.target.value })}
-              />
-            </Field>
-            <Field label="Kilómetros">
-              <Input
-                type="number"
-                value={draft.scheduled_mileage}
-                onChange={(event) => change({ scheduled_mileage: event.target.value })}
-              />
-            </Field>
-          </FieldRow>
-          <p className={styles.dueHint}>Rellena al menos uno de los dos. Vence con lo que llegue antes.</p>
-        </div>
-        <Field label="Detalle" hint="Opcional. Dará nombre a la previsión.">
-          <Input value={draft.description} onChange={(event) => change({ description: event.target.value })} />
-        </Field>
-        <Field label="Notas" hint={NOTES_PRIVACY_HINT}>
-          <Textarea rows={2} value={draft.notes} onChange={(event) => change({ notes: event.target.value })} />
-        </Field>
+        <ForecastFields draft={draft} onChange={change} />
       </FieldGroup>
 
       {editor.error && <FormError>{editor.error}</FormError>}

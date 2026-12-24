@@ -1,7 +1,10 @@
 "use client"
+
 import { toast } from "sonner"
 import { useData } from "@/contexts"
 import { Button } from "@/components/ui/button"
+import { Notice } from "@/components/ui/notice"
+import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 import type { PendingCommand } from "@/lib/data/pending-operations"
 import {
   JOURNAL_RECOVERY_ALERT,
@@ -9,6 +12,8 @@ import {
   RECOVERY_STATUS_MESSAGES,
   replayRejectionToast,
 } from "@/lib/data/operation-messages"
+import { formatCurrency, formatDate, formatMileage } from "@/lib/formatters"
+import styles from "./data-recovery.module.css"
 
 type OperationRecoveryProps = {
   /**
@@ -33,74 +38,90 @@ export function OperationRecovery({ ownedOperationId = null }: OperationRecovery
   }
   return (
     <>
-      {operationStorageError && <p role="alert">{JOURNAL_RECOVERY_ALERT}</p>}
+      {operationStorageError && (
+        <Notice role="alert" tone="danger">
+          {JOURNAL_RECOVERY_ALERT}
+        </Notice>
+      )}
       {pendingOperations.map(({ command, status }) => (
-        <div
+        <Notice
           key={command.operationId}
-          className="my-2 space-y-2 rounded-md border p-3"
+          tone="warn"
+          className={styles.operation}
           data-operation-status={status}
           data-operation-id={command.operationId}
         >
           <p role="status">
             {OPERATION_LABELS[command.action]}: {RECOVERY_STATUS_MESSAGES[status]}
           </p>
-          <p className="text-muted-foreground text-xs">Referencia: {command.operationId}</p>
-          {command.action === "maintenance.batch" && (
-            <p className="text-sm">
-              Fecha: {command.batch.service_date} · {command.batch.services.length} servicio(s)
-            </p>
-          )}
-          {command.action === "maintenance.batch" && (
-            <details>
-              <summary>Datos de la operación original</summary>
-              <p>
-                Vehículo: {command.vehicleId} · Día de referencia: {command.today}
-              </p>
-              <p>
-                Kilometraje: {command.batch.mileage ?? "Sin informar"} · Notas: {command.batch.notes ?? "Sin informar"}
-              </p>
-              <p>
-                {command.batch.services
-                  .map(
-                    (row, index) =>
-                      `${index + 1}. ${row.type} · ${row.description ?? "Sin descripción"} · ${row.cost ?? "Sin costo"}`
-                  )
-                  .join("; ")}
-              </p>
-              {command.completion && (
-                <p>
-                  Previsión: {command.completion.scheduled_service_id} · Servicio #
-                  {command.completion.service_index + 1}
-                </p>
-              )}
-            </details>
-          )}
+          {command.action === "maintenance.batch" && <BatchDetails command={command} />}
+          <p className={styles.reference}>Referencia: {command.operationId}</p>
           {status !== "sending" && (
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={status === "checking"}
-              onClick={() =>
-                void (command.action === "maintenance.batch"
-                  ? reconcileMaintenanceBatch(command)
-                  : reconcileDataOperation(command.operationId))
-              }
-            >
-              Comprobar resultado
-            </Button>
+            <div className={styles.actions}>
+              <Button
+                variant="secondary"
+                disabled={status === "checking"}
+                onClick={() =>
+                  void (command.action === "maintenance.batch"
+                    ? reconcileMaintenanceBatch(command)
+                    : reconcileDataOperation(command.operationId))
+                }
+              >
+                Comprobar resultado
+              </Button>
+              <Button variant="secondary" disabled={status === "checking"} onClick={() => void replay(command)}>
+                Reintentar misma operación
+              </Button>
+            </div>
           )}
-          {status !== "sending" && (
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={status === "checking"}
-              onClick={() => void replay(command)}
-            >
-              Reintentar misma operación
-            </Button>
-          )}
-        </div>
+        </Notice>
       ))}
     </>
+  )
+}
+
+/** What was sent, in the person's words, to recognise it before checking it or sending it again. */
+function BatchDetails({ command }: { command: Extract<PendingCommand, { action: "maintenance.batch" }> }) {
+  const { vehicles } = useData()
+  const vehicle = vehicles.find(({ id }) => id === command.vehicleId)
+  const { service_date, mileage, notes, services } = command.batch
+  return (
+    <details className={styles.details}>
+      <summary>Qué se envió</summary>
+      <dl>
+        {vehicle && (
+          <>
+            <dt>Vehículo</dt>
+            <dd>
+              {vehicle.make} {vehicle.model}
+            </dd>
+          </>
+        )}
+        <dt>Fecha</dt>
+        <dd>{formatDate(service_date)}</dd>
+        <dt>{services.length === 1 ? "Trabajo" : "Trabajos"}</dt>
+        <dd>
+          {services
+            .map(({ type, description, cost }) =>
+              [maintenanceTypeLabel(type), description, cost !== null && formatCurrency(cost)]
+                .filter(Boolean)
+                .join(", ")
+            )
+            .join("; ")}
+        </dd>
+        {mileage !== null && (
+          <>
+            <dt>Kilómetros</dt>
+            <dd>{formatMileage(mileage)}</dd>
+          </>
+        )}
+        {notes && (
+          <>
+            <dt>Notas</dt>
+            <dd>{notes}</dd>
+          </>
+        )}
+      </dl>
+    </details>
   )
 }

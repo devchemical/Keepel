@@ -36,22 +36,19 @@ export function DeleteVehicleDialog({ vehicle, open, onOpenChange }: DeleteVehic
       open={editor.open}
       onOpenChange={editor.setOpen}
       size="small"
-      title="Eliminar Vehículo"
+      title="Eliminar vehículo"
       description={
         <>
-          ¿Estás seguro de que deseas eliminar el vehículo{" "}
-          <span className="font-semibold">
-            {vehicle.make} {vehicle.model} {vehicle.year}
-          </span>
-          ?
+          Vas a eliminar{" "}
+          <strong>
+            {vehicle.make} {vehicle.model}
+          </strong>
+          .
         </>
       }
       data-editor-state={editor.state.status}
     >
-      <Notice tone="danger">
-        <strong>Advertencia:</strong> Esta acción eliminará permanentemente el vehículo y todos sus registros de
-        mantenimiento asociados. Esta acción no se puede deshacer.
-      </Notice>
+      <Notice tone="danger">También se eliminan sus mantenimientos y sus previsiones. No se puede deshacer.</Notice>
 
       <OperationRecovery ownedOperationId={editor.ownedOperationId} />
       {editor.error && <FormError>{editor.error}</FormError>}
@@ -61,7 +58,7 @@ export function DeleteVehicleDialog({ vehicle, open, onOpenChange }: DeleteVehic
           Cancelar
         </Button>
         <Button onClick={handleDelete} disabled={editor.frozen} pending={editor.submitting} variant="danger">
-          Eliminar Vehículo
+          Eliminar vehículo
         </Button>
       </DialogActions>
     </Dialog>

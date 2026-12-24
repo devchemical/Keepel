@@ -8,10 +8,10 @@ import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogActions } from "@/components/ui/dialog"
-import { Field, FieldGroup, FieldRow, Input, Select, Textarea } from "@/components/ui/field"
-import { FormError, Notice } from "@/components/ui/notice"
+import { FieldGroup } from "@/components/ui/field"
+import { FormError } from "@/components/ui/notice"
 
-import { MAINTENANCE_TYPES as maintenanceTypes } from "@/lib/data/maintenance-types"
+import { ForecastFields } from "./forecast-form"
 import { scheduledServiceSchema } from "@/lib/data/scheduled-command"
 
 interface EditableScheduledService {
@@ -36,7 +36,7 @@ export function EditScheduledServiceDialog({ service, open, onOpenChange }: Edit
     type: service.type,
     description: service.description || "",
     scheduled_date: service.scheduled_date || "",
-    scheduled_mileage: service.scheduled_mileage?.toString() || "",
+    scheduled_mileage: service.scheduled_mileage?.toString() ?? "",
     notes: service.notes || "",
   })
 
@@ -45,7 +45,7 @@ export function EditScheduledServiceDialog({ service, open, onOpenChange }: Edit
       type: service.type,
       description: service.description || "",
       scheduled_date: service.scheduled_date || "",
-      scheduled_mileage: service.scheduled_mileage?.toString() || "",
+      scheduled_mileage: service.scheduled_mileage?.toString() ?? "",
       notes: service.notes || "",
     })
   }, [service])
@@ -59,76 +59,22 @@ export function EditScheduledServiceDialog({ service, open, onOpenChange }: Edit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     void editor.submit(() => {
-      if (!service?.id) return { validationError: "ID del servicio no válido" }
+      if (!service?.id) return { validationError: "Esta previsión ya no está disponible." }
       const parsed = scheduledServiceSchema.safeParse(formData)
       if (!parsed.success)
         return {
-          validationError: "Indica un tipo válido y al menos una fecha o un kilometraje válido mayor o igual a 0.",
+          validationError: "Elige qué toca hacer e indica una fecha o unos kilómetros válidos.",
         }
       return { send: () => updateScheduledService(service.id, parsed.data) }
     })
   }
 
   return (
-    <Dialog
-      open={editor.open}
-      onOpenChange={editor.setOpen}
-      title="Editar Servicio Programado"
-      description="Modifica los detalles del mantenimiento programado."
-    >
+    <Dialog open={editor.open} onOpenChange={editor.setOpen} title="Editar previsión">
       <form onSubmit={handleSubmit} data-editor-state={editor.state.status}>
         <OperationRecovery ownedOperationId={editor.ownedOperationId} />
         <FieldGroup disabled={editor.frozen || editor.submitting}>
-          <Field id="type" label="Tipo de Servicio *">
-            <Select
-              value={formData.type}
-              onValueChange={(value) => setFormData({ ...formData, type: value })}
-              placeholder="Seleccionar tipo"
-            >
-              {maintenanceTypes.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
-          <Field id="description" label="Descripción">
-            <Input
-              placeholder="Detalles adicionales del servicio..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            />
-          </Field>
-
-          <FieldRow>
-            <Field id="scheduled_date" label="Fecha Programada">
-              <Input
-                type="date"
-                value={formData.scheduled_date}
-                onChange={(e) => setFormData({ ...formData, scheduled_date: e.target.value })}
-              />
-            </Field>
-            <Field id="scheduled_mileage" label="Kilometraje Programado">
-              <Input
-                type="number"
-                placeholder="55000"
-                value={formData.scheduled_mileage}
-                onChange={(e) => setFormData({ ...formData, scheduled_mileage: e.target.value })}
-              />
-            </Field>
-          </FieldRow>
-
-          <Notice>Indica al menos una fecha o un kilometraje para programar el servicio.</Notice>
-
-          <Field id="notes" label="Notas">
-            <Textarea
-              placeholder="Información adicional..."
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-            />
-          </Field>
+          <ForecastFields draft={formData} onChange={(values) => setFormData({ ...formData, ...values })} />
 
           {editor.error && <FormError>{editor.error}</FormError>}
 
@@ -142,7 +88,7 @@ export function EditScheduledServiceDialog({ service, open, onOpenChange }: Edit
               Cancelar
             </Button>
             <Button type="submit" disabled={!formData.type} pending={editor.submitting}>
-              {editor.submitting ? "Actualizando..." : "Guardar Cambios"}
+              {editor.submitting ? "Guardando…" : "Guardar cambios"}
             </Button>
           </DialogActions>
         </FieldGroup>

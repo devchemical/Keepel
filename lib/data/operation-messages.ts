@@ -6,27 +6,27 @@ import { operationKind } from "./operation-machine"
 import type { BlockReason, OperationKind, OperationOutcome, PendingOperationStatus } from "./operation-machine"
 
 export const OPERATION_LABELS: Record<PendingCommand["action"], string> = {
-  "maintenance.batch": "Alta múltiple de mantenimiento",
+  "maintenance.batch": "Alta de mantenimiento",
   "vehicle.create": "Alta de vehículo",
   "vehicle.update": "Edición de vehículo",
   "vehicle.delete": "Eliminación de vehículo",
   "maintenance.update": "Edición de mantenimiento",
   "maintenance.delete": "Eliminación de mantenimiento",
-  "schedule.create": "Programación de servicio",
+  "schedule.create": "Alta de previsión",
   "schedule.update": "Edición de previsión",
   "schedule.cancel": "Cancelación de previsión",
 }
 
 /** The one `sonner` success toast an editor shows when its write is confirmed. */
 export const OPERATION_SUCCESS_MESSAGES: Record<PendingCommand["action"], string> = {
-  "maintenance.batch": "Mantenimiento registrado correctamente",
-  "vehicle.create": "Vehículo agregado correctamente",
-  "vehicle.update": "Vehículo actualizado correctamente",
-  "vehicle.delete": "Vehículo eliminado correctamente",
-  "maintenance.update": "Mantenimiento actualizado correctamente",
-  "maintenance.delete": "Mantenimiento eliminado correctamente",
-  "schedule.create": "Servicio programado correctamente",
-  "schedule.update": "Servicio actualizado correctamente",
+  "maintenance.batch": "Mantenimiento guardado",
+  "vehicle.create": "Vehículo añadido",
+  "vehicle.update": "Vehículo guardado",
+  "vehicle.delete": "Vehículo eliminado",
+  "maintenance.update": "Mantenimiento guardado",
+  "maintenance.delete": "Mantenimiento eliminado",
+  "schedule.create": "Previsión guardada",
+  "schedule.update": "Previsión guardada",
   "schedule.cancel": "Previsión cancelada",
 }
 
@@ -54,19 +54,19 @@ export type EditorAction = Exclude<PendingCommand["action"], "schedule.cancel">
  */
 export const EDITOR_FAILURE_MESSAGES: Record<EditorAction, string> = {
   "maintenance.batch": "Resultado pendiente de confirmar. Comprueba el resultado antes de crear otra operación.",
-  "vehicle.create": "Error al agregar vehículo",
-  "vehicle.update": "Error al actualizar vehículo",
-  "vehicle.delete": "Error al eliminar vehículo",
-  "maintenance.update": "Error desconocido al actualizar mantenimiento",
-  "maintenance.delete": "Error desconocido al eliminar registro",
-  "schedule.create": "Error desconocido al programar servicio",
-  "schedule.update": "Error desconocido al actualizar servicio",
+  "vehicle.create": "No se pudo añadir el vehículo",
+  "vehicle.update": "No se pudo guardar el vehículo",
+  "vehicle.delete": "No se pudo eliminar el vehículo",
+  "maintenance.update": "No se pudo guardar el mantenimiento",
+  "maintenance.delete": "No se pudo eliminar el mantenimiento",
+  "schedule.create": "No se pudo guardar la previsión",
+  "schedule.update": "No se pudo guardar la previsión",
 }
 
 const CRUD_REJECTED = "No se realizó la operación. No se confirmó ninguna fila; revisa los datos y vuelve a intentarlo."
 const BATCH_REJECTED = "No se pudo guardar el mantenimiento. Revisa los datos y la sesión e inténtalo de nuevo."
 const BATCH_UNKNOWN =
-  "Resultado pendiente de confirmar. Comprueba el resultado o reintenta la misma operación; no se duplicarán los servicios."
+  "Resultado pendiente de confirmar. Comprueba el resultado o reintenta la misma operación; no se guardará dos veces."
 // A replay or check names an operation that has already left the pending list, or one that is
 // still being sent or checked.
 const NOT_PENDING = "La operación ya no está pendiente."

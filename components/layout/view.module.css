@@ -1,0 +1,80 @@
+@layer ui {
+  /* The width a view really has decides its layout, so its parts ask the container and not the window. */
+  .view {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    max-inline-size: 65rem;
+    margin-inline: auto;
+    padding: 3rem 1.5rem;
+
+    @media (max-width: 39.99rem) {
+      gap: 2.25rem;
+      padding: 1.75rem 1rem;
+    }
+  }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .heading {
+    display: grid;
+    flex: 1 1 20rem;
+    gap: 0.75rem;
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .title {
+    font-size: clamp(1.875rem, 1.3rem + 2.6cqi, 2.875rem);
+    font-weight: 650;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .lead {
+    max-inline-size: 60ch;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+
+  .sectionHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    min-block-size: var(--size-control);
+  }
+
+  .sectionTitle {
+    font-size: clamp(1.25rem, 1.1rem + 0.8cqi, 1.5rem);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  /* On a phone the floating bar already offers it. */
+  .wideOnly {
+    @media (max-width: 39.99rem) {
+      display: none;
+    }
+  }
+}
