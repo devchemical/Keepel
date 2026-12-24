@@ -18,3 +18,8 @@ export async function resetControlledServices(
 export async function readStoredData(request: APIRequestContext) {
   return (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/maintenance`)).json()
 }
+
+/** The token of the last reset link sent, or `null` when none was. */
+export async function readResetToken(request: APIRequestContext): Promise<string | null> {
+  return (await (await request.get(`${CONTROLLED_SERVICES_URL}/__test__/reset-token`)).json()).token
+}

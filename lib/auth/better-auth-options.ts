@@ -22,11 +22,27 @@ export function verificationEmail(name: string, email: string, url: string): Out
   }
 }
 
+/** How long a reset link works; its message and its page say so. */
+const RESET_LINK_SECONDS = 60 * 60
+
+export function resetPasswordEmail(name: string, email: string, url: string): OutgoingEmail {
+  const reason = "Has pedido cambiar tu contraseña de Keepel. El enlace sirve una sola vez y caduca en una hora."
+  const otherwise = "Si no lo has pedido, ignora este mensaje: tu contraseña no ha cambiado."
+  return {
+    to: email,
+    subject: "Cambia tu contraseña de Keepel",
+    text: `Hola ${name},\n\n${reason}\n${url}\n\n${otherwise}`,
+    html: `<p>Hola ${escapeHtml(name)},</p><p>${reason}</p><p><a href="${escapeHtml(url)}">Elegir una contraseña nueva</a></p><p>${otherwise}</p>`,
+  }
+}
+
 interface KeepelAuthDependencies {
   database: BetterAuthOptions["database"]
   baseURL: string | undefined
   secret: string | undefined
   sendEmail(message: OutgoingEmail): Promise<void>
+  /** Sends without making the answer wait, so its timing never tells whether there was someone to write to. */
+  sendEmailLater(message: OutgoingEmail): void
   google?: { clientId: string; clientSecret: string } | null
   production: boolean
   plugins?: BetterAuthOptions["plugins"]
@@ -38,6 +54,7 @@ export function createKeepelAuthOptions({
   baseURL,
   secret,
   sendEmail,
+  sendEmailLater,
   google,
   production,
   plugins = [],
@@ -63,6 +80,15 @@ export function createKeepelAuthOptions({
       requireEmailVerification: true,
       autoSignIn: false,
       password: { hash: hashPassword, verify: verifyStoredPassword },
+      resetPasswordTokenExpiresIn: RESET_LINK_SECONDS,
+      // Whoever knew the old password is out.
+      revokeSessionsOnPasswordReset: true,
+      async sendResetPassword({ user, url, token }) {
+        // Straight to Keepel's page: Better Auth's own redirect endpoint stays closed.
+        const link = new URL("/auth/reset-password", url)
+        link.searchParams.set("token", token)
+        sendEmailLater(resetPasswordEmail(user.name, user.email, link.toString()))
+      },
     },
     emailVerification: {
       sendOnSignUp: true,

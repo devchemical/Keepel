@@ -71,6 +71,14 @@ describe("authentication proxy", () => {
     expect(response.status).toBe(200)
   })
 
+  it("lets a reset link through for a signed-in user", async () => {
+    const response = await createControlledAuthProxy("user-1")(
+      new NextRequest("https://keepel.test/auth/reset-password?token=t")
+    )
+
+    expect(response.status).toBe(200)
+  })
+
   it("allows a guest-only request with no session", async () => {
     const response = await createControlledAuthProxy(null)(new NextRequest("https://keepel.test/auth/login"))
 

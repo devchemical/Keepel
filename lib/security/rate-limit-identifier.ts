@@ -4,7 +4,15 @@ import { createHmac } from "node:crypto"
 
 const MINIMUM_SECRET_LENGTH = 32
 
-export const RATE_LIMIT_IDENTIFIER_DOMAINS = ["login-email", "login-ip", "signup-email", "signup-ip"] as const
+export const RATE_LIMIT_IDENTIFIER_DOMAINS = [
+  "login-email",
+  "login-ip",
+  "signup-email",
+  "signup-ip",
+  "reset-link-email",
+  "reset-link-ip",
+  "reset-password-ip",
+] as const
 
 export type RateLimitIdentifierDomain = (typeof RATE_LIMIT_IDENTIFIER_DOMAINS)[number]
 

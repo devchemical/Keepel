@@ -19,3 +19,19 @@ export const signupRateLimiter = new Ratelimit({
   prefix: "@upstash/ratelimit/signup",
   analytics: false,
 })
+
+// Rate Limiter para pedir enlaces de RECUPERACIÓN: 3 cada hora
+export const resetLinkRateLimiter = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.fixedWindow(3, "3600 s"),
+  prefix: "@upstash/ratelimit/reset-link",
+  analytics: false,
+})
+
+// Rate Limiter para CAMBIAR la contraseña con un enlace: 5 intentos cada minuto
+export const resetPasswordRateLimiter = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.fixedWindow(5, "60 s"),
+  prefix: "@upstash/ratelimit/reset-password",
+  analytics: false,
+})

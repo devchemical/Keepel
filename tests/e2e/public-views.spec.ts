@@ -21,6 +21,10 @@ for (const [path, title] of [
   ["/auth/login", "Entrar"],
   ["/auth/signup", "Crear cuenta"],
   ["/auth/signup-success", "Confirma tu email"],
+  ["/auth/forgot-password", "Recuperar la contraseña"],
+  ["/auth/forgot-password/sent", "Mira tu correo"],
+  ["/auth/reset-password", "El enlace ya no sirve"],
+  ["/auth/reset-password?token=t", "Elige otra contraseña"],
   ["/auth/error?error=access_denied", "No se pudo entrar"],
 ] as const) {
   test(`${path} is named after its only main heading`, async ({ page }) => {
