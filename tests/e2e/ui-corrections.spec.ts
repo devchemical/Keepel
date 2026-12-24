@@ -158,27 +158,50 @@ test.describe("at 320 px", () => {
   })
 })
 
-test("cancelling a forecast asks first and keeps focus on the list", async ({ page, request }) => {
+test("cancelling a forecast acts at once, keeps focus on the list and can be undone", async ({ page, request }) => {
   await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
   await loginWithPassword(page)
   const forecast = page.getByRole("listitem", { name: "Cambio de aceite", exact: true })
-  const actions = page.getByRole("button", { name: "Acciones de Cambio de aceite", exact: true })
-  const confirmation = page.getByRole("dialog", { name: "Cancelar previsión" })
+  const forecasts = page.getByRole("group", { name: "Previsiones pendientes" })
+  const undo = page.getByRole("button", { name: "Deshacer", exact: true })
+  const before = (await readStoredData(request)).forecast
+  const criteria = await forecast.innerText()
 
-  await actions.click()
+  await page.getByRole("button", { name: "Acciones de Cambio de aceite", exact: true }).click()
   await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
-  await expect(confirmation).toContainText("Cambio de aceite")
-  await confirmation.getByRole("button", { name: "Volver", exact: true }).click()
-  await expect(confirmation).toBeHidden()
-  await expect(actions).toBeFocused()
-  expect((await readStoredData(request)).forecast.status).toBe("pending")
-
-  await actions.click()
-  await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
-  await confirmation.getByRole("button", { name: "Cancelar previsión", exact: true }).click()
   await expect(forecast).toHaveCount(0)
-  await expect(page.getByRole("group", { name: "Previsiones pendientes" })).toBeFocused()
-  expect((await readStoredData(request)).forecast.status).toBe("cancelled")
+  await expect(page.locator("[data-sonner-toast]")).toContainText("Previsión cancelada")
+  await expect(forecasts).toBeFocused()
+  expect((await readStoredData(request)).schedules.map((row: { status: string }) => row.status)).toEqual(["cancelled"])
+
+  expect((await undo.boundingBox())?.height).toBeGreaterThanOrEqual(36)
+  await undo.focus()
+  await page.keyboard.press("Enter")
+  await expect(forecast).toHaveText(criteria, { useInnerText: true })
+  await expect(undo).toHaveCount(0)
+  await expect(page.getByText("Previsión recuperada", { exact: true })).toBeVisible()
+  await expect(forecasts).toBeFocused()
+
+  // The cancelled forecast stays cancelled: the recovered one is a new forecast with the same values.
+  const rows: (typeof before)[] = (await readStoredData(request)).schedules
+  const recovered = rows.find((row) => row.status === "pending")
+  expect(rows.map((row) => row.status).toSorted()).toEqual(["cancelled", "pending"])
+  expect(recovered?.id).not.toBe(before.id)
+  for (const field of ["vehicle_id", "type", "description", "scheduled_date", "scheduled_mileage", "notes"] as const)
+    expect(recovered?.[field]).toEqual(before[field])
+})
+
+test("a forecast that cannot be recovered says so and stays cancelled", async ({ page, request }) => {
+  await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true })
+  await loginWithPassword(page)
+  await page.getByRole("button", { name: "Acciones de Cambio de aceite", exact: true }).click()
+  await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
+  const undo = page.getByRole("button", { name: "Deshacer", exact: true })
+  await expect(undo).toBeVisible()
+  await routeDataOperation(page, "mutate_data", (route) => route.fulfill(rejected()))
+  await undo.click()
+  await expect(page.locator("[data-sonner-toast]").filter({ hasText: "No se realizó la operación" })).toBeVisible()
+  await expect(page.getByRole("listitem", { name: "Cambio de aceite", exact: true })).toHaveCount(0)
 })
 
 test.describe("access forms", () => {

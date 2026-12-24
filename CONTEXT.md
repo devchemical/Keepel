@@ -17,7 +17,7 @@ Identificador opaco que una persona usuaria puede comunicar a soporte para relac
 _Avoid_: Código de error, identificador de usuario
 
 **Previsión**:
-Mantenimiento programado para un vehículo por fecha o kilometraje. Está pendiente hasta que un mantenimiento realizado la completa o la persona usuaria la cancela; si se elimina el mantenimiento que la completó, vuelve a estar pendiente. Una previsión cancelada no cambia más. En el código, `pending`, `completed` y `cancelled`.
+Mantenimiento programado para un vehículo por fecha o kilometraje. Está pendiente hasta que un mantenimiento realizado la completa o la persona usuaria la cancela; si se elimina el mantenimiento que la completó, vuelve a estar pendiente. Una previsión cancelada no cambia más. Deshacer una cancelación crea otra previsión con los mismos datos. En el código, `pending`, `completed` y `cancelled`.
 _Avoid_: Recordatorio, cita, servicio programado
 
 **Urgencia**:
