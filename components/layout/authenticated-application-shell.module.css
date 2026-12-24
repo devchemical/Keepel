@@ -1,0 +1,262 @@
+@layer ui {
+  .topBar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-block-size: 4rem;
+    padding: 0.5rem 1rem;
+    border-block-end: 1px solid var(--line);
+    background-color: var(--surface);
+  }
+
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: var(--size-control);
+    border-radius: var(--radius-control);
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.02em;
+  }
+
+  .topLinks {
+    display: flex;
+    gap: 0.25rem;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-block-size: var(--size-control);
+      padding-inline: 0.875rem;
+      border-radius: var(--radius-control);
+      color: var(--ink-2);
+      font-size: 0.9375rem;
+      font-weight: 600;
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--surface-hover);
+          color: var(--ink);
+        }
+      }
+
+      &[aria-current] {
+        background-color: var(--brand-soft);
+        color: var(--on-brand-soft);
+      }
+    }
+
+    svg {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+    }
+  }
+
+  .account {
+    max-inline-size: 12rem;
+    margin-inline-start: auto;
+  }
+
+  .accountName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .identity {
+    display: grid;
+    max-inline-size: 18rem;
+    overflow-wrap: anywhere;
+  }
+
+  .email {
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+
+  .main {
+    min-inline-size: 0;
+    padding-block-end: var(--floating-bar-space, 0);
+  }
+
+  .failure {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    max-inline-size: 28rem;
+    margin-inline: auto;
+    padding: 20vh 1rem 3rem;
+    text-align: center;
+
+    h1 {
+      font-size: 1.375rem;
+      font-weight: 700;
+    }
+
+    p {
+      color: var(--ink-2);
+    }
+  }
+
+  /* Wide windows: one bar at the top that stays. */
+  @media (min-width: 40rem) {
+    .topBar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 40;
+      padding-inline: 1.5rem;
+    }
+
+    .floatingBar {
+      display: none;
+    }
+
+    /* What takes focus is never left under the bar. */
+    :global(html):has(.topBar) {
+      scroll-padding-block-start: 5rem;
+    }
+  }
+
+  /* Phones: the top bar scrolls away and a floating one stays within reach of the thumb. */
+  @media (max-width: 39.99rem) {
+    .topBar {
+      justify-content: space-between;
+    }
+
+    .topLinks {
+      display: none;
+    }
+
+    /* Room for the floating bar. Anything else fixed at the bottom of the window stands on it. */
+    :global(html):has(.floatingBar) {
+      --floating-bar-space: calc(5.5rem + env(safe-area-inset-bottom, 0rem));
+
+      scroll-padding-block-end: var(--floating-bar-space);
+    }
+  }
+
+  .floatingBar {
+    position: fixed;
+    inset-inline: 0.875rem;
+    inset-block-end: calc(0.875rem + env(safe-area-inset-bottom, 0rem));
+    z-index: 40;
+    gap: 0.5rem;
+    /* Between its two pieces, a press reaches the page. */
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    @media (max-width: 39.99rem) {
+      display: flex;
+    }
+  }
+
+  .floatingLinks {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.1875rem;
+    border: 1px solid var(--glass-edge);
+    border-radius: 99rem;
+    background-color: var(--glass);
+    box-shadow: var(--shadow-float);
+    backdrop-filter: blur(18px) saturate(1.7);
+
+    /* The mark of the current view slides from one to the other. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0.1875rem;
+      inset-inline-start: 0.1875rem;
+      inline-size: calc(50% - 0.1875rem);
+      border-radius: 99rem;
+      background-color: var(--brand-soft);
+      opacity: 0;
+      transition:
+        translate 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 150ms;
+    }
+
+    &:has([aria-current])::before {
+      opacity: 1;
+    }
+
+    &:has(:last-child[aria-current])::before {
+      translate: 100% 0;
+    }
+
+    a {
+      position: relative;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0.125rem;
+      min-block-size: 3.25rem;
+      border-radius: 99rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: scale 150ms;
+
+      &:active {
+        scale: 0.97;
+      }
+
+      &[aria-current] {
+        color: var(--on-brand-soft);
+      }
+    }
+
+    svg {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      border-color: var(--control);
+      background-color: var(--surface);
+      backdrop-filter: none;
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      background-color: var(--surface);
+    }
+
+    @media (forced-colors: active) {
+      a[aria-current] {
+        outline: 2px solid SelectedItem;
+        outline-offset: -4px;
+      }
+    }
+  }
+
+  .add {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background-color: var(--brand);
+    box-shadow: var(--shadow-float);
+    color: var(--on-brand);
+    cursor: pointer;
+    transition: scale 150ms;
+
+    &:active {
+      scale: 0.95;
+    }
+
+    svg {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+    }
+  }
+}

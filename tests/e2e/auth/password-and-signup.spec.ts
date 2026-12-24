@@ -12,7 +12,7 @@ test("a user can sign in with a password and continue to a protected route", asy
   await page.getByRole("button", { name: "Iniciar Sesión", exact: true }).click()
 
   await expect(page).toHaveURL(/\/vehicles$/)
-  await expect(page.getByText("Hola, Ada Driver", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Cuenta de Ada" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Mis Vehículos" })).toBeVisible()
 })
 

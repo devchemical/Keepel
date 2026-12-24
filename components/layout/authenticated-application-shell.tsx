@@ -2,25 +2,25 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
-import { Car, ChevronLeft, ChevronRight, Cookie, Gauge, LogOut, Menu, Shield, SunMoon, User } from "lucide-react"
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react"
+import { Car, Cookie, House, LogOut, Plus, Shield, User } from "lucide-react"
 import { LogoutControl } from "@/components/auth/logout-control"
+import { AddMaintenanceProvider, useAddMaintenance } from "@/components/maintenance/add-maintenance"
 import { usePrivacyConsent } from "@/components/privacy/consent-provider"
 import { Button } from "@/components/ui/button"
 import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
 import { Logo } from "@/components/ui/logo"
-import { Dialog } from "@/components/ui/dialog"
+import { Menu, MenuChoice, MenuItem, MenuLabel, MenuLink, MenuSeparator } from "@/components/ui/menu"
 import { useAuthProjection } from "@/contexts"
 import { AUTH_STATE_STATUS, type CurrentUser } from "@/lib/auth/contracts"
 import { applyDocumentTheme, readDocumentTheme, subscribeToDocumentTheme } from "@/lib/theme/document-theme"
-import { parseTheme, THEMES, type Theme } from "@/lib/theme/theme"
-import { cn } from "@/lib/utils"
+import { THEMES, type Theme } from "@/lib/theme/theme"
+import styles from "./authenticated-application-shell.module.css"
 
-const RAIL_STORAGE_KEY = "keepel.dashboard.rail-expanded"
 const PRIVACY_PATH = "/privacidad"
 
 const NAVIGATION = [
-  { href: "/", label: "Dashboard", icon: Gauge },
+  { href: "/", label: "Inicio", icon: House },
   { href: "/vehicles", label: "Vehículos", icon: Car },
 ] as const
 
@@ -40,208 +40,84 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : isWithin(pathname, href)
 }
 
-/** Where the rail lives: the desktop rail is compact below `lg` whatever the stored preference says. */
-type Placement = { mobile: true } | { mobile: false; expanded: boolean }
-
-const ROW_CLASS_NAME =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
-const INACTIVE_ROW_CLASS_NAME = "text-muted-foreground hover:bg-accent hover:text-foreground"
-const ACTIVE_ROW_CLASS_NAME = "bg-brand-soft text-on-brand-soft"
-
-type RowTone = "active" | "inactive" | "static"
-
-const ROW_TONE_CLASS_NAME: Record<RowTone, string> = {
-  active: ACTIVE_ROW_CLASS_NAME,
-  inactive: INACTIVE_ROW_CLASS_NAME,
-  static: "text-muted-foreground",
-}
-
-function rowClassName(placement: Placement, tone: RowTone = "inactive") {
-  const alignment = placement.mobile
-    ? "justify-start"
-    : placement.expanded
-      ? "justify-center lg:justify-start"
-      : "justify-center"
-  return cn(ROW_CLASS_NAME, ROW_TONE_CLASS_NAME[tone], alignment)
-}
-
-/** The desktop rail is compact at least below `lg`, so its rows keep their label as a tooltip. */
-function rowTitle(placement: Placement, label: string) {
-  return placement.mobile ? undefined : label
-}
-
-function RowIcon({ children }: { children: ReactNode }) {
-  return <span className="flex w-5 shrink-0 items-center justify-center">{children}</span>
-}
-
-function RowLabel({ placement, children }: { placement: Placement; children: ReactNode }) {
-  const className = placement.mobile ? "min-w-0" : placement.expanded ? "sr-only lg:not-sr-only lg:min-w-0" : "sr-only"
-  return <span className={className}>{children}</span>
-}
-
-function NavigationLinks({ placement, onNavigate }: { placement: Placement; onNavigate?(): void }) {
+/** Drawn twice, in the top bar and in the floating one. The style sheet shows only the one that fits the window. */
+function NavigationLinks({ className }: { className: string }) {
   const pathname = usePathname()
   return (
-    <nav aria-label="Navegación principal" className="flex flex-col gap-2">
-      {NAVIGATION.map(({ href, label, icon: Icon }) => {
-        const active = isActive(pathname, href)
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            title={rowTitle(placement, label)}
-            className={cn(rowClassName(placement, active ? "active" : "inactive"), "font-medium")}
-          >
-            <RowIcon>
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            </RowIcon>
-            <RowLabel placement={placement}>{label}</RowLabel>
-          </Link>
-        )
-      })}
+    <nav aria-label="Navegación principal" className={className}>
+      {NAVIGATION.map(({ href, label, icon: Icon }) => (
+        <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
+          <Icon aria-hidden="true" />
+          {label}
+        </Link>
+      ))}
     </nav>
   )
 }
 
 const THEME_LABELS: Record<Theme, string> = { system: "Según el sistema", light: "Claro", dark: "Oscuro" }
+const THEME_OPTIONS = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }))
 
-/** A native select covers the whole row, so it works the same in the compact rail and inside the modal drawer. */
-function ThemeControl({ placement }: { placement: Placement }) {
-  const theme = useSyncExternalStore<Theme>(subscribeToDocumentTheme, readDocumentTheme, () => "system")
-  return (
-    <div
-      title={rowTitle(placement, "Tema")}
-      className={cn(
-        rowClassName(placement),
-        "has-[select:focus-visible]:ring-ring relative has-[select:focus-visible]:ring-2"
-      )}
-    >
-      <RowIcon>
-        <SunMoon className="h-5 w-5" aria-hidden="true" />
-      </RowIcon>
-      <RowLabel placement={placement}>
-        <span aria-hidden="true">Tema: {THEME_LABELS[theme].toLowerCase()}</span>
-      </RowLabel>
-      <select
-        aria-label="Tema"
-        value={theme}
-        onChange={(event) => applyDocumentTheme(parseTheme(event.target.value))}
-        className="bg-card text-foreground absolute inset-0 h-full w-full cursor-pointer opacity-0"
-      >
-        {THEMES.map((option) => (
-          <option key={option} value={option}>
-            {THEME_LABELS[option]}
-          </option>
-        ))}
-      </select>
-    </div>
-  )
-}
-
-function AccountControls({
-  user,
-  placement,
-  openCookiePreferences,
-  onNavigate,
-}: {
-  user: CurrentUser
-  placement: Placement
-  openCookiePreferences(): void
-  onNavigate?(): void
-}) {
+function AccountMenu({ user }: { user: CurrentUser }) {
   const pathname = usePathname()
-  const privacyActive = pathname === PRIVACY_PATH
-  const privacyLink = (
-    <Link
-      href={PRIVACY_PATH}
-      onClick={onNavigate}
-      aria-current={privacyActive ? "page" : undefined}
-      title={rowTitle(placement, "Privacidad")}
-      className={rowClassName(placement, privacyActive ? "active" : "inactive")}
-    >
-      <RowIcon>
-        <Shield className="h-5 w-5" aria-hidden="true" />
-      </RowIcon>
-      <RowLabel placement={placement}>Privacidad</RowLabel>
-    </Link>
-  )
+  const { openPreferences } = usePrivacyConsent()
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const theme = useSyncExternalStore<Theme>(subscribeToDocumentTheme, readDocumentTheme, () => "system")
 
   return (
-    <div className="border-border flex flex-col gap-2 border-t pt-4">
-      <div className={rowClassName(placement, "static")} title={rowTitle(placement, user.displayName)}>
-        <RowIcon>
-          <span className="bg-muted flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
-            <User className="h-4 w-4" aria-hidden="true" />
-          </span>
-        </RowIcon>
-        <RowLabel placement={placement}>
-          <span className="text-foreground block truncate font-medium">Hola, {user.displayName}</span>
-          {user.email ? <span className="block truncate text-xs">{user.email}</span> : null}
-        </RowLabel>
-      </div>
-      <nav aria-label="Cuenta y privacidad" className="flex flex-col gap-1">
-        {privacyLink}
-        <button
-          type="button"
-          title={rowTitle(placement, "Configurar cookies")}
-          onClick={openCookiePreferences}
-          className={rowClassName(placement)}
-        >
-          <RowIcon>
-            <Cookie className="h-5 w-5" aria-hidden="true" />
-          </RowIcon>
-          <RowLabel placement={placement}>Configurar cookies</RowLabel>
-        </button>
-        <ThemeControl placement={placement} />
-      </nav>
-      <LogoutControl className="w-full">
+    <Menu
+      trigger={
+        <Button ref={triggerRef} variant="quiet" className={styles.account}>
+          <User aria-hidden="true" />
+          <span className="sr-only">Cuenta de </span>
+          <span className={styles.accountName}>{user.displayName.split(" ")[0]}</span>
+        </Button>
+      }
+    >
+      <MenuLabel className={styles.identity}>
+        <span>Hola, {user.displayName}</span>
+        {user.email && <span className={styles.email}>{user.email}</span>}
+      </MenuLabel>
+      <MenuSeparator />
+      <MenuChoice label="Tema" value={theme} options={THEME_OPTIONS} onValueChange={applyDocumentTheme} />
+      <MenuSeparator />
+      <MenuLink href={PRIVACY_PATH} aria-current={pathname === PRIVACY_PATH ? "page" : undefined}>
+        <Shield aria-hidden="true" />
+        Privacidad
+      </MenuLink>
+      <MenuItem onClick={() => openPreferences(triggerRef.current)}>
+        <Cookie aria-hidden="true" />
+        Configurar cookies
+      </MenuItem>
+      <LogoutControl>
         {({ isPending }) => (
-          <button
-            type="submit"
-            disabled={isPending}
-            title={rowTitle(placement, "Cerrar sesión")}
-            className={rowClassName(placement)}
-          >
-            <RowIcon>
-              <LogOut className="h-5 w-5" aria-hidden="true" />
-            </RowIcon>
-            <RowLabel placement={placement}>{isPending ? "Cerrando sesión…" : "Cerrar sesión"}</RowLabel>
-          </button>
+          <MenuItem type="submit" keepOpen disabled={isPending}>
+            <LogOut aria-hidden="true" />
+            {isPending ? "Cerrando sesión…" : "Cerrar sesión"}
+          </MenuItem>
         )}
       </LogoutControl>
-    </div>
+    </Menu>
   )
 }
 
-function readRailPreference() {
-  try {
-    return window.localStorage.getItem(RAIL_STORAGE_KEY) === "true"
-  } catch {
-    return false
-  }
-}
-
-function writeRailPreference(expanded: boolean) {
-  try {
-    window.localStorage.setItem(RAIL_STORAGE_KEY, String(expanded))
-  } catch {
-    // The preference is a convenience; the rail still toggles for this page view.
-  }
+/** On a phone, navigation and the most common action stay within reach of the thumb. */
+function FloatingBar() {
+  const addMaintenance = useAddMaintenance()
+  return (
+    <div className={styles.floatingBar}>
+      <NavigationLinks className={styles.floatingLinks} />
+      <button type="button" aria-haspopup="dialog" onClick={addMaintenance} className={styles.add}>
+        <Plus aria-hidden="true" />
+        <span className="sr-only">Añadir mantenimiento</span>
+      </button>
+    </div>
+  )
 }
 
 function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; children: ReactNode }) {
   const pathname = usePathname()
-  const { openPreferences } = usePrivacyConsent()
-  const mobileTriggerRef = useRef<HTMLButtonElement>(null)
   const previousPathnameRef = useRef(pathname)
-  const [expanded, setExpanded] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-
-  useEffect(() => {
-    setExpanded(readRailPreference())
-  }, [])
 
   // Each destination starts at the top; the shell itself never remounts, so nothing else would reset it.
   useEffect(() => {
@@ -250,99 +126,21 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
     window.scrollTo(0, 0)
   }, [pathname])
 
-  function toggleRail() {
-    const next = !expanded
-    setExpanded(next)
-    writeRailPreference(next)
-  }
-
-  function closeDrawer() {
-    setMobileOpen(false)
-  }
-
-  function openCookiePreferencesFromDrawer() {
-    // Close the drawer first so two modal surfaces are never stacked; focus returns to the drawer trigger.
-    setMobileOpen(false)
-    window.requestAnimationFrame(() => openPreferences(mobileTriggerRef.current))
-  }
-
-  const desktop: Placement = { mobile: false, expanded }
-  const mobile: Placement = { mobile: true }
-
   return (
-    <div className="bg-background text-foreground min-h-screen">
-      <header className="border-border bg-card/95 fixed inset-x-0 top-0 z-40 h-16 border-b backdrop-blur-sm">
-        <div className="flex h-full items-center justify-between px-4 sm:px-6">
-          <Link
-            href="/"
-            className="focus-visible:ring-ring flex items-center gap-2 rounded-lg focus-visible:ring-2 focus-visible:outline-none"
-          >
-            <Logo width={36} />
-            <span className="text-xl font-semibold tracking-tight">Keepel</span>
-          </Link>
-          <div className="md:hidden">
-            <Button
-              ref={mobileTriggerRef}
-              variant="secondary"
-              size="icon"
-              aria-haspopup="dialog"
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu aria-hidden="true" />
-              <span className="sr-only">Abrir navegación</span>
-            </Button>
-          </div>
-          <Dialog open={mobileOpen} onOpenChange={setMobileOpen} placement="left" title="Navegación de Keepel">
-            <div className="flex flex-col justify-between gap-6">
-              <NavigationLinks placement={mobile} onNavigate={closeDrawer} />
-              <AccountControls
-                user={user}
-                placement={mobile}
-                onNavigate={closeDrawer}
-                openCookiePreferences={openCookiePreferencesFromDrawer}
-              />
-            </div>
-          </Dialog>
-        </div>
+    <AddMaintenanceProvider>
+      <header className={styles.topBar}>
+        <Link href="/" className={styles.home}>
+          <Logo width={36} />
+          Keepel
+        </Link>
+        <NavigationLinks className={styles.topLinks} />
+        <AccountMenu user={user} />
       </header>
-
-      <aside
-        className={cn(
-          "fixed top-16 bottom-0 left-0 z-30 hidden flex-col gap-4 overflow-y-auto border-r border-border bg-card p-3 transition-[width] duration-200 motion-reduce:transition-none md:flex",
-          expanded ? "w-20 lg:w-64" : "w-20"
-        )}
-      >
-        <div className="flex flex-1 flex-col gap-2">
-          <button
-            type="button"
-            onClick={toggleRail}
-            aria-expanded={expanded}
-            className={cn(rowClassName({ mobile: false, expanded: false }), "mt-2 hidden lg:flex")}
-          >
-            <RowIcon>
-              {expanded ? (
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              )}
-            </RowIcon>
-            <span className="sr-only">{expanded ? "Contraer navegación" : "Expandir navegación"}</span>
-          </button>
-          <NavigationLinks placement={desktop} />
-        </div>
-        <AccountControls user={user} placement={desktop} openCookiePreferences={() => openPreferences()} />
-      </aside>
-
-      <main
-        id="main-content"
-        className={cn(
-          "min-w-0 pt-16 transition-[margin-left] duration-200 motion-reduce:transition-none md:ml-20",
-          expanded && "lg:ml-64"
-        )}
-      >
+      <main id="main-content" className={styles.main}>
         {children}
       </main>
-    </div>
+      <FloatingBar />
+    </AddMaintenanceProvider>
   )
 }
 
@@ -363,16 +161,12 @@ export function AuthenticatedApplicationBoundary({ children }: { children: React
       <ContextErrorBoundary
         key={pathname}
         fallback={
-          <section className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12" role="alert">
-            <div className="max-w-md text-center">
-              <h1 className="text-xl font-semibold">No se pudo cargar esta vista</h1>
-              <p className="text-muted-foreground mt-2 text-sm">
-                La navegación sigue disponible. Recarga la página para volver a intentarlo.
-              </p>
-              <Button type="button" className="mt-4" onClick={() => window.location.reload()}>
-                Recargar página
-              </Button>
-            </div>
+          <section className={styles.failure} role="alert">
+            <h1>No se pudo cargar esta vista</h1>
+            <p>La navegación sigue disponible. Recarga la página para volver a intentarlo.</p>
+            <Button type="button" onClick={() => window.location.reload()}>
+              Recargar página
+            </Button>
           </section>
         }
       >

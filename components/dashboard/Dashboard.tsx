@@ -1,10 +1,11 @@
 "use client"
 
-import { ButtonLink } from "@/components/ui/button"
-import { Car, CheckCircle } from "lucide-react"
+import { Button, ButtonLink } from "@/components/ui/button"
+import { Car, Plus } from "lucide-react"
 import { DashboardStats } from "@/components/dashboard/dashboard-stats"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { UpcomingMaintenance } from "@/components/dashboard/upcoming-maintenance"
+import { useAddMaintenance } from "@/components/maintenance/add-maintenance"
 import { VehicleOverview } from "@/components/dashboard/vehicle-overview"
 import { DashboardSkeleton } from "@/components/skeletons/dashboard-skeleton"
 import { localToday } from "@/lib/data/calendar-day"
@@ -19,6 +20,7 @@ interface DashboardProps {
 }
 
 export function Dashboard({ vehicles, maintenanceRecords, upcomingMaintenance, isLoading }: DashboardProps) {
+  const addMaintenance = useAddMaintenance()
   if (isLoading) {
     return <DashboardSkeleton />
   }
@@ -37,12 +39,15 @@ export function Dashboard({ vehicles, maintenanceRecords, upcomingMaintenance, i
 
       {/* Quick Actions */}
       <div className="mb-10 flex flex-wrap gap-3">
-        <ButtonLink href="/vehicles">
-          <Car />
-          Ver Vehículos
-        </ButtonLink>
+        {/* On a phone, the floating bar already has it. */}
+        <div className="max-sm:hidden">
+          <Button aria-haspopup="dialog" onClick={addMaintenance}>
+            <Plus aria-hidden="true" />
+            Añadir mantenimiento
+          </Button>
+        </div>
         <ButtonLink variant="secondary" href="/vehicles">
-          <CheckCircle />
+          <Car />
           Agregar Vehículo
         </ButtonLink>
       </div>

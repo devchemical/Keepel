@@ -14,7 +14,7 @@ export function PrivacyConsentBanner({ error, isPending, onAccept, onReject }: P
   return (
     <section
       aria-label="Preferencias de privacidad"
-      className="bg-card border-border fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-xl border p-4 shadow-2xl sm:bottom-6 sm:p-5"
+      className="bg-card border-border fixed inset-x-3 bottom-[calc(var(--floating-bar-space,0rem)+0.75rem)] z-50 mx-auto max-w-3xl rounded-xl border p-4 shadow-2xl sm:bottom-6 sm:p-5"
       role="region"
     >
       <div className="space-y-4">

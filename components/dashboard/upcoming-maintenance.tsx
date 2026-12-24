@@ -21,8 +21,8 @@ import {
 import { useId, useReducer, useRef, useState } from "react"
 import { useData } from "@/contexts"
 import { toast } from "sonner"
-import { AddMaintenanceDialog } from "@/components/maintenance/add-maintenance-dialog"
 import { CancelForecastDialog } from "@/components/maintenance/cancel-forecast-dialog"
+import { CompleteForecastDialog } from "@/components/maintenance/complete-forecast-dialog"
 import { EditScheduledServiceDialog } from "@/components/maintenance/edit-scheduled-service-dialog"
 
 import type { ScheduledService } from "@/contexts"
@@ -184,9 +184,9 @@ export function UpcomingMaintenance({
       </CardContent>
 
       {rowAction.status === "completing" && (
-        <AddMaintenanceDialog
-          vehicleId={rowAction.row.vehicle_id}
-          initialScheduledServiceId={rowAction.row.id}
+        <CompleteForecastDialog
+          forecast={rowAction.row}
+          forecastName={forecastName(rowAction.row)}
           open
           onOpenChange={(open) => !open && dispatchRowAction({ type: "CLEAR", action: "completing" })}
         />

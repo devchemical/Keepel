@@ -1,0 +1,28 @@
+@layer ui {
+  .plate {
+    display: inline-block;
+    flex: none;
+    max-inline-size: 100%;
+    padding-inline: 0.4375rem;
+    border: 1.5px solid var(--plate-edge);
+    border-inline-start: 0.5625rem solid var(--plate-band);
+    border-radius: 0.3125rem;
+    background-color: var(--plate);
+    color: var(--on-plate);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-stretch: 88%;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
+
+  .missing {
+    border: 1.5px dashed var(--control);
+    background-color: transparent;
+    color: var(--ink-2);
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+}

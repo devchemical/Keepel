@@ -5,8 +5,7 @@ import { formatCurrency } from "@/lib/formatters"
 import { useData } from "@/contexts"
 import { DataRecovery } from "@/components/data/data-recovery"
 import { MaintenanceList } from "@/components/maintenance/maintenance-list"
-import { AddMaintenanceDialog } from "@/components/maintenance/add-maintenance-dialog"
-import { MaintenanceActionsDropdown } from "@/components/maintenance/maintenance-actions-dropdown"
+import { useAddMaintenance } from "@/components/maintenance/add-maintenance"
 import { Button, ButtonLink } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -18,6 +17,7 @@ import { VehicleDetailSkeleton } from "@/components/skeletons/vehicle-detail-ske
 
 export function VehicleHistoryScreen({ id }: { id: string }) {
   const { vehicles, history, selectHistory, changeHistoryPage, snapshot, isLoading } = useData()
+  const addMaintenance = useAddMaintenance()
   const hasContent = snapshotView(snapshot) === "content"
   useEffect(() => {
     selectHistory(id)
@@ -68,9 +68,12 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
                 </div>
               </div>
 
-              {/* Acciones: Registrar o Programar */}
-              <div className="border-border/50 flex justify-end border-t pt-2">
-                <MaintenanceActionsDropdown vehicleId={id} />
+              {/* On a phone, the floating bar already has it. */}
+              <div className="border-border/50 flex justify-end border-t pt-2 max-sm:hidden">
+                <Button aria-haspopup="dialog" onClick={addMaintenance}>
+                  <Plus aria-hidden="true" />
+                  Añadir mantenimiento
+                </Button>
               </div>
             </div>
           </CardHeader>
@@ -132,12 +135,10 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <AddMaintenanceDialog vehicleId={id}>
-              <Button className="w-full sm:w-auto">
-                <Plus />
-                Agregar Primer Mantenimiento
-              </Button>
-            </AddMaintenanceDialog>
+            <Button className="w-full sm:w-auto" aria-haspopup="dialog" onClick={addMaintenance}>
+              <Plus />
+              Agregar Primer Mantenimiento
+            </Button>
           </CardContent>
         </Card>
       )}

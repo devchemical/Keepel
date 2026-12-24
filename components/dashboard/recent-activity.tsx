@@ -6,7 +6,8 @@ import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ButtonLink } from "@/components/ui/button"
+import { Button, ButtonLink } from "@/components/ui/button"
+import { useAddMaintenance } from "@/components/maintenance/add-maintenance"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Activity, Car } from "lucide-react"
 import { formatShortDate, formatCurrency } from "@/lib/formatters"
@@ -29,6 +30,7 @@ interface RecentActivityProps {
 }
 
 export function RecentActivity({ maintenanceRecords, isLoading }: RecentActivityProps) {
+  const addMaintenance = useAddMaintenance()
   if (isLoading) {
     return (
       <Card>
@@ -76,9 +78,9 @@ export function RecentActivity({ maintenanceRecords, isLoading }: RecentActivity
           <div className="py-8 text-center">
             <Activity className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
             <p className="text-muted-foreground mb-6 leading-relaxed">Aún no has registrado ningún mantenimiento</p>
-            <ButtonLink variant="secondary" href="/vehicles">
-              Agregar Mantenimiento
-            </ButtonLink>
+            <Button variant="secondary" aria-haspopup="dialog" onClick={addMaintenance}>
+              Añadir mantenimiento
+            </Button>
           </div>
         </CardContent>
       </Card>

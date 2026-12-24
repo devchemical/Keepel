@@ -397,7 +397,7 @@ Keepel/
 │   ├── home/                        # Landing page components
 │   ├── layout/                      # Header, Layout
 │   ├── maintenance/                 # Componentes de mantenimiento
-│   │   ├── add-maintenance-dialog.tsx    # Agregar mantenimiento
+│   │   ├── add-maintenance.tsx           # Diálogo único para añadir mantenimiento
 │   │   ├── edit-maintenance-dialog.tsx   # Editar mantenimiento
 │   │   ├── delete-maintenance-dialog.tsx # Eliminar mantenimiento
 │   │   └── maintenance-list.tsx          # Lista de mantenimientos
@@ -734,11 +734,10 @@ La política pública está disponible en [`/privacidad`](https://keepel.chemica
 <summary><strong>3. 🔧 Registrar Mantenimientos</strong></summary>
 
 1. **Primer mantenimiento:**
-   - Selecciona un vehículo
-   - Click "Agregar Mantenimiento"
-   - Elige tipo de servicio
-   - Ingresa fecha, costo y detalles
-   - Programa próximo servicio (opcional)
+   - Pulsa «Añadir mantenimiento» (en el móvil, el botón «+»)
+   - Elige el vehículo
+   - Indica si ya está hecho o está por hacer
+   - Elige el trabajo y rellena la fecha, los kilómetros y el coste
 
 2. **Ver historial:**
    - Desde la página del vehículo
