@@ -384,7 +384,7 @@ Keepel/
 │   │   └── [id]/maintenance/        # Mantenimiento por vehículo
 │   ├── layout.tsx                   # Layout principal
 │   ├── page.tsx                     # Landing page / Dashboard
-│   └── globals.css                  # Estilos globales + Tailwind theme
+│   └── globals.css                  # Orden de capas y nombres de Tailwind
 ├── 📁 components/                   # Componentes React
 │   ├── privacy/                     # Consentimiento y preferencias de privacidad
 │   ├── auth/                        # Componentes de autenticación
@@ -427,7 +427,7 @@ Keepel/
 │   ├── 002_create_profile_trigger.sql # Triggers de perfiles
 │   ├── 003_maintenance_function.sql # Compatibilidad histórica
 │   └── 004–010                      # Previsiones, migración, transacciones y totales
-├── 📁 styles/                       # Estilos adicionales
+├── 📁 styles/                       # Tokens de diseño y capas CSS
 ├── 📁 public/                       # Archivos estáticos
 │   ├── keepel_logo.svg              # Logo del proyecto
 │   └── robots.txt                   # Reglas para crawlers
