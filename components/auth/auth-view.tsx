@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { PageTransition } from "@/components/ui/transition"
 import styles from "./auth.module.css"
 
 /** What the access pages share: the reason to come in, next to the page itself. */
@@ -22,13 +23,15 @@ interface AuthViewProps {
 
 export function AuthView({ title, description, children }: AuthViewProps) {
   return (
-    <div className={styles.view}>
-      <div>
-        <h1 className={styles.title}>{title}</h1>
-        {description && <p className={styles.lead}>{description}</p>}
+    <PageTransition>
+      <div className={styles.view}>
+        <div>
+          <h1 className={styles.title}>{title}</h1>
+          {description && <p className={styles.lead}>{description}</p>}
+        </div>
+        {children}
       </div>
-      {children}
-    </div>
+    </PageTransition>
   )
 }
 

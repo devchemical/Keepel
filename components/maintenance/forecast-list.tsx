@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useReducer, useRef, useState } from "react"
+import { startTransition, useId, useReducer, useRef, useState } from "react"
 import { ChevronDown, MoreVertical, Pencil, X } from "lucide-react"
 import { toast } from "sonner"
 import { CompleteForecastDialog } from "@/components/maintenance/complete-forecast-dialog"
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Menu, MenuItem } from "@/components/ui/menu"
 import { Plate } from "@/components/ui/plate"
 import { ToastAction } from "@/components/ui/toast-action"
+import { RowTransition } from "@/components/ui/transition"
 import { useData, type ScheduledService } from "@/contexts"
 import { forecastCriteria, forecastDue, forecastName } from "@/lib/data/forecast-messages"
 import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
@@ -102,14 +103,15 @@ export function ForecastList({ forecasts, later = [], showVehicle = false }: For
   }
 
   const row = (forecast: ForecastRow) => (
-    <Forecast
-      key={forecast.service.id}
-      forecast={forecast}
-      showVehicle={showVehicle}
-      disabled={cancellingId !== null}
-      onSelect={({ action, row: selected }) => dispatchRowAction({ type: "SELECT", action, row: selected })}
-      onCancel={() => void cancel(forecast.service)}
-    />
+    <RowTransition key={forecast.service.id}>
+      <Forecast
+        forecast={forecast}
+        showVehicle={showVehicle}
+        disabled={cancellingId !== null}
+        onSelect={({ action, row: selected }) => dispatchRowAction({ type: "SELECT", action, row: selected })}
+        onCancel={() => void cancel(forecast.service)}
+      />
+    </RowTransition>
   )
   const hidden = showAll ? 0 : forecasts.length - MAX_LISTED
 
@@ -121,7 +123,12 @@ export function ForecastList({ forecasts, later = [], showVehicle = false }: For
         </ul>
       )}
       {hidden > 0 && (
-        <Button variant="quiet" size="small" className={styles.more} onClick={() => setShowAll(true)}>
+        <Button
+          variant="quiet"
+          size="small"
+          className={styles.more}
+          onClick={() => startTransition(() => setShowAll(true))}
+        >
           Ver {hidden} más
         </Button>
       )}
@@ -132,7 +139,7 @@ export function ForecastList({ forecasts, later = [], showVehicle = false }: For
           aria-expanded={showLater}
           aria-controls={laterListId}
           className={styles.more}
-          onClick={() => setShowLater((open) => !open)}
+          onClick={() => startTransition(() => setShowLater((open) => !open))}
         >
           Más adelante ({later.length})
           <ChevronDown aria-hidden="true" />

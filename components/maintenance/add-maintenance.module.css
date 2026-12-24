@@ -25,6 +25,9 @@
     padding: 0.375rem 0.75rem;
     border-radius: var(--radius-control);
     cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
 
     > input {
       flex: none;
@@ -58,6 +61,7 @@
   }
 
   .moments {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.1875rem;
@@ -68,8 +72,30 @@
     border-radius: calc(var(--radius-control) + 0.1875rem);
     background-color: var(--sunken);
 
+    /* The mark of the chosen one slides from one to the other. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0.1875rem;
+      inset-inline-start: 0.1875rem;
+      inline-size: calc((100% - 0.5625rem) / 2);
+      border-radius: var(--radius-control);
+      background-color: var(--ink);
+      transition: translate 260ms var(--ease-out);
+    }
+
+    &:has(.moment:last-child :checked)::before {
+      translate: calc(100% + 0.1875rem) 0;
+    }
+
     &:disabled {
       opacity: 0.6;
+    }
+
+    @media (forced-colors: active) {
+      &::before {
+        content: none;
+      }
     }
   }
 
@@ -85,9 +111,7 @@
     line-height: 1.25;
     text-align: center;
     cursor: pointer;
-    transition:
-      background-color 150ms,
-      color 150ms;
+    transition: color 150ms;
 
     /* Covers the label, so touch exploration and the focus of assistive technology land on the whole of it. */
     > input {
@@ -101,7 +125,6 @@
     }
 
     &:has(:checked) {
-      background-color: var(--ink);
       color: var(--surface);
     }
 

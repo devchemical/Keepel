@@ -89,6 +89,9 @@
     --shadow-lift: 0 1rem 2.5rem rgb(15 23 42 / 0.22);
     --shadow-float: 0 0.625rem 1.875rem rgb(15 23 42 / 0.16);
 
+    /* How what appears or moves slows down. */
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
     /* Type: one variable family. Headings and figures use its wide cut. */
     /* Without the root layout, as when it fails, there is no downloaded family. */
     --font-text: var(--font-mona-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;

@@ -12,25 +12,27 @@ import { LogRecord, LogRecords, MaintenanceLog } from "@/components/maintenance/
 import { Button } from "@/components/ui/button"
 import { EmptyMessage } from "@/components/ui/message"
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton"
+import { ReflowTransition, RevealTransition, useDeferredData, useSnapshotView } from "@/components/ui/transition"
 import { AddVehicleDialog } from "@/components/vehicles/add-vehicle-dialog"
 import { useData } from "@/contexts"
 import { localToday } from "@/lib/data/calendar-day"
 import { forecastHeadline, forecastOutlook } from "@/lib/data/forecast-messages"
 import { selectLaterScheduledServices, selectScheduledServices } from "@/lib/data/scheduled-services"
-import { snapshotView } from "@/lib/data/snapshot-machine"
 import styles from "./dashboard.module.css"
 
 /** The home page of an account: what needs attention first, then each vehicle, then what was spent. */
 export function Dashboard() {
   const { vehicles, snapshot } = useData()
   const [addingVehicle, setAddingVehicle] = useState(false)
-  const view = snapshotView(snapshot)
+  const view = useSnapshotView(snapshot)
 
   return (
     <View data-snapshot-status={snapshot.status}>
       <DataRecovery />
       {view === "skeleton" ? (
-        <DashboardSkeleton />
+        <RevealTransition>
+          <DashboardSkeleton />
+        </RevealTransition>
       ) : view !== "content" ? (
         <ViewHeader title="Inicio" />
       ) : vehicles.length === 0 ? (
@@ -44,7 +46,9 @@ export function Dashboard() {
           </Button>
         </ViewHeader>
       ) : (
-        <Overview onAddVehicle={() => setAddingVehicle(true)} />
+        <RevealTransition>
+          <Overview onAddVehicle={() => setAddingVehicle(true)} />
+        </RevealTransition>
       )}
       {view === "content" && <RefreshData />}
       <AddVehicleDialog open={addingVehicle} onOpenChange={setAddingVehicle} />
@@ -53,7 +57,11 @@ export function Dashboard() {
 }
 
 function Overview({ onAddVehicle }: { onAddVehicle(): void }) {
-  const { vehicles, maintenanceRecords, scheduledServices, activity } = useData()
+  const data = useData()
+  const vehicles = useDeferredData(data.vehicles)
+  const maintenanceRecords = useDeferredData(data.maintenanceRecords)
+  const scheduledServices = useDeferredData(data.scheduledServices)
+  const activity = useDeferredData(data.activity)
   const addMaintenance = useAddMaintenance()
   const today = localToday()
   const due = selectScheduledServices(scheduledServices, today)
@@ -77,7 +85,9 @@ function Overview({ onAddVehicle }: { onAddVehicle(): void }) {
       </ViewHeader>
 
       {/* Stays without rows: after cancelling the last one, focus has somewhere to go. */}
-      <ForecastList forecasts={due} later={later} showVehicle />
+      <ReflowTransition>
+        <ForecastList forecasts={due} later={later} showVehicle />
+      </ReflowTransition>
 
       <ViewSection
         title="Tus vehículos"

@@ -27,6 +27,8 @@ const nextConfig = {
       },
     ]
   },
+  // Navigations run React's <ViewTransition>. It does not change the version of React that Next.js uses.
+  experimental: { viewTransition: true },
   // Empty turbopack config to silence the Turbopack warning
   turbopack: {},
 }

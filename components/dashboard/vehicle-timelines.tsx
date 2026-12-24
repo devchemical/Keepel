@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, type CSSProperties } from "react"
+import { startTransition, useState, type CSSProperties } from "react"
 import Link from "next/link"
 import { clsx } from "clsx"
 import { Button } from "@/components/ui/button"
 import { Plate } from "@/components/ui/plate"
+import { FORWARD, SharedTransition } from "@/components/ui/transition"
 import type { ScheduledService, Vehicle } from "@/contexts"
 import { forecastDue, forecastName } from "@/lib/data/forecast-messages"
 import { TIMELINE_NOW, timelineMonths, vehicleTimeline, type ActivityDay } from "@/lib/data/maintenance-activity"
@@ -62,13 +63,17 @@ export function VehicleTimelines({ vehicles, activity, forecasts, today, linked 
             const next = forecasts[nextOf(vehicle)]
             const { done, overdueFrom, planned } = vehicleTimeline(vehicle.id, activity, forecasts, today)
             const due = next && forecastDue(next)
+            const name = (
+              <span className={styles.name}>
+                {vehicle.make} {vehicle.model}
+              </span>
+            )
+            const plate = <Plate value={vehicle.license_plate ?? null} />
             const lane = (
               <>
                 <span className={styles.identity}>
-                  <span className={styles.name}>
-                    {vehicle.make} {vehicle.model}
-                  </span>
-                  <Plate value={vehicle.license_plate ?? null} />
+                  {linked ? <SharedTransition name={`vehicle-name-${vehicle.id}`}>{name}</SharedTransition> : name}
+                  {linked ? <SharedTransition name={`vehicle-plate-${vehicle.id}`}>{plate}</SharedTransition> : plate}
                 </span>
                 <span aria-hidden="true" className={styles.road} style={now}>
                   {done.map((position) => (
@@ -92,7 +97,12 @@ export function VehicleTimelines({ vehicles, activity, forecasts, today, linked 
             return (
               <li key={vehicle.id} className={styles.lane}>
                 {linked ? (
-                  <Link href={`/vehicles/${vehicle.id}/maintenance`} className={styles.vehicle}>
+                  <Link
+                    href={`/vehicles/${vehicle.id}/maintenance`}
+                    prefetch
+                    transitionTypes={FORWARD}
+                    className={styles.vehicle}
+                  >
                     {lane}
                   </Link>
                 ) : (
@@ -122,7 +132,7 @@ export function VehicleTimelines({ vehicles, activity, forecasts, today, linked 
         </ul>
       </div>
       {hidden > 0 && (
-        <Button variant="quiet" size="small" onClick={() => setShowAll(true)}>
+        <Button variant="quiet" size="small" onClick={() => startTransition(() => setShowAll(true))}>
           Ver {hidden} {hidden === 1 ? "vehículo" : "vehículos"} más
         </Button>
       )}

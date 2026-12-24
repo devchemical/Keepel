@@ -28,7 +28,7 @@ test("a chosen theme wins over the system, arrives in the server HTML and can be
 
   await option("Oscuro").click()
   await expect(option("Oscuro")).toBeChecked()
-  expect(await canvas(page)).toBe(DARK_CANVAS)
+  await expect.poll(() => canvas(page)).toBe(DARK_CANVAS)
   expect(await barColor(page, "light")).toBe("#1e293b")
 
   const response = await page.reload()
@@ -38,7 +38,7 @@ test("a chosen theme wins over the system, arrives in the server HTML and can be
   await expect(option("Oscuro")).toBeChecked()
 
   await option("Según el sistema").click()
-  expect(await canvas(page)).toBe(LIGHT_CANVAS)
+  await expect.poll(() => canvas(page)).toBe(LIGHT_CANVAS)
   expect(await barColor(page, "light")).toBe("#ffffff")
   expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain("keepel_theme")
 })
@@ -53,7 +53,7 @@ test("the theme can be changed with the keyboard on a phone", async ({ page }) =
   await page.keyboard.press("O")
   await page.keyboard.press("Enter")
   await expect(page.getByRole("menuitemradio", { name: "Oscuro" })).toBeChecked()
-  expect(await canvas(page)).toBe(DARK_CANVAS)
+  await expect.poll(() => canvas(page)).toBe(DARK_CANVAS)
   await page.keyboard.press("Escape")
   await expect(accountTrigger(page)).toBeFocused()
 })

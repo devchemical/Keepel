@@ -20,6 +20,18 @@
   }
 
   .details {
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 200ms var(--ease-out),
+        content-visibility 200ms allow-discrete;
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+    }
+
     summary {
       min-block-size: 1.75rem;
       font-weight: 600;

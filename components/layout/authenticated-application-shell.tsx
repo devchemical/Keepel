@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 import { Car, Cookie, House, LogOut, Plus, Shield, User } from "lucide-react"
 import { LogoutControl } from "@/components/auth/logout-control"
 import { AddMaintenanceProvider, useAddMaintenance } from "@/components/maintenance/add-maintenance"
@@ -12,6 +12,7 @@ import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
 import { Logo } from "@/components/ui/logo"
 import { PageFailure } from "@/components/ui/message"
 import { Menu, MenuChoice, MenuItem, MenuLabel, MenuLink, MenuSeparator } from "@/components/ui/menu"
+import { fixedInTransitions } from "@/components/ui/transition"
 import { useAuthProjection } from "@/contexts"
 import { AUTH_STATE_STATUS, type CurrentUser } from "@/lib/auth/contracts"
 import { applyDocumentTheme, readDocumentTheme, subscribeToDocumentTheme } from "@/lib/theme/document-theme"
@@ -42,12 +43,12 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Drawn twice, in the top bar and in the floating one. The style sheet shows only the one that fits the window. */
-function NavigationLinks({ className }: { className: string }) {
+function NavigationLinks({ className, style }: { className: string; style?: CSSProperties }) {
   const pathname = usePathname()
   return (
-    <nav aria-label="Navegación principal" className={className}>
+    <nav aria-label="Navegación principal" className={className} style={style}>
       {NAVIGATION.map(({ href, label, icon: Icon }) => (
-        <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
+        <Link key={href} href={href} prefetch aria-current={isActive(pathname, href) ? "page" : undefined}>
           <Icon aria-hidden="true" />
           {label}
         </Link>
@@ -107,8 +108,14 @@ function FloatingBar() {
   const addMaintenance = useAddMaintenance()
   return (
     <div className={styles.floatingBar}>
-      <NavigationLinks className={styles.floatingLinks} />
-      <button type="button" aria-haspopup="dialog" onClick={() => addMaintenance()} className={styles.add}>
+      <NavigationLinks className={styles.floatingLinks} style={fixedInTransitions("floating-links")} />
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => addMaintenance()}
+        className={styles.add}
+        style={fixedInTransitions("floating-add")}
+      >
         <Plus aria-hidden="true" />
         <span className="sr-only">Añadir mantenimiento</span>
       </button>
@@ -120,8 +127,9 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
   const pathname = usePathname()
   const previousPathnameRef = useRef(pathname)
 
-  // Each destination starts at the top; the shell itself never remounts, so nothing else would reset it.
-  useEffect(() => {
+  // Each destination starts at the top; the shell itself never remounts, so nothing else would reset it. In the same
+  // step as the new view, so that a view transition draws it where it will be.
+  useLayoutEffect(() => {
     if (previousPathnameRef.current === pathname) return
     previousPathnameRef.current = pathname
     window.scrollTo(0, 0)
@@ -129,7 +137,7 @@ function AuthenticatedApplicationShell({ user, children }: { user: CurrentUser; 
 
   return (
     <AddMaintenanceProvider>
-      <header className={styles.topBar}>
+      <header className={styles.topBar} style={fixedInTransitions("top-bar")}>
         <Link href="/" className={styles.home}>
           <Logo width={36} />
           Keepel

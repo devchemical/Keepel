@@ -1,9 +1,19 @@
 "use client"
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  startTransition,
+  type ReactNode,
+} from "react"
 import { savePrivacyConsent } from "@/app/actions/privacy"
 import { PrivacyConsentBanner } from "./privacy-consent-banner"
 import { PrivacyPreferencesDialog } from "./privacy-preferences-dialog"
+import { RevealTransition } from "@/components/ui/transition"
 import type { PrivacyConsentChoice, PrivacyConsentState } from "@/lib/privacy/consent"
 
 interface PrivacyConsentContextValue {
@@ -44,7 +54,7 @@ export function ConsentProvider({ children, initialConsent }: ConsentProviderPro
           return
         }
 
-        setConsent(result.consent)
+        startTransition(() => setConsent(result.consent))
         if (closeOnSuccess) closePreferences()
       } catch {
         setError("No hemos podido guardar tu elección. Inténtalo de nuevo.")
@@ -68,12 +78,14 @@ export function ConsentProvider({ children, initialConsent }: ConsentProviderPro
     <PrivacyConsentContext.Provider value={value}>
       {children}
       {consent.preference === "unknown" && (
-        <PrivacyConsentBanner
-          error={error}
-          isPending={isPending}
-          onAccept={() => void saveChoice("accepted")}
-          onReject={() => void saveChoice("rejected")}
-        />
+        <RevealTransition>
+          <PrivacyConsentBanner
+            error={error}
+            isPending={isPending}
+            onAccept={() => void saveChoice("accepted")}
+            onReject={() => void saveChoice("rejected")}
+          />
+        </RevealTransition>
       )}
       <PrivacyPreferencesDialog
         error={error}

@@ -10,6 +10,14 @@ import { Menu, MenuItem } from "@/components/ui/menu"
 import { EmptyMessage } from "@/components/ui/message"
 import { Plate } from "@/components/ui/plate"
 import { SkeletonRows } from "@/components/ui/skeleton"
+import {
+  FORWARD,
+  RevealTransition,
+  RowTransition,
+  SharedTransition,
+  useDeferredData,
+  useSnapshotView,
+} from "@/components/ui/transition"
 import { AddVehicleDialog } from "@/components/vehicles/add-vehicle-dialog"
 import { DeleteVehicleDialog } from "@/components/vehicles/delete-vehicle-dialog"
 import { EditVehicleDialog } from "@/components/vehicles/edit-vehicle-dialog"
@@ -17,7 +25,6 @@ import { useData, type Vehicle } from "@/contexts"
 import { localToday } from "@/lib/data/calendar-day"
 import { forecastDue, forecastName } from "@/lib/data/forecast-messages"
 import { selectLaterScheduledServices, selectScheduledServices } from "@/lib/data/scheduled-services"
-import { snapshotView } from "@/lib/data/snapshot-machine"
 import { formatMileage } from "@/lib/formatters"
 import { NO_ROW_ACTION, transitionRowAction } from "@/lib/ui/row-action"
 import styles from "./vehicles-screen.module.css"
@@ -28,7 +35,7 @@ export function VehiclesScreen() {
   const { vehicles, snapshot } = useData()
   const [adding, setAdding] = useState(false)
   const [rowAction, dispatchRowAction] = useReducer(transitionRowAction<Vehicle>, NO_ROW_ACTION)
-  const view = snapshotView(snapshot)
+  const view = useSnapshotView(snapshot)
 
   return (
     <View data-snapshot-status={snapshot.status}>
@@ -41,10 +48,16 @@ export function VehiclesScreen() {
           </Button>
         )}
       </ViewHeader>
-      {view === "skeleton" && <VehiclesSkeleton />}
+      {view === "skeleton" && (
+        <RevealTransition>
+          <VehiclesSkeleton />
+        </RevealTransition>
+      )}
       {view === "content" &&
         (vehicles.length > 0 ? (
-          <VehicleList onSelect={(action, row) => dispatchRowAction({ type: "SELECT", action, row })} />
+          <RevealTransition>
+            <VehicleList onSelect={(action, row) => dispatchRowAction({ type: "SELECT", action, row })} />
+          </RevealTransition>
         ) : (
           <EmptyMessage title="Aún no tienes vehículos">
             Añade el primero para llevar la cuenta de su mantenimiento.
@@ -81,7 +94,10 @@ export function VehiclesSkeleton() {
 }
 
 function VehicleList({ onSelect }: { onSelect(action: VehicleAction, vehicle: Vehicle): void }) {
-  const { vehicles, scheduledServices } = useData()
+  const data = useData()
+  // Deferred, a vehicle that joins or leaves the list moves the rest.
+  const vehicles = useDeferredData(data.vehicles)
+  const scheduledServices = useDeferredData(data.scheduledServices)
   const today = localToday()
   const forecasts = [
     ...selectScheduledServices(scheduledServices, today),
@@ -95,42 +111,50 @@ function VehicleList({ onSelect }: { onSelect(action: VehicleAction, vehicle: Ve
         const next = forecasts.find(({ service }) => service.vehicle_id === vehicle.id)
         const due = next && forecastDue(next)
         return (
-          <li key={vehicle.id} className={styles.vehicle}>
-            <div className={styles.identity}>
-              <h2 className={styles.name}>
-                <Link href={`/vehicles/${vehicle.id}/maintenance`}>{name}</Link>
-              </h2>
-              <p className={styles.facts}>
-                <Plate value={vehicle.license_plate} />
-                {[vehicle.year, vehicle.color?.toLowerCase()].filter(Boolean).join(", ")}
+          <RowTransition key={vehicle.id}>
+            <li className={styles.vehicle}>
+              <div className={styles.identity}>
+                <SharedTransition name={`vehicle-name-${vehicle.id}`}>
+                  <h2 className={styles.name}>
+                    <Link href={`/vehicles/${vehicle.id}/maintenance`} prefetch transitionTypes={FORWARD}>
+                      {name}
+                    </Link>
+                  </h2>
+                </SharedTransition>
+                <p className={styles.facts}>
+                  <SharedTransition name={`vehicle-plate-${vehicle.id}`}>
+                    <Plate value={vehicle.license_plate} />
+                  </SharedTransition>
+                  {[vehicle.year, vehicle.color?.toLowerCase()].filter(Boolean).join(", ")}
+                </p>
+              </div>
+              <p className={vehicle.mileage === null ? styles.noMileage : styles.mileage}>
+                {vehicle.mileage === null ? "Sin kilómetros" : formatMileage(vehicle.mileage)}
               </p>
-            </div>
-            <p className={vehicle.mileage === null ? styles.noMileage : styles.mileage}>
-              {vehicle.mileage === null ? "Sin kilómetros" : formatMileage(vehicle.mileage)}
-            </p>
-            <p className={styles.next} data-overdue={next?.urgency === "overdue" || undefined}>
-              <b>{next ? forecastName(next.service) : "Sin previsiones"}</b>
-              {due && ` ${due.figure} ${due.meaning}`}
-            </p>
-            <div className={styles.menu}>
-              <Menu
-                trigger={
-                  <Button aria-label={`Acciones de ${name}`} variant="quiet" size="icon">
-                    <MoreVertical aria-hidden="true" />
-                  </Button>
-                }
-              >
-                <MenuItem onClick={() => onSelect("editing", vehicle)}>
-                  <Pencil aria-hidden="true" />
-                  Editar
-                </MenuItem>
-                <MenuItem tone="danger" onClick={() => onSelect("deleting", vehicle)}>
-                  <Trash2 aria-hidden="true" />
-                  Eliminar
-                </MenuItem>
-              </Menu>
-            </div>
-          </li>
+              <p className={styles.next} data-overdue={next?.urgency === "overdue" || undefined}>
+                <b>{next ? forecastName(next.service) : "Sin previsiones"}</b>
+                {due && ` ${due.figure} ${due.meaning}`}
+              </p>
+              <div className={styles.menu}>
+                <Menu
+                  trigger={
+                    <Button aria-label={`Acciones de ${name}`} variant="quiet" size="icon">
+                      <MoreVertical aria-hidden="true" />
+                    </Button>
+                  }
+                >
+                  <MenuItem onClick={() => onSelect("editing", vehicle)}>
+                    <Pencil aria-hidden="true" />
+                    Editar
+                  </MenuItem>
+                  <MenuItem tone="danger" onClick={() => onSelect("deleting", vehicle)}>
+                    <Trash2 aria-hidden="true" />
+                    Eliminar
+                  </MenuItem>
+                </Menu>
+              </div>
+            </li>
+          </RowTransition>
         )
       })}
     </ul>

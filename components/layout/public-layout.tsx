@@ -7,6 +7,7 @@ import { isShellPath } from "@/components/layout/authenticated-application-shell
 import { PrivacySettingsTrigger } from "@/components/privacy/privacy-settings-trigger"
 import { ButtonLink } from "@/components/ui/button"
 import { Logo } from "@/components/ui/logo"
+import { fixedInTransitions } from "@/components/ui/transition"
 import { useAuthProjection } from "@/contexts"
 import { AUTH_STATE_STATUS } from "@/lib/auth/contracts"
 import styles from "./public-layout.module.css"
@@ -20,7 +21,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
+      <header className={styles.topBar} style={fixedInTransitions("top-bar")}>
         <Link href="/" className={styles.home}>
           <Logo width={36} />
           Keepel

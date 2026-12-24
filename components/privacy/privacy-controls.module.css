@@ -21,6 +21,14 @@
     border-radius: var(--radius-panel);
     background-color: var(--surface);
     box-shadow: var(--shadow-lift);
+    transition:
+      opacity 300ms ease-out,
+      translate 300ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 1rem;
+    }
 
     > div > h2 {
       margin-block-end: 0.25rem;
