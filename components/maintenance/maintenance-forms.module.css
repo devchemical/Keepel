@@ -5,6 +5,14 @@
     padding: 0.75rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-control);
+    transition:
+      opacity 200ms ease-out,
+      translate 200ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
   }
 
   .jobName {

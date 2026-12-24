@@ -11,9 +11,28 @@ export function subscribeToDocumentTheme(onChange: () => void) {
   return () => observer.disconnect()
 }
 
+let lastSwap: ViewTransition | undefined
+
+/** The page fades from one theme to the other as a whole, where the browser can. */
 export function applyDocumentTheme(theme: Theme) {
   document.cookie = serializeThemeCookie(theme, window.location.protocol === "https:")
+  if (!document.startViewTransition) {
+    paintTheme(theme)
+    return
+  }
 
+  const root = document.documentElement
+  root.dataset.themeSwap = ""
+  const swap = document.startViewTransition(() => paintTheme(theme))
+  lastSwap = swap
+  // A hidden page, or another change, skips the animation and not the theme.
+  swap.ready.catch(() => {})
+  void swap.finished.finally(() => {
+    if (lastSwap === swap) delete root.dataset.themeSwap
+  })
+}
+
+function paintTheme(theme: Theme) {
   const attribute = themeAttribute(theme)
   if (attribute) document.documentElement.dataset.theme = attribute
   else delete document.documentElement.dataset.theme

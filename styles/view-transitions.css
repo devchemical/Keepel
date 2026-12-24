@@ -1,0 +1,120 @@
+/*
+ * What moves when a view, a list or the theme changes. React chooses what takes part (`components/ui/transition.tsx`)
+ * and gives it one of these classes. A browser without view transitions shows the change at once.
+ */
+@layer base {
+  /* The page answers from the first moment, also while it moves. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 240ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 180ms;
+  }
+
+  /* From one view to another: the old one leaves first. */
+  ::view-transition-old(.leave) {
+    animation:
+      vt-fade 90ms ease-in reverse both,
+      vt-shift 90ms ease-in reverse both;
+  }
+
+  ::view-transition-new(.arrive) {
+    animation:
+      vt-fade 200ms ease-out 60ms both,
+      vt-shift 240ms var(--ease-out) 60ms both;
+  }
+
+  /* Deeper into the application, or back out of it. */
+  ::view-transition-new(.forward),
+  ::view-transition-old(.back) {
+    --vt-from: 1.25rem 0;
+  }
+
+  ::view-transition-old(.forward),
+  ::view-transition-new(.back) {
+    --vt-from: -1.25rem 0;
+  }
+
+  /* A row that joins a list, or leaves it. */
+  ::view-transition-new(.row) {
+    --vt-from: 0 -0.5rem;
+
+    animation:
+      vt-fade 180ms ease-out 80ms both,
+      vt-shift 220ms var(--ease-out) 80ms both;
+  }
+
+  ::view-transition-old(.row) {
+    animation: vt-fade 120ms ease-in reverse both;
+  }
+
+  /* What stays over the page does not take part: only the page moves. It fades when the other view has none. */
+  ::view-transition-group(.fixed) {
+    z-index: 1;
+    animation: none;
+  }
+
+  ::view-transition-old(.fixed):not(:only-child) {
+    display: none;
+  }
+
+  ::view-transition-new(.fixed):not(:only-child) {
+    animation: none;
+  }
+
+  /* The glass is copied to the group, but not the shape that cuts it. */
+  ::view-transition-group(floating-links) {
+    border-radius: 99rem;
+  }
+
+  [data-sonner-toaster] {
+    view-transition-name: toasts;
+    view-transition-class: fixed;
+  }
+
+  /*
+   * What takes part is painted over everything else, so it would cover an open dialog or menu. The whole page changes
+   * theme as one picture, and the colours do not make their own way under it.
+   */
+  :root:has(> body > dialog),
+  :root:has(> body > dialog) *,
+  :root:has(:popover-open) *,
+  :root[data-theme-swap] * {
+    view-transition-name: none !important;
+  }
+
+  :root[data-theme-swap] * {
+    transition: none !important;
+  }
+
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-shift {
+    from {
+      translate: var(--vt-from, 0);
+    }
+  }
+
+  /* Without movement, a change is still seen: it fades. */
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) {
+      animation: none !important;
+    }
+
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      --vt-from: 0 !important;
+    }
+  }
+}

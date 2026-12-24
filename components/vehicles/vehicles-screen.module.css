@@ -23,6 +23,8 @@
   }
 
   .name {
+    /* As wide as its text, which is what travels to the title of the vehicle. */
+    justify-self: start;
     font-size: 1.25rem;
     font-weight: 650;
     line-height: 1.25;

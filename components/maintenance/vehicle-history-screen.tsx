@@ -13,13 +13,20 @@ import { Menu, MenuItem } from "@/components/ui/menu"
 import { EmptyMessage } from "@/components/ui/message"
 import { Plate } from "@/components/ui/plate"
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton"
+import {
+  BACK,
+  ReflowTransition,
+  RevealTransition,
+  SharedTransition,
+  useSettledData,
+  useSnapshotView,
+} from "@/components/ui/transition"
 import { MileageDialog } from "@/components/vehicles/mileage-dialog"
 import { useData, type MaintenanceRecord, type Vehicle } from "@/contexts"
 import { formatCalendarDay, localToday } from "@/lib/data/calendar-day"
 import { summaryTypes, yearTotals, type YearTotals } from "@/lib/data/maintenance-activity"
 import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 import { selectLaterScheduledServices, selectScheduledServices } from "@/lib/data/scheduled-services"
-import { snapshotView } from "@/lib/data/snapshot-machine"
 import { formatCount, formatCurrency, formatMileage } from "@/lib/formatters"
 import { NO_ROW_ACTION, transitionRowAction } from "@/lib/ui/row-action"
 import { DeleteMaintenanceDialog } from "./delete-maintenance-dialog"
@@ -33,21 +40,23 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
     selectHistory(id)
     return () => selectHistory()
   }, [id, selectHistory])
-  const view = snapshotView(snapshot)
+  const view = useSnapshotView(snapshot)
   const vehicle = vehicles.find((row) => row.id === id)
 
   return (
     <View data-snapshot-status={snapshot.status}>
       <DataRecovery />
       {view === "content" && vehicle ? (
-        <>
+        <RevealTransition>
           <VehicleHeader vehicle={vehicle} />
           <Forecasts vehicleId={id} />
           <History vehicleId={id} />
           <RefreshData />
-        </>
+        </RevealTransition>
       ) : view === "skeleton" || (view === "content" && isLoading) ? (
-        <VehicleHistorySkeleton />
+        <RevealTransition>
+          <VehicleHistorySkeleton />
+        </RevealTransition>
       ) : (
         <ViewHeader
           title={view === "content" ? "Este vehículo ya no está" : "Vehículo"}
@@ -62,7 +71,7 @@ export function VehicleHistoryScreen({ id }: { id: string }) {
   )
 }
 
-export function VehicleHistorySkeleton() {
+function VehicleHistorySkeleton() {
   return (
     <>
       <div role="status" aria-label="Cargando vehículo" aria-busy="true">
@@ -78,15 +87,18 @@ function VehicleHeader({ vehicle }: { vehicle: Vehicle }) {
   const [updating, setUpdating] = useState(false)
   return (
     <div className={styles.vehicle}>
-      <ButtonLink variant="quiet" size="small" className={styles.back} href="/vehicles">
+      <ButtonLink variant="quiet" size="small" className={styles.back} href="/vehicles" prefetch transitionTypes={BACK}>
         <ChevronLeft aria-hidden="true" />
         Vehículos
       </ButtonLink>
       <ViewHeader
         title={`${vehicle.make} ${vehicle.model}`}
+        transitionName={`vehicle-name-${vehicle.id}`}
         description={
           <span className={styles.facts}>
-            <Plate value={vehicle.license_plate} />
+            <SharedTransition name={`vehicle-plate-${vehicle.id}`}>
+              <Plate value={vehicle.license_plate} />
+            </SharedTransition>
             {[vehicle.year, vehicle.color?.toLowerCase(), vehicle.vin && `bastidor ${vehicle.vin}`]
               .filter(Boolean)
               .join(", ")}
@@ -111,7 +123,7 @@ function VehicleHeader({ vehicle }: { vehicle: Vehicle }) {
 }
 
 function Forecasts({ vehicleId }: { vehicleId: string }) {
-  const { scheduledServices } = useData()
+  const scheduledServices = useSettledData(useData().scheduledServices)
   const addMaintenance = useAddMaintenance()
   const own = scheduledServices.filter((service) => service.vehicle_id === vehicleId)
   const today = localToday()
@@ -138,10 +150,12 @@ const ALL_TYPES = "all"
 function History({ vehicleId }: { vehicleId: string }) {
   const { history: loaded, filterHistory, changeHistoryPage, isLoading } = useData()
   const addMaintenance = useAddMaintenance()
-  const history = loaded?.vehicleId === vehicleId ? loaded : null
+  const current = loaded?.vehicleId === vehicleId ? loaded : null
+  // One list gives way to the next. The filter over it answers at once, and is not a change of the list.
+  const history = useSettledData(current && { ...current, requestedType: current.type })
   const years = history ? yearTotals(history.summary, history.type) : []
   // While another type loads its choice shows at once; if the load fails, the choice is again the list on screen.
-  const chosen = history && (isLoading ? history.requestedType : history.type)
+  const chosen = current && (isLoading ? current.requestedType : current.type)
   const types = history ? summaryTypes(history.summary) : []
   const listed = chosen && !types.includes(chosen) ? [...types, chosen] : types
 
@@ -186,29 +200,31 @@ function History({ vehicleId }: { vehicleId: string }) {
         />
       )}
       {history && history.summary.length > 0 && (
-        <div className={styles.history} aria-busy={isLoading}>
-          <p role="status">{describeTotals(years)}</p>
-          <Records records={history.records} years={years} vehicleId={vehicleId} />
-          {(history.page > 1 || history.hasNext) && (
-            <nav aria-label="Paginación del historial" className={styles.pages}>
-              <Button
-                variant="secondary"
-                disabled={isLoading || history.page <= 1}
-                onClick={() => changeHistoryPage("previous")}
-              >
-                Página anterior
-              </Button>
-              <span role="status">Página {history.page}</span>
-              <Button
-                variant="secondary"
-                disabled={isLoading || !history.hasNext}
-                onClick={() => changeHistoryPage("next")}
-              >
-                Página siguiente
-              </Button>
-            </nav>
-          )}
-        </div>
+        <ReflowTransition>
+          <div className={styles.history} aria-busy={isLoading}>
+            <p role="status">{describeTotals(years)}</p>
+            <Records records={history.records} years={years} vehicleId={vehicleId} />
+            {(history.page > 1 || history.hasNext) && (
+              <nav aria-label="Paginación del historial" className={styles.pages}>
+                <Button
+                  variant="secondary"
+                  disabled={isLoading || history.page <= 1}
+                  onClick={() => changeHistoryPage("previous")}
+                >
+                  Página anterior
+                </Button>
+                <span role="status">Página {history.page}</span>
+                <Button
+                  variant="secondary"
+                  disabled={isLoading || !history.hasNext}
+                  onClick={() => changeHistoryPage("next")}
+                >
+                  Página siguiente
+                </Button>
+              </nav>
+            )}
+          </div>
+        </ReflowTransition>
       )}
     </ViewSection>
   )

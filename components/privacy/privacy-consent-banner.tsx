@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { FormError } from "@/components/ui/notice"
 import { TextLink } from "@/components/ui/text-link"
+import { fixedInTransitions } from "@/components/ui/transition"
 import styles from "./privacy-controls.module.css"
 
 interface PrivacyConsentBannerProps {
@@ -14,7 +15,11 @@ interface PrivacyConsentBannerProps {
 
 export function PrivacyConsentBanner({ error, isPending, onAccept, onReject }: PrivacyConsentBannerProps) {
   return (
-    <section aria-label="Preferencias de privacidad" className={styles.banner}>
+    <section
+      aria-label="Preferencias de privacidad"
+      className={styles.banner}
+      style={fixedInTransitions("privacy-banner")}
+    >
       <div>
         <h2>Tu privacidad, tu elección</h2>
         <p>

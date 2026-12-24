@@ -160,7 +160,7 @@
       background-color: var(--brand-soft);
       opacity: 0;
       transition:
-        translate 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        translate 380ms var(--ease-out),
         opacity 150ms;
     }
 

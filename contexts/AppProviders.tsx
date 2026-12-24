@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useEffect } from "react"
 import { Toaster } from "sonner"
 import { AuthProjectionProvider, AuthProjectionSynchronization } from "./AuthProjectionContext"
 import { DataProvider } from "./DataContext"
@@ -8,6 +8,7 @@ import { DataApiProvider } from "./DataApiContext"
 import { ConsentProvider } from "@/components/privacy/consent-provider"
 import { ContextErrorBoundary } from "@/components/ui/context-error-boundary"
 import { AuthenticatedApplicationBoundary } from "@/components/layout/authenticated-application-shell"
+import { keepInputDuringCaptures } from "@/lib/ui/capture-input"
 import type { AuthState } from "@/lib/auth/contracts"
 import type { PrivacyConsentState } from "@/lib/privacy/consent"
 
@@ -29,6 +30,8 @@ interface AppProvidersProps {
 }
 
 export function AppProviders({ children, initialAuthState, initialPrivacyConsent }: AppProvidersProps) {
+  useEffect(() => keepInputDuringCaptures(document), [])
+
   return (
     <ContextErrorBoundary>
       <ConsentProvider initialConsent={initialPrivacyConsent}>

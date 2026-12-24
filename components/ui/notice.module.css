@@ -6,6 +6,18 @@
     line-height: 1.45;
   }
 
+  /* One that answers what was just done. */
+  .notice[role="alert"] {
+    transition:
+      opacity 180ms ease-out,
+      translate 180ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+
   .neutral {
     background-color: var(--sunken);
     color: var(--ink);
