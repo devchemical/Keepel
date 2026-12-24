@@ -18,10 +18,11 @@ import {
   Clock,
   XCircle,
 } from "lucide-react"
-import { useId, useReducer, useState } from "react"
+import { useId, useReducer, useRef, useState } from "react"
 import { useData } from "@/contexts"
 import { toast } from "sonner"
 import { AddMaintenanceDialog } from "@/components/maintenance/add-maintenance-dialog"
+import { CancelForecastDialog } from "@/components/maintenance/cancel-forecast-dialog"
 import { EditScheduledServiceDialog } from "@/components/maintenance/edit-scheduled-service-dialog"
 
 import type { ScheduledService } from "@/contexts"
@@ -31,7 +32,7 @@ import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 import { OPERATION_SUCCESS_MESSAGES, operationMessage } from "@/lib/data/operation-messages"
 import { NO_ROW_ACTION, transitionRowAction } from "@/lib/ui/row-action"
 
-type RowSelection = { action: "completing" | "editing"; row: ScheduledService }
+type RowSelection = { action: "completing" | "editing" | "cancelling"; row: ScheduledService }
 
 interface UpcomingMaintenanceProps {
   upcomingMaintenance: ScheduledServiceRow<ScheduledService, ScheduleReminder>[]
@@ -51,6 +52,7 @@ export function UpcomingMaintenance({
   const [showAll, setShowAll] = useState(false)
   const [showLater, setShowLater] = useState(false)
   const laterListId = useId()
+  const titleRef = useRef<HTMLDivElement>(null)
   const select = ({ action, row }: RowSelection) => dispatchRowAction({ type: "SELECT", action, row })
 
   const cancel = async (id: string) => {
@@ -59,7 +61,11 @@ export function UpcomingMaintenance({
     try {
       const message = operationMessage("crud", await cancelScheduledService(id))
       if (message) toast.error(message)
-      else toast.success(OPERATION_SUCCESS_MESSAGES["schedule.cancel"])
+      else {
+        toast.success(OPERATION_SUCCESS_MESSAGES["schedule.cancel"])
+        // The cancelled row, and the menu button that had focus, are gone.
+        titleRef.current?.focus()
+      }
     } catch {
       toast.error("No se pudo confirmar la cancelación")
     } finally {
@@ -103,7 +109,7 @@ export function UpcomingMaintenance({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle ref={titleRef} tabIndex={-1} className="flex items-center gap-2 outline-none">
           <Calendar className="h-5 w-5 text-green-700" />
           Próximos Mantenimientos
         </CardTitle>
@@ -124,7 +130,6 @@ export function UpcomingMaintenance({
                 {...row}
                 actionsDisabled={cancellingId !== null}
                 onSelect={select}
-                onCancel={(id) => void cancel(id)}
               />
             ))}
 
@@ -170,7 +175,6 @@ export function UpcomingMaintenance({
                     {...row}
                     actionsDisabled={cancellingId !== null}
                     onSelect={select}
-                    onCancel={(id) => void cancel(id)}
                   />
                 ))}
               </div>
@@ -194,14 +198,26 @@ export function UpcomingMaintenance({
           onOpenChange={(open) => !open && dispatchRowAction({ type: "CLEAR", action: "editing" })}
         />
       )}
+      {rowAction.status === "cancelling" && (
+        <CancelForecastDialog
+          forecastName={forecastName(rowAction.row)}
+          open
+          onOpenChange={(open) => !open && dispatchRowAction({ type: "CLEAR", action: "cancelling" })}
+          onConfirm={() => {
+            dispatchRowAction({ type: "CLEAR", action: "cancelling" })
+            void cancel(rowAction.row.id)
+          }}
+        />
+      )}
     </Card>
   )
 }
 
+const forecastName = (forecast: ScheduledService) => forecast.description || maintenanceTypeLabel(forecast.type)
+
 type ScheduledServiceRowProps = ScheduledServiceRow<ScheduledService> & {
   actionsDisabled: boolean
   onSelect: (selection: RowSelection) => void
-  onCancel: (id: string) => void
 }
 
 function ScheduledServiceRow({
@@ -210,13 +226,12 @@ function ScheduledServiceRow({
   urgency,
   actionsDisabled,
   onSelect,
-  onCancel,
 }: ScheduledServiceRowProps) {
   const scheduledDate = maintenance.scheduled_date
   const overdue = urgency === "overdue"
   const later = urgency === "later"
   const serviceLabel = maintenanceTypeLabel(maintenance.type)
-  const accessibleName = maintenance.description || serviceLabel
+  const accessibleName = forecastName(maintenance)
 
   return (
     <div
@@ -286,7 +301,10 @@ function ScheduledServiceRow({
             <CheckCircle className="mr-2 h-4 w-4" />
             Completar previsión
           </DropdownMenuItem>
-          <DropdownMenuItem disabled={actionsDisabled} onClick={() => onCancel(maintenance.id)}>
+          <DropdownMenuItem
+            disabled={actionsDisabled}
+            onClick={() => onSelect({ action: "cancelling", row: maintenance })}
+          >
             <XCircle className="mr-2 h-4 w-4" />
             Cancelar previsión
           </DropdownMenuItem>
