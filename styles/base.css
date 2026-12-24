@@ -1,79 +1,115 @@
-/* Element defaults shared by every page. Tailwind's preflight resets the box model until phase 6 (ADR 0006). */
+/* What every page starts from: browser defaults evened out, then the defaults of Keepel. */
 @layer base {
-  /* 1. Default line colour */
   *,
   *::before,
   *::after {
-    border-color: var(--line);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid var(--line);
     outline-color: var(--brand);
   }
 
-  /* 2. Selection theming */
+  *:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
   ::selection {
     background-color: var(--brand);
     color: var(--on-brand);
   }
 
-  /* 3. Page and body typography */
   html {
+    line-height: 1.5;
     /* Keeps the page still when a dialog hides its scrollbar. */
     scrollbar-gutter: stable;
+    /* iOS enlarges text on its own when the phone turns. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (prefers-reduced-motion: no-preference) {
+      interpolate-size: allow-keywords;
+    }
   }
 
   body {
     background-color: var(--canvas);
     color: var(--ink);
     font-family: var(--font-text);
-    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* 4. Heading typography */
+  * {
+    scrollbar-color: var(--control) transparent;
+    scrollbar-width: thin;
+  }
+
+  /* Text. Every heading takes its size from the component that has it. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
   h1 {
     font-stretch: var(--stretch-display);
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    text-wrap: balance;
-  }
-
   p {
+    overflow-wrap: break-word;
     text-wrap: pretty;
   }
 
-  p,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    overflow-wrap: break-word;
+  a {
+    color: inherit;
+    text-decoration: inherit;
   }
 
-  /* 5. Media defaults */
+  code {
+    font-family: var(--font-code);
+    font-size: 1em;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
   img,
-  picture,
-  video,
-  canvas,
   svg {
     display: block;
-    max-width: 100%;
-    height: auto;
+    max-inline-size: 100%;
+    block-size: auto;
   }
 
-  /* 6 Form controls theming */
+  /* Controls look like the text around them until a component says otherwise. */
+  button,
   input,
-  textarea,
   select,
-  progress,
-  meter {
+  textarea {
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  input,
+  select,
+  textarea {
     accent-color: var(--brand);
     caret-color: var(--brand);
   }
@@ -83,37 +119,23 @@
     min-inline-size: 0;
   }
 
-  textarea {
-    field-sizing: content;
-    min-height: 2.5rem;
+  /* Safari collapses an empty date field and centres its value. */
+  ::-webkit-date-and-time-value {
+    min-block-size: 1lh;
+    text-align: inherit;
   }
 
-  /* 8. Scrollbar theming */
-  * {
-    scrollbar-color: var(--control) transparent;
-    scrollbar-width: thin;
+  /* Only for screen readers. */
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  /* 9. List reset for navs (semantic lists that don't look like lists) */
-  :where(ul, ol):where([role="list"]) {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  /* 10. Anchor defaults */
-  a:not([class]) {
-    text-decoration-skip-ink: auto;
-    color: currentColor;
-  }
-
-  /* 11. Table defaults */
-  table {
-    border-collapse: collapse;
-    text-indent: 0;
-  }
-
-  /* 12. Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -125,13 +147,6 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      interpolate-size: allow-keywords;
-    }
-  }
-
-  /* 13. High contrast mode support */
   @media (prefers-contrast: more) {
     *,
     *::before,

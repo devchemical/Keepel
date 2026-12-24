@@ -1,67 +1,10 @@
 /*
  * Layer order for the whole application (ADR 0006). Later layers win whatever their specificity.
- *   theme       Tailwind's own variables, until phase 6.
- *   tokens      Design tokens.
- *   base        Element defaults: Tailwind's preflight, then styles/base.css.
- *   components  Unused; Tailwind declares it.
- *   utilities   Tailwind classes.
- *   legacy      Patches over Tailwind classes.
- *   ui          CSS Modules of migrated components.
+ *   tokens  Design tokens.
+ *   base    Element defaults.
+ *   ui      CSS Modules.
  */
-@layer theme, tokens, base, components, utilities, legacy, ui;
+@layer tokens, base, ui;
 
-@import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../styles/base.css";
-@import "../styles/legacy.css";
-
-/* Tailwind names for the same tokens, so views that still use utilities share the palette. */
-@theme inline {
-  --font-sans: var(--font-text);
-  --font-mono: var(--font-code);
-
-  --color-canvas: var(--canvas);
-  --color-surface: var(--surface);
-  --color-surface-hover: var(--surface-hover);
-  --color-sunken: var(--sunken);
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-line: var(--line);
-  --color-scrim: var(--scrim);
-  --color-brand: var(--brand);
-  --color-brand-hover: var(--brand-hover);
-  --color-brand-soft: var(--brand-soft);
-  --color-on-brand-soft: var(--on-brand-soft);
-  --color-danger-hover: var(--danger-hover);
-  --color-danger-soft: var(--danger-soft);
-  --color-on-danger-soft: var(--on-danger-soft);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
-  --color-on-warn-soft: var(--on-warn-soft);
-
-  /* shadcn names used by the components not migrated yet. */
-  --color-background: var(--canvas);
-  --color-foreground: var(--ink);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--ink);
-  --color-popover: var(--surface);
-  --color-popover-foreground: var(--ink);
-  --color-primary: var(--brand);
-  --color-primary-foreground: var(--on-brand);
-  --color-secondary: var(--sunken);
-  --color-secondary-foreground: var(--ink);
-  --color-muted: var(--sunken);
-  --color-muted-foreground: var(--ink-2);
-  --color-accent: var(--surface-hover);
-  --color-accent-foreground: var(--ink);
-  --color-destructive: var(--danger);
-  --color-destructive-foreground: var(--on-danger);
-  --color-border: var(--line);
-  --color-input: var(--control);
-  --color-ring: var(--brand);
-
-  --radius-sm: calc(var(--radius-control) - 4px);
-  --radius-md: calc(var(--radius-control) - 2px);
-  --radius-lg: var(--radius-control);
-  --radius-xl: calc(var(--radius-control) + 4px);
-}

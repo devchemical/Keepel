@@ -9,7 +9,6 @@
   "bracketSpacing": true,
   "arrowParens": "always",
   "endOfLine": "lf",
-  "sortTailwindcss": {},
   "sortPackageJson": false,
   "ignorePatterns": [
     "node_modules",
