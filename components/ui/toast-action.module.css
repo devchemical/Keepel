@@ -1,0 +1,29 @@
+@layer ui {
+  .action {
+    flex: none;
+    min-block-size: 2.25rem;
+    margin-inline-start: auto;
+    padding-inline: 0.875rem;
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: color-mix(in oklab, currentColor 14%, transparent);
+    color: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline-color: currentColor;
+    }
+
+    @media (pointer: coarse) {
+      min-block-size: var(--size-control);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, currentColor 24%, transparent);
+      }
+    }
+  }
+}

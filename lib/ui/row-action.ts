@@ -8,9 +8,9 @@
 //
 // Every other pair keeps its state: a dialog closing never clears another dialog's selection.
 // Vehicle and maintenance lists select `editing` and `deleting`; the dashboard selects
-// `completing`, `editing` and `cancelling`.
+// `completing` and `editing`.
 
-export const ROW_ACTION_STATUS = ["none", "editing", "deleting", "completing", "cancelling"] as const
+export const ROW_ACTION_STATUS = ["none", "editing", "deleting", "completing"] as const
 export type RowActionStatus = (typeof ROW_ACTION_STATUS)[number]
 export type SelectedRowAction = Exclude<RowActionStatus, "none">
 
@@ -19,7 +19,6 @@ export type RowAction<T> =
   | { status: "editing"; row: T }
   | { status: "deleting"; row: T }
   | { status: "completing"; row: T }
-  | { status: "cancelling"; row: T }
 
 export type RowActionEvent<T> =
   | { type: "SELECT"; action: SelectedRowAction; row: T }
