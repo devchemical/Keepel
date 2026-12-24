@@ -4,6 +4,7 @@ import { OperationRecovery } from "@/components/data/operation-recovery"
 import { useData } from "@/contexts"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
+import { FormError } from "@/components/ui/form-error"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { AlertTriangle, Loader2 } from "lucide-react"
 
@@ -49,21 +50,14 @@ export function DeleteVehicleDialog({ vehicle, open, onOpenChange }: DeleteVehic
         </DialogHeader>
 
         <div className="bg-destructive/10 border-destructive/20 mb-4 rounded-md border p-3">
-          <p className="text-destructive-foreground text-sm">
+          <p className="text-on-danger-soft text-sm">
             <strong>Advertencia:</strong> Esta acción eliminará permanentemente el vehículo y todos sus registros de
             mantenimiento asociados. Esta acción no se puede deshacer.
           </p>
         </div>
 
         <OperationRecovery ownedOperationId={editor.ownedOperationId} />
-        {editor.error && (
-          <div
-            role="alert"
-            className="text-destructive-foreground bg-destructive/10 border-destructive/20 rounded-md border p-3 text-sm"
-          >
-            {editor.error}
-          </div>
-        )}
+        {editor.error && <FormError>{editor.error}</FormError>}
 
         <div className="flex gap-2 pt-4">
           <Button

@@ -9,6 +9,7 @@ import { useData } from "@/contexts"
 import { JOURNAL_BATCH_ALERT } from "@/lib/data/operation-messages"
 import { useEditor } from "@/hooks/use-editor"
 import { Button } from "@/components/ui/button"
+import { FormError } from "@/components/ui/form-error"
 import {
   Dialog,
   DialogContent,
@@ -254,6 +255,7 @@ export function AddMaintenanceDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
+                      aria-label={`Quitar servicio ${index + 1}`}
                       onClick={() => removeService(service.id)}
                       className="text-muted-foreground hover:text-destructive absolute top-1.5 right-1.5 h-6 w-6 p-0"
                     >
@@ -281,8 +283,11 @@ export function AddMaintenanceDialog({
 
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Descripción</Label>
+                      <Label htmlFor={`service-description-${service.id}`} className="text-xs font-medium">
+                        Descripción
+                      </Label>
                       <Input
+                        id={`service-description-${service.id}`}
                         placeholder="Marca, modelo..."
                         value={service.description}
                         onChange={(e) => updateService(service.id, "description", e.target.value)}
@@ -290,8 +295,11 @@ export function AddMaintenanceDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Costo (€)</Label>
+                      <Label htmlFor={`service-cost-${service.id}`} className="text-xs font-medium">
+                        Costo (€)
+                      </Label>
                       <Input
+                        id={`service-cost-${service.id}`}
                         type="number"
                         step="0.01"
                         placeholder="0.00"
@@ -366,14 +374,7 @@ export function AddMaintenanceDialog({
             )}
           </fieldset>
           {operationStorageError && <p role="alert">{JOURNAL_BATCH_ALERT}</p>}
-          {editor.error && (
-            <div
-              role="alert"
-              className="text-destructive-foreground bg-destructive/10 border-destructive/20 rounded-md border p-2.5 text-xs sm:text-sm"
-            >
-              {editor.error}
-            </div>
-          )}
+          {editor.error && <FormError>{editor.error}</FormError>}
 
           {pendingOperation && !editor.submitting && (
             <Button type="button" variant="outline" onClick={() => void save(true)}>
