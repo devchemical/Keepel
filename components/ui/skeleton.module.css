@@ -1,0 +1,29 @@
+@layer ui {
+  .block {
+    display: block;
+    inline-size: min(100%, var(--skeleton-width, 100%));
+    block-size: var(--skeleton-height, 1rem);
+    border-radius: 0.5rem;
+    background-color: var(--line);
+    animation: breathe 1.6s ease-in-out infinite alternate;
+  }
+
+  .rows {
+    display: grid;
+    gap: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    gap: 0.625rem;
+    padding-block: 1.125rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  @keyframes breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

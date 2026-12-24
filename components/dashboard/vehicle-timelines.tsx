@@ -1,0 +1,114 @@
+"use client"
+
+import { useState, type CSSProperties } from "react"
+import Link from "next/link"
+import { clsx } from "clsx"
+import { Button } from "@/components/ui/button"
+import { Plate } from "@/components/ui/plate"
+import type { ScheduledService, Vehicle } from "@/contexts"
+import { forecastDue, forecastName } from "@/lib/data/forecast-messages"
+import { TIMELINE_NOW, timelineMonths, vehicleTimeline, type ActivityDay } from "@/lib/data/maintenance-activity"
+import type { ScheduledServiceRow } from "@/lib/data/scheduled-services"
+import styles from "./vehicle-timelines.module.css"
+
+const MAX_LISTED = 6
+
+const at = (position: number) => ({ "--at": position }) as CSSProperties
+const now = { "--now": TIMELINE_NOW } as CSSProperties
+
+interface VehicleTimelinesProps {
+  vehicles: Vehicle[]
+  activity: ActivityDay[]
+  /** Every pending forecast, in order: the first of a vehicle is its next one. */
+  forecasts: ScheduledServiceRow<ScheduledService>[]
+  today: string
+}
+
+/** One lane per vehicle: what has been done to it, today, and what is to come. The drawing repeats what the text says. */
+export function VehicleTimelines({ vehicles, activity, forecasts, today }: VehicleTimelinesProps) {
+  const [showAll, setShowAll] = useState(false)
+  const nextOf = (vehicle: Vehicle) => forecasts.findIndex(({ service }) => service.vehicle_id === vehicle.id)
+  const rank = (vehicle: Vehicle) => {
+    const index = nextOf(vehicle)
+    return index < 0 ? Infinity : index
+  }
+  // `-` of two infinities is not a number; two vehicles with nothing pending keep their order.
+  const ordered = vehicles.toSorted((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)))
+  const hidden = showAll ? 0 : vehicles.length - MAX_LISTED
+
+  return (
+    <>
+      <div className={styles.panel}>
+        <div aria-hidden="true" className={styles.months}>
+          {timelineMonths(today).map(({ day, label, position }) => (
+            <span key={day} style={at(position)}>
+              {label}
+            </span>
+          ))}
+          <span className={styles.today} style={at(TIMELINE_NOW)}>
+            hoy
+          </span>
+        </div>
+        <ul role="list" aria-label="Vehículos" className={styles.lanes}>
+          {(hidden > 0 ? ordered.slice(0, MAX_LISTED) : ordered).map((vehicle) => {
+            const next = forecasts[nextOf(vehicle)]
+            const { done, overdueFrom, planned } = vehicleTimeline(vehicle.id, activity, forecasts, today)
+            const due = next && forecastDue(next)
+            return (
+              <li key={vehicle.id} className={styles.lane}>
+                <Link href={`/vehicles/${vehicle.id}/maintenance`} className={styles.vehicle}>
+                  <span className={styles.identity}>
+                    <span className={styles.name}>
+                      {vehicle.make} {vehicle.model}
+                    </span>
+                    <Plate value={vehicle.license_plate ?? null} />
+                  </span>
+                  <span aria-hidden="true" className={styles.road} style={now}>
+                    {done.map((position) => (
+                      <span key={position} className={clsx(styles.mark, styles.done)} style={at(position)} />
+                    ))}
+                    {overdueFrom !== null && <span className={styles.overdue} style={at(overdueFrom)} />}
+                    {planned.map(({ position, soon }) => (
+                      <span
+                        key={position}
+                        className={clsx(styles.mark, soon ? styles.soon : styles.later)}
+                        style={at(position)}
+                      />
+                    ))}
+                  </span>
+                  <span className={styles.next} data-overdue={next?.urgency === "overdue" || undefined}>
+                    <b>{next ? forecastName(next.service) : "Sin previsiones"}</b>
+                    {due && ` ${due.figure} ${due.meaning}`}
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <ul role="list" aria-hidden="true" className={styles.key}>
+          <li>
+            <span className={clsx(styles.mark, styles.done)} />
+            Hecho
+          </li>
+          <li>
+            <span className={styles.overdue} />
+            Vencido
+          </li>
+          <li>
+            <span className={clsx(styles.mark, styles.soon)} />
+            En 30 días
+          </li>
+          <li>
+            <span className={clsx(styles.mark, styles.later)} />
+            Más adelante
+          </li>
+        </ul>
+      </div>
+      {hidden > 0 && (
+        <Button variant="quiet" size="small" onClick={() => setShowAll(true)}>
+          Ver {hidden} {hidden === 1 ? "vehículo" : "vehículos"} más
+        </Button>
+      )}
+    </>
+  )
+}

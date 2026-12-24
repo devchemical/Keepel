@@ -1,147 +1,293 @@
 "use client"
 
-import { useEffect } from "react"
-import { formatCurrency } from "@/lib/formatters"
-import { useData } from "@/contexts"
-import { DataRecovery } from "@/components/data/data-recovery"
-import { MaintenanceList } from "@/components/maintenance/maintenance-list"
+import { useEffect, useReducer, useState } from "react"
+import { ChevronLeft, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react"
+import { DataRecovery, RefreshData } from "@/components/data/data-recovery"
+import { View, ViewHeader, ViewSection, WideOnly } from "@/components/layout/view"
 import { useAddMaintenance } from "@/components/maintenance/add-maintenance"
+import { ForecastList } from "@/components/maintenance/forecast-list"
+import { LogRecord, LogRecords, LogYear, MaintenanceLog } from "@/components/maintenance/maintenance-log"
 import { Button, ButtonLink } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Car, Plus, Wrench, Gauge } from "lucide-react"
-import Link from "next/link"
+import { Chips } from "@/components/ui/chips"
+import { Menu, MenuItem } from "@/components/ui/menu"
+import { EmptyMessage } from "@/components/ui/message"
+import { Plate } from "@/components/ui/plate"
+import { Skeleton, SkeletonRows } from "@/components/ui/skeleton"
+import { MileageDialog } from "@/components/vehicles/mileage-dialog"
+import { useData, type MaintenanceRecord, type Vehicle } from "@/contexts"
+import { formatCalendarDay, localToday } from "@/lib/data/calendar-day"
+import { summaryTypes, yearTotals, type YearTotals } from "@/lib/data/maintenance-activity"
+import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
+import { selectLaterScheduledServices, selectScheduledServices } from "@/lib/data/scheduled-services"
 import { snapshotView } from "@/lib/data/snapshot-machine"
-import { MaintenanceSkeleton } from "@/components/skeletons/maintenance-skeleton"
-import { VehicleDetailSkeleton } from "@/components/skeletons/vehicle-detail-skeleton"
+import { formatCount, formatCurrency, formatMileage } from "@/lib/formatters"
+import { NO_ROW_ACTION, transitionRowAction } from "@/lib/ui/row-action"
+import { DeleteMaintenanceDialog } from "./delete-maintenance-dialog"
+import { EditMaintenanceDialog } from "./edit-maintenance-dialog"
+import styles from "./vehicle-history-screen.module.css"
 
+/** Everything about one vehicle: what it needs and what has been done to it. */
 export function VehicleHistoryScreen({ id }: { id: string }) {
-  const { vehicles, history, selectHistory, changeHistoryPage, snapshot, isLoading } = useData()
-  const addMaintenance = useAddMaintenance()
-  const hasContent = snapshotView(snapshot) === "content"
+  const { vehicles, selectHistory, snapshot, isLoading } = useData()
   useEffect(() => {
     selectHistory(id)
     return () => selectHistory()
   }, [id, selectHistory])
-  const currentHistory = history?.vehicleId === id ? history : null
+  const view = snapshotView(snapshot)
   const vehicle = vehicles.find((row) => row.id === id)
-  const maintenanceRecords = currentHistory?.records ?? []
-  if (!hasContent || !vehicle)
-    return (
-      <div className="container mx-auto px-4 py-8" data-snapshot-status={snapshot.status}>
-        <DataRecovery />
-        {isLoading ? (
-          <VehicleDetailSkeleton className="px-0 py-0" />
-        ) : hasContent ? (
-          <p>
-            Vehículo no disponible. <Link href="/vehicles">Volver a Vehículos</Link>
-          </p>
-        ) : null}
-      </div>
-    )
+
   return (
-    <div className="container mx-auto px-4 py-8" data-snapshot-status={snapshot.status}>
+    <View data-snapshot-status={snapshot.status}>
       <DataRecovery />
-      <div className="mb-6">
-        <ButtonLink variant="quiet" className="mb-4" href="/vehicles">
-          <ArrowLeft />
-          Volver a Vehículos
-        </ButtonLink>
-
-        <Card className="mb-6">
-          <CardHeader>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Car className="text-primary h-6 w-6" />
-                <div className="min-w-0 flex-1">
-                  <CardTitle className="text-2xl leading-tight wrap-anywhere">
-                    {vehicle.make} {vehicle.model}
-                  </CardTitle>
-                  <CardDescription className="mt-1 flex flex-wrap items-center gap-2 sm:gap-4">
-                    <Badge>{vehicle.year}</Badge>
-                    {vehicle.license_plate && <span className="text-sm">Placa: {vehicle.license_plate}</span>}
-                    <span className="flex items-center gap-1 text-sm">
-                      <Gauge className="h-4 w-4" />
-                      {vehicle.mileage?.toLocaleString("es-ES") ?? "—"} km
-                    </span>
-                  </CardDescription>
-                </div>
-              </div>
-
-              {/* On a phone, the floating bar already has it. */}
-              <div className="border-border/50 flex justify-end border-t pt-2 max-sm:hidden">
-                <Button aria-haspopup="dialog" onClick={addMaintenance}>
-                  <Plus aria-hidden="true" />
-                  Añadir mantenimiento
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-        </Card>
-      </div>
-
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h2 className="text-foreground flex items-center gap-2 text-2xl font-bold">
-            <Wrench className="text-primary h-6 w-6" />
-            Historial de Mantenimiento
-          </h2>
-          <p className="text-muted-foreground mt-1">
-            {currentHistory ? currentHistory.totals.record_count : "—"} registro(s) de mantenimiento
-          </p>
-        </div>
-      </div>
-
-      {currentHistory && (
-        <p className="text-muted-foreground mb-4">Gasto total: {formatCurrency(currentHistory.totals.total_cost)}</p>
-      )}
-      {!currentHistory && isLoading && <MaintenanceSkeleton />}
-      <MaintenanceList records={maintenanceRecords} vehicleId={id} />
-      {/* An empty first page has nothing to page through; the empty state below says so. */}
-      {currentHistory && !(currentHistory.page === 1 && currentHistory.totals.record_count === 0) && (
-        <nav
-          aria-label="Paginación del historial"
-          className="my-6 flex flex-wrap items-center justify-center gap-4"
-          aria-busy={isLoading}
+      {view === "content" && vehicle ? (
+        <>
+          <VehicleHeader vehicle={vehicle} />
+          <Forecasts vehicleId={id} />
+          <History vehicleId={id} />
+          <RefreshData />
+        </>
+      ) : view === "skeleton" || (view === "content" && isLoading) ? (
+        <VehicleHistorySkeleton />
+      ) : (
+        <ViewHeader
+          title={view === "content" ? "Este vehículo ya no está" : "Vehículo"}
+          description={view === "content" ? "Puede que se haya eliminado." : undefined}
         >
-          <Button
-            variant="secondary"
-            disabled={isLoading || currentHistory.page <= 1}
-            onClick={() => changeHistoryPage("previous")}
-          >
-            Página anterior
-          </Button>
-          <span role="status">Página {currentHistory.page}</span>
-          <Button
-            variant="secondary"
-            disabled={isLoading || !currentHistory.hasNext}
-            onClick={() => changeHistoryPage("next")}
-          >
-            Página siguiente
-          </Button>
-        </nav>
+          <ButtonLink variant="secondary" href="/vehicles">
+            Ver tus vehículos
+          </ButtonLink>
+        </ViewHeader>
       )}
-      {currentHistory && currentHistory.totals.record_count === 0 && (
-        <Card className="py-12 text-center">
-          <CardHeader>
-            <div className="mb-4 flex justify-center">
-              <div className="bg-muted rounded-full p-4">
-                <Wrench className="text-muted-foreground h-12 w-12" />
-              </div>
-            </div>
-            <CardTitle className="text-foreground text-2xl">No hay registros de mantenimiento</CardTitle>
-            <CardDescription className="text-lg">
-              Comienza agregando el primer registro de mantenimiento para este vehículo
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button className="w-full sm:w-auto" aria-haspopup="dialog" onClick={addMaintenance}>
-              <Plus />
-              Agregar Primer Mantenimiento
-            </Button>
-          </CardContent>
-        </Card>
-      )}
+    </View>
+  )
+}
+
+export function VehicleHistorySkeleton() {
+  return (
+    <>
+      <div role="status" aria-label="Cargando vehículo" aria-busy="true">
+        <Skeleton width="20rem" height="2.75rem" />
+      </div>
+      <SkeletonRows count={1} />
+      <SkeletonRows />
+    </>
+  )
+}
+
+function VehicleHeader({ vehicle }: { vehicle: Vehicle }) {
+  const [updating, setUpdating] = useState(false)
+  return (
+    <div className={styles.vehicle}>
+      <ButtonLink variant="quiet" size="small" className={styles.back} href="/vehicles">
+        <ChevronLeft aria-hidden="true" />
+        Vehículos
+      </ButtonLink>
+      <ViewHeader
+        title={`${vehicle.make} ${vehicle.model}`}
+        description={
+          <span className={styles.facts}>
+            <Plate value={vehicle.license_plate} />
+            {[vehicle.year, vehicle.color?.toLowerCase(), vehicle.vin && `bastidor ${vehicle.vin}`]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+        }
+      />
+      <div className={styles.odometer}>
+        {vehicle.mileage !== null && <p className={styles.mileage}>{formatMileage(vehicle.mileage)}</p>}
+        <Button
+          variant="quiet"
+          size="small"
+          aria-haspopup="dialog"
+          className={styles.updateMileage}
+          onClick={() => setUpdating(true)}
+        >
+          Actualizar kilómetros
+        </Button>
+      </div>
+      {updating && <MileageDialog vehicle={vehicle} open onOpenChange={setUpdating} />}
     </div>
+  )
+}
+
+function Forecasts({ vehicleId }: { vehicleId: string }) {
+  const { scheduledServices } = useData()
+  const addMaintenance = useAddMaintenance()
+  const own = scheduledServices.filter((service) => service.vehicle_id === vehicleId)
+  const today = localToday()
+  const forecasts = [...selectScheduledServices(own, today), ...selectLaterScheduledServices(own, today)]
+
+  return (
+    <ViewSection
+      title="Previsiones"
+      aside={
+        <Button variant="quiet" size="small" aria-haspopup="dialog" onClick={() => addMaintenance("planned")}>
+          <Plus aria-hidden="true" />
+          Añadir previsión
+        </Button>
+      }
+    >
+      {forecasts.length === 0 && <p className={styles.none}>No hay nada previsto para este vehículo.</p>}
+      <ForecastList forecasts={forecasts} />
+    </ViewSection>
+  )
+}
+
+const ALL_TYPES = "all"
+
+function History({ vehicleId }: { vehicleId: string }) {
+  const { history: loaded, filterHistory, changeHistoryPage, isLoading } = useData()
+  const addMaintenance = useAddMaintenance()
+  const history = loaded?.vehicleId === vehicleId ? loaded : null
+  const years = history ? yearTotals(history.summary, history.type) : []
+  // While another type loads its choice shows at once; if the load fails, the choice is again the list on screen.
+  const chosen = history && (isLoading ? history.requestedType : history.type)
+  const types = history ? summaryTypes(history.summary) : []
+  const listed = chosen && !types.includes(chosen) ? [...types, chosen] : types
+
+  return (
+    <ViewSection
+      title="Historial"
+      aside={
+        <WideOnly>
+          <Button aria-haspopup="dialog" onClick={() => addMaintenance("done")}>
+            <Plus aria-hidden="true" />
+            Añadir mantenimiento
+          </Button>
+        </WideOnly>
+      }
+    >
+      {!history && isLoading && (
+        <div role="status" aria-label="Cargando historial" aria-busy="true">
+          <SkeletonRows />
+        </div>
+      )}
+      {history && history.summary.length === 0 && (
+        <EmptyMessage
+          title="Todavía no hay mantenimientos"
+          action={
+            <Button variant="secondary" aria-haspopup="dialog" onClick={() => addMaintenance("done")}>
+              Apuntar el primero
+            </Button>
+          }
+        >
+          Apunta el último que recuerdes: con su fecha y sus kilómetros sabrás cuándo toca el siguiente.
+        </EmptyMessage>
+      )}
+      {history && listed.length > 1 && (
+        <Chips
+          label="Tipo de mantenimiento"
+          value={chosen ?? ALL_TYPES}
+          options={[
+            { value: ALL_TYPES, label: "Todos" },
+            ...listed.map((type) => ({ value: type, label: maintenanceTypeLabel(type) })),
+          ]}
+          onValueChange={(type) => filterHistory(type === ALL_TYPES ? null : type)}
+        />
+      )}
+      {history && history.summary.length > 0 && (
+        <div className={styles.history} aria-busy={isLoading}>
+          <p role="status">{describeTotals(years)}</p>
+          <Records records={history.records} years={years} vehicleId={vehicleId} />
+          {(history.page > 1 || history.hasNext) && (
+            <nav aria-label="Paginación del historial" className={styles.pages}>
+              <Button
+                variant="secondary"
+                disabled={isLoading || history.page <= 1}
+                onClick={() => changeHistoryPage("previous")}
+              >
+                Página anterior
+              </Button>
+              <span role="status">Página {history.page}</span>
+              <Button
+                variant="secondary"
+                disabled={isLoading || !history.hasNext}
+                onClick={() => changeHistoryPage("next")}
+              >
+                Página siguiente
+              </Button>
+            </nav>
+          )}
+        </div>
+      )}
+    </ViewSection>
+  )
+}
+
+function describeTotals(years: YearTotals[]) {
+  const count = years.reduce((sum, { recordCount }) => sum + recordCount, 0)
+  const cents = years.reduce((sum, { totalCost }) => sum + Math.round(totalCost * 100), 0)
+  return `${formatCount(count, "mantenimiento")}, ${formatCurrency(cents / 100)}`
+}
+
+interface RecordsProps {
+  records: MaintenanceRecord[]
+  /** Of the whole history: a year that goes on in another page still shows its own total. */
+  years: YearTotals[]
+  vehicleId: string
+}
+
+function Records({ records, years, vehicleId }: RecordsProps) {
+  const [rowAction, dispatchRowAction] = useReducer(transitionRowAction<MaintenanceRecord>, NO_ROW_ACTION)
+  const byYear = Map.groupBy(records, ({ service_date }) => Number(service_date.slice(0, 4)))
+
+  return (
+    <>
+      <MaintenanceLog>
+        {[...byYear].map(([year, ofYear]) => (
+          <LogYear key={year} year={year} totals={describeTotals(years.filter((totals) => totals.year === year))}>
+            <LogRecords label={`Mantenimientos de ${year}`}>
+              {ofYear.map((record) => (
+                <LogRecord
+                  key={record.id}
+                  record={record}
+                  menu={
+                    <Menu
+                      trigger={
+                        <Button
+                          aria-label={`Acciones del mantenimiento ${maintenanceTypeLabel(record.type)} del ${formatCalendarDay(record.service_date, { day: "numeric", month: "long" })}`}
+                          variant="quiet"
+                          size="icon"
+                        >
+                          <MoreVertical aria-hidden="true" />
+                        </Button>
+                      }
+                    >
+                      <MenuItem onClick={() => dispatchRowAction({ type: "SELECT", action: "editing", row: record })}>
+                        <Pencil aria-hidden="true" />
+                        Editar
+                      </MenuItem>
+                      <MenuItem
+                        tone="danger"
+                        onClick={() => dispatchRowAction({ type: "SELECT", action: "deleting", row: record })}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        Eliminar
+                      </MenuItem>
+                    </Menu>
+                  }
+                />
+              ))}
+            </LogRecords>
+          </LogYear>
+        ))}
+      </MaintenanceLog>
+
+      {rowAction.status === "editing" && (
+        <EditMaintenanceDialog
+          record={rowAction.row}
+          vehicleId={vehicleId}
+          open
+          onOpenChange={(open) => !open && dispatchRowAction({ type: "CLEAR", action: "editing" })}
+        />
+      )}
+      {rowAction.status === "deleting" && (
+        <DeleteMaintenanceDialog
+          record={rowAction.row}
+          open
+          onOpenChange={(open) => !open && dispatchRowAction({ type: "CLEAR", action: "deleting" })}
+        />
+      )}
+    </>
   )
 }

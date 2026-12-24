@@ -1,16 +1,16 @@
 export const MAINTENANCE_TYPES = [
-  { value: "oil_change", label: "Cambio de Aceite" },
-  { value: "tire_rotation", label: "Rotación de Llantas" },
-  { value: "brake_service", label: "Servicio de Frenos" },
+  { value: "oil_change", label: "Cambio de aceite" },
+  { value: "tire_rotation", label: "Rotación de neumáticos" },
+  { value: "brake_service", label: "Frenos" },
   { value: "transmission", label: "Transmisión" },
-  { value: "engine_tune", label: "Afinación del Motor" },
+  { value: "engine_tune", label: "Puesta a punto" },
   { value: "battery", label: "Batería" },
-  { value: "air_filter", label: "Filtro de Aire" },
+  { value: "air_filter", label: "Filtro de aire" },
   { value: "coolant", label: "Refrigerante" },
   { value: "spark_plugs", label: "Bujías" },
-  { value: "belts_hoses", label: "Correas y Mangueras" },
+  { value: "belts_hoses", label: "Correas y manguitos" },
   { value: "suspension", label: "Suspensión" },
-  { value: "exhaust", label: "Sistema de Escape" },
+  { value: "exhaust", label: "Escape" },
   { value: "other", label: "Otro" },
 ] as const
 

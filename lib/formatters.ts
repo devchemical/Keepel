@@ -61,3 +61,12 @@ export function formatShortDate(dateString: string): string {
     day: "numeric",
   })
 }
+
+/**
+ * Format a count with its noun, whose plural only adds an "s"
+ * @param count - Number of items
+ * @param noun - Singular noun
+ */
+export function formatCount(count: number, noun: string): string {
+  return `${formatNumber(count)} ${noun}${count === 1 ? "" : "s"}`
+}

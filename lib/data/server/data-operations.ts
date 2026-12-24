@@ -25,12 +25,16 @@ async function jsonValue(db: Queryable, sql: string, values: unknown[]) {
   return result.rows[0]?.value ?? null
 }
 
-function readHistory(db: Queryable, { vehicleId, cursor, limit }: DataApiArgs<"history">) {
+function readHistory(db: Queryable, { vehicleId, type, cursor, limit }: DataApiArgs<"history">) {
   const values: unknown[] = [limit]
   let filters = ""
   if (vehicleId) {
     values.push(vehicleId)
     filters += ` AND vehicle_id = $${values.length}`
+  }
+  if (type) {
+    values.push(type)
+    filters += ` AND type = $${values.length}`
   }
   if (cursor) {
     values.push(cursor.service_date, cursor.id)
@@ -48,12 +52,21 @@ function readHistory(db: Queryable, { vehicleId, cursor, limit }: DataApiArgs<"h
   )
 }
 
-async function readTotals(db: Queryable, vehicleId: string | undefined) {
-  const result = await db.query<{ totals: unknown }>(
-    "SELECT to_jsonb(t) AS totals FROM public.maintenance_totals($1::uuid) t",
-    [vehicleId ?? null]
-  )
+async function readTotals(db: Queryable) {
+  const result = await db.query<{ totals: unknown }>("SELECT to_jsonb(t) AS totals FROM public.maintenance_totals() t")
   return result.rows[0]?.totals ?? null
+}
+
+/** The days with maintenance of each vehicle: from the first of January of any time zone, and some months before. */
+function readActivity(db: Queryable) {
+  return jsonRows(
+    db,
+    `SELECT vehicle_id, service_date, coalesce(sum(cost), 0) AS total_cost FROM public.maintenance_records
+     WHERE user_id = auth.uid() AND service_date >= (current_date - interval '14 months')::date
+     GROUP BY vehicle_id, service_date`,
+    [],
+    "ORDER BY r.service_date, r.vehicle_id"
+  )
 }
 
 /** SQL NULL, not JSON `null`, keeps receipt request identities stable for absent arguments. */
@@ -72,13 +85,21 @@ export async function runDataOperation(db: Queryable, request: DataApiRequest): 
         [],
         "ORDER BY r.id"
       )
-      const totals = await readTotals(db, undefined)
-      return { vehicles, maintenanceRecords, scheduledServices, totals }
+      const totals = await readTotals(db)
+      const activity = await readActivity(db)
+      return { vehicles, maintenanceRecords, scheduledServices, totals, activity }
     }
     case "history":
       return readHistory(db, request.args)
-    case "maintenance_totals":
-      return readTotals(db, request.args.p_vehicle_id)
+    case "maintenance_summary":
+      return jsonRows(
+        db,
+        `SELECT extract(year FROM service_date)::int AS year, type, count(*) AS record_count,
+           coalesce(sum(cost), 0) AS total_cost
+         FROM public.maintenance_records WHERE user_id = auth.uid() AND vehicle_id = $1 GROUP BY 1, 2`,
+        [request.args.vehicleId],
+        "ORDER BY r.year DESC, r.type"
+      )
     case "completed_forecast": {
       const [forecast] = await jsonRows(
         db,

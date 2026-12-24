@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  cloneElement,
   useEffect,
   useId,
   useLayoutEffect,
@@ -9,7 +8,6 @@ import {
   useState,
   type ComponentProps,
   type MouseEvent,
-  type ReactElement,
   type ReactNode,
 } from "react"
 import { createPortal } from "react-dom"
@@ -142,11 +140,4 @@ function isOutside(event: MouseEvent<HTMLDialogElement>) {
  */
 export function DialogActions({ equal = false, children }: { equal?: boolean; children: ReactNode }) {
   return <div className={equal ? styles.choices : styles.actions}>{children}</div>
-}
-
-export type DialogTriggerElement = ReactElement<ComponentProps<"button">>
-
-/** Makes the button given by the parent open the dialog. */
-export function DialogTrigger({ children, onOpen }: { children: DialogTriggerElement; onOpen(): void }) {
-  return cloneElement(children, { onClick: onOpen, "aria-haspopup": "dialog" })
 }

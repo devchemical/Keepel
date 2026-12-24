@@ -20,15 +20,14 @@ export const dataApiRequestSchema = z.discriminatedUnion("op", [
       args: z
         .object({
           vehicleId: uuid.optional(),
+          type: z.string().min(1).max(100).optional(),
           cursor: z.object({ service_date: calendarDaySchema, id: uuid }).strict().optional(),
           limit: z.number().int().min(1).max(HISTORY_LIMIT_MAX),
         })
         .strict(),
     })
     .strict(),
-  z
-    .object({ op: z.literal("maintenance_totals"), args: z.object({ p_vehicle_id: uuid.optional() }).strict() })
-    .strict(),
+  z.object({ op: z.literal("maintenance_summary"), args: z.object({ vehicleId: uuid }).strict() }).strict(),
   z.object({ op: z.literal("completed_forecast"), args: z.object({ recordId: uuid }).strict() }).strict(),
   z
     .object({

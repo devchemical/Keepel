@@ -1,0 +1,131 @@
+@layer ui {
+  .log {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    column-gap: 1.5rem;
+  }
+
+  .brief {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .year,
+  .records,
+  .record {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .yearHeader {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 1.5rem 0.625rem;
+    border-block-end: 1px solid var(--line);
+
+    .year:first-child > & {
+      padding-block-start: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      font-weight: 650;
+      font-stretch: var(--stretch-figure);
+    }
+
+    p {
+      font-weight: 500;
+    }
+  }
+
+  .record {
+    align-items: start;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--line);
+    line-height: 1.45;
+  }
+
+  .withMenu {
+    /* The button is taller than the text: it lines up with the first line, not with the row. */
+    padding-block: 0.875rem;
+
+    > .menu {
+      margin-block: -0.6875rem;
+      margin-inline-end: -0.625rem;
+    }
+  }
+
+  .date,
+  .mileage {
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .job {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    > strong {
+      display: block;
+      font-weight: 600;
+    }
+  }
+
+  .detail {
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+
+  .note {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    justify-self: start;
+    max-inline-size: 60ch;
+    margin-block-start: 0.25rem;
+    padding-inline-start: 0.625rem;
+    border-inline-start: 2px solid var(--line);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .mileage,
+  .cost {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .cost {
+    white-space: nowrap;
+  }
+
+  @container (width < 40rem) {
+    .log:not(.brief) {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      column-gap: 0.875rem;
+    }
+
+    .mileage {
+      grid-row: 2;
+      grid-column: 2;
+      font-size: 0.875rem;
+      text-align: start;
+    }
+
+    .note {
+      grid-row: 3;
+    }
+
+    .cost {
+      grid-column: 3;
+    }
+
+    .menu {
+      grid-row: 1;
+      grid-column: 4;
+    }
+  }
+}

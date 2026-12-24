@@ -11,7 +11,7 @@ async function loginOnPhone(page: Page) {
   await page.getByLabel("Email").fill("driver@keepel.test")
   await page.getByLabel("Contraseña").fill("correct-horse")
   await page.getByRole("button", { name: "Iniciar Sesión", exact: true }).tap()
-  await expect(page.getByRole("heading", { name: "Panel de Control" })).toBeVisible()
+  await expect(page.getByText("Tus vehículos", { exact: true })).toBeVisible()
 }
 
 async function rejectAnalytics(page: Page) {
@@ -32,21 +32,21 @@ test.describe("phone width with touch", () => {
   }) => {
     await resetControlledServices(request, { maintenance: true, maintenanceSchedule: true, vehicleMileage: 168420 })
     await loginOnPhone(page)
-    await expect(page.getByText("Próximos Servicios", { exact: true })).toBeVisible()
+    await expect(page.getByRole("list", { name: "Previsiones" })).toBeVisible()
     expect(await horizontalOverflow(page)).toBe(0)
     await rejectAnalytics(page)
 
     await page.goto(historyPath)
-    await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toBeVisible()
+    await expect(page.getByText("Todavía no hay mantenimientos", { exact: true })).toBeVisible()
     await expect(page.getByRole("navigation", { name: "Paginación del historial" })).toHaveCount(0)
     expect(await horizontalOverflow(page)).toBe(0)
 
     await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Vehículos" }).tap()
     await expect(page).toHaveURL(/\/vehicles$/)
     expect(await horizontalOverflow(page)).toBe(0)
-    await page.getByRole("link", { name: "Ver Mantenimientos" }).tap()
+    await page.getByRole("link", { name: "Synthetic Maintenance" }).tap()
     await expect(page).toHaveURL(historyPath)
-    await expect(page.getByRole("heading", { name: "Historial de Mantenimiento" })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: "Synthetic Maintenance" })).toBeVisible()
   })
 
   test("the dashboard vehicle row opens that vehicle's history", async ({ page, request }) => {

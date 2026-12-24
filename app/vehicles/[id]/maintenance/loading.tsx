@@ -1,5 +1,10 @@
-import { VehicleDetailSkeleton } from "@/components/skeletons/vehicle-detail-skeleton"
+import { View } from "@/components/layout/view"
+import { VehicleHistorySkeleton } from "@/components/maintenance/vehicle-history-screen"
 
 export default function VehicleMaintenanceLoading() {
-  return <VehicleDetailSkeleton />
+  return (
+    <View>
+      <VehicleHistorySkeleton />
+    </View>
+  )
 }

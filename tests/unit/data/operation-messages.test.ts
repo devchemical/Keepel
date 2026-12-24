@@ -43,7 +43,7 @@ describe("CRUD outcome copy", () => {
 describe("batch outcome copy", () => {
   const rejected = "No se pudo guardar el mantenimiento. Revisa los datos y la sesión e inténtalo de nuevo."
   const unknown =
-    "Resultado pendiente de confirmar. Comprueba el resultado o reintenta la misma operación; no se duplicarán los servicios."
+    "Resultado pendiente de confirmar. Comprueba el resultado o reintenta la misma operación; no se guardará dos veces."
 
   it("reports rejection, missing session and an unusable journal as not saved", () => {
     expect(operationMessage("batch", { status: "rejected" })).toBe(rejected)
@@ -78,14 +78,14 @@ describe("every outcome has copy", () => {
 describe("confirmed write copy (D3)", () => {
   it("gives every editor command one success toast", () => {
     expect(OPERATION_SUCCESS_MESSAGES).toEqual({
-      "maintenance.batch": "Mantenimiento registrado correctamente",
-      "vehicle.create": "Vehículo agregado correctamente",
-      "vehicle.update": "Vehículo actualizado correctamente",
-      "vehicle.delete": "Vehículo eliminado correctamente",
-      "maintenance.update": "Mantenimiento actualizado correctamente",
-      "maintenance.delete": "Mantenimiento eliminado correctamente",
-      "schedule.create": "Servicio programado correctamente",
-      "schedule.update": "Servicio actualizado correctamente",
+      "maintenance.batch": "Mantenimiento guardado",
+      "vehicle.create": "Vehículo añadido",
+      "vehicle.update": "Vehículo guardado",
+      "vehicle.delete": "Vehículo eliminado",
+      "maintenance.update": "Mantenimiento guardado",
+      "maintenance.delete": "Mantenimiento eliminado",
+      "schedule.create": "Previsión guardada",
+      "schedule.update": "Previsión guardada",
       "schedule.cancel": "Previsión cancelada",
     })
   })
@@ -96,13 +96,13 @@ describe("editor failure copy", () => {
   it("keeps every editor's copy verbatim", () => {
     expect(EDITOR_FAILURE_MESSAGES).toEqual({
       "maintenance.batch": "Resultado pendiente de confirmar. Comprueba el resultado antes de crear otra operación.",
-      "vehicle.create": "Error al agregar vehículo",
-      "vehicle.update": "Error al actualizar vehículo",
-      "vehicle.delete": "Error al eliminar vehículo",
-      "maintenance.update": "Error desconocido al actualizar mantenimiento",
-      "maintenance.delete": "Error desconocido al eliminar registro",
-      "schedule.create": "Error desconocido al programar servicio",
-      "schedule.update": "Error desconocido al actualizar servicio",
+      "vehicle.create": "No se pudo añadir el vehículo",
+      "vehicle.update": "No se pudo guardar el vehículo",
+      "vehicle.delete": "No se pudo eliminar el vehículo",
+      "maintenance.update": "No se pudo guardar el mantenimiento",
+      "maintenance.delete": "No se pudo eliminar el mantenimiento",
+      "schedule.create": "No se pudo guardar la previsión",
+      "schedule.update": "No se pudo guardar la previsión",
     })
   })
 })

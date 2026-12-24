@@ -181,8 +181,9 @@ describe("history pagination", () => {
   const readyPage = (cursors: (HistoryRecord | undefined)[], hasNext = true, requested = cursors): State => ({
     status: "ready",
     vehicleId: "v1",
+    type: null,
     cursors,
-    requested,
+    requested: { type: null, cursors: requested },
     page: cursors.length,
     hasNext,
     records: [r("10"), r("11")],
@@ -193,18 +194,20 @@ describe("history pagination", () => {
     expect(transitionHistory(none, { type: "SELECT", vehicleId: "v1" })).toEqual({
       status: "loading",
       vehicleId: "v1",
+      type: null,
       cursors: [undefined],
     })
     expect(transitionHistory(readyPage([undefined]), { type: "SELECT", vehicleId: "v2" })).toEqual({
       status: "loading",
       vehicleId: "v2",
+      type: null,
       cursors: [undefined],
     })
     expect(transitionHistory(readyPage([undefined]), { type: "SELECT" })).toEqual(none)
   })
 
   it("selecting the already requested vehicle, or none twice, is ignored", () => {
-    const loading: State = { status: "loading", vehicleId: "v1", cursors: [undefined] }
+    const loading: State = { status: "loading", vehicleId: "v1", type: null, cursors: [undefined] }
     expect(transitionHistory(loading, { type: "SELECT", vehicleId: "v1" })).toBe(loading)
     const shown = readyPage([undefined])
     expect(transitionHistory(shown, { type: "SELECT", vehicleId: "v1" })).toBe(shown)
@@ -229,7 +232,7 @@ describe("history pagination", () => {
   it("ignores paging past either end and paging without a visible page", () => {
     const last = readyPage([undefined, r("01")], false)
     const first = readyPage([undefined])
-    const loading: State = { status: "loading", vehicleId: "v1", cursors: [undefined] }
+    const loading: State = { status: "loading", vehicleId: "v1", type: null, cursors: [undefined] }
     expect(transitionHistory(last, { type: "PAGE", direction: "next" })).toBe(last)
     expect(transitionHistory(first, { type: "PAGE", direction: "previous" })).toBe(first)
     expect(transitionHistory(loading, { type: "PAGE", direction: "next" })).toBe(loading)
@@ -240,13 +243,44 @@ describe("history pagination", () => {
     expect(transitionHistory(readyPage([undefined, r("01")]), { type: "INVALIDATE" })).toEqual({
       status: "loading",
       vehicleId: "v1",
+      type: null,
       cursors: [undefined],
     })
     expect(transitionHistory(none, { type: "INVALIDATE" })).toBe(none)
   })
 
+  it("filtering keeps the visible page until the first page of that type arrives", () => {
+    const shown = readyPage([undefined, r("01")])
+    const filtering: State = { ...shown, requested: { type: "battery", cursors: [undefined] } } as State
+    expect(transitionHistory(shown, { type: "FILTER", maintenanceType: "battery" })).toEqual(filtering)
+    expect(transitionHistory(shown, { type: "FILTER", maintenanceType: null })).toBe(shown)
+    // Choosing it again after a failed load asks for it again: a new state is what starts a load.
+    const again = transitionHistory(filtering, { type: "FILTER", maintenanceType: "battery" })
+    expect(again).toEqual(filtering)
+    expect(again).not.toBe(filtering)
+    // Paging after a filter that failed to load goes on from what is on screen.
+    expect(transitionHistory(filtering, { type: "PAGE", direction: "previous" })).toEqual(
+      readyPage([undefined, r("01")], true, [undefined])
+    )
+    expect(transitionHistory(filtering, { type: "INVALIDATE" })).toEqual({
+      status: "loading",
+      vehicleId: "v1",
+      type: "battery",
+      cursors: [undefined],
+    })
+  })
+
+  it("filtering before the first page arrives changes what is loading", () => {
+    const loading: State = { status: "loading", vehicleId: "v1", type: null, cursors: [undefined] }
+    expect(transitionHistory(loading, { type: "FILTER", maintenanceType: "battery" })).toEqual({
+      ...loading,
+      type: "battery",
+    })
+    expect(transitionHistory(none, { type: "FILTER", maintenanceType: "battery" })).toBe(none)
+  })
+
   it("a committed load publishes the page it requested", () => {
-    const request = { vehicleId: "v1", cursors: [undefined, r("01")] }
+    const request = { vehicleId: "v1", type: null, cursors: [undefined, r("01")] }
     expect(transitionHistory(none, { type: "LOADED", request, result: page([r("10"), r("11")], true) })).toEqual(
       readyPage([undefined, r("01")])
     )
@@ -257,6 +291,7 @@ describe("history pagination", () => {
 const loadingHistory = (vehicleId: string): HistoryState<HistoryRecord, Totals> => ({
   status: "loading",
   vehicleId,
+  type: null,
   cursors: [undefined],
 })
 
@@ -266,8 +301,9 @@ describe("history pagination table", () => {
   const readyPage = (cursors: Cursors, hasNext: boolean, requested: Cursors = cursors): State => ({
     status: "ready",
     vehicleId: "v1",
+    type: null,
     cursors,
-    requested,
+    requested: { type: null, cursors: requested },
     page: cursors.length,
     hasNext,
     records: [r("10"), r("11")],
@@ -292,7 +328,7 @@ describe("history pagination table", () => {
     INVALIDATE: { type: "INVALIDATE" },
     "LOADED page 2": {
       type: "LOADED",
-      request: { vehicleId: "v1", cursors: [undefined, r("01")] },
+      request: { vehicleId: "v1", type: null, cursors: [undefined, r("01")] },
       result: { records: [r("10"), r("11")], totals: { record_count: 99 }, hasNext: true },
     },
     "LOADED none": { type: "LOADED", request: null, result: null },

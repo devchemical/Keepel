@@ -19,9 +19,9 @@ type Moment = "done" | "planned"
 const MAX_LISTED_VEHICLES = 5
 
 // Outside the shell there is nothing to add to: a view may render there for an instant when the session ends.
-const AddMaintenanceContext = createContext<() => void>(() => {})
+const AddMaintenanceContext = createContext<(moment?: Moment) => void>(() => {})
 
-/** Opens the one dialog that adds maintenance, done or to do, to any vehicle. */
+/** Opens the one dialog that adds maintenance, done or to do, to any vehicle. Without a moment, it goes on as it was. */
 export function useAddMaintenance() {
   return useContext(AddMaintenanceContext)
 }
@@ -51,10 +51,10 @@ export function AddMaintenanceProvider({ children }: { children: ReactNode }) {
   })
   const active = moment === "done" ? performed : forecast
 
-  const show = () => {
+  const show = (wanted?: Moment) => {
     const current = saved.current ? null : vehicleId
     const here = vehicles.find((vehicle) => vehicle.id === routeVehicleId)?.id ?? null
-    if (saved.current) setMoment("done")
+    if (wanted ?? saved.current) setMoment(wanted ?? "done")
     if (here ?? saved.current) setChosenId(here)
     if (here && current && here !== current) {
       // What was typed for one vehicle, its mileage above all, is wrong for another.
@@ -68,7 +68,7 @@ export function AddMaintenanceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     latestShow.current = show
   })
-  const add = useCallback(() => latestShow.current(), [])
+  const add = useCallback((wanted?: Moment) => latestShow.current(wanted), [])
 
   return (
     <AddMaintenanceContext value={add}>

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, test } from "vitest"
 import {
   readDataSnapshot,
   readMaintenanceHistory,
-  readMaintenanceTotals,
+  readMaintenanceSummary,
   type HistoryCursor,
 } from "../../lib/data/queries"
 import { createAccount, createTestDatabase, rpc, type TestAccount, type TestDatabase } from "./support"
@@ -61,7 +61,7 @@ test("keyset pages visit every record once in (service_date, id) descending orde
   const seen: { id: string; service_date: string }[] = []
   let cursor: HistoryCursor | undefined
   for (;;) {
-    const page = await readMaintenanceHistory(alice.api, vehicleId, cursor, 7)
+    const page = await readMaintenanceHistory(alice.api, { vehicleId }, cursor, 7)
     if (!page.length) break
     seen.push(...page)
     const last = page.at(-1)
@@ -75,15 +75,41 @@ test("keyset pages visit every record once in (service_date, id) descending orde
 })
 
 test("history is scoped to the account and the requested vehicle", async () => {
-  expect(await readMaintenanceHistory(bob.api, vehicleId)).toEqual([])
-  expect(await readMaintenanceHistory(alice.api, secondVehicleId)).toHaveLength(1)
+  expect(await readMaintenanceHistory(bob.api, { vehicleId })).toEqual([])
+  expect(await readMaintenanceHistory(alice.api, { vehicleId: secondVehicleId })).toHaveLength(1)
   expect(await readMaintenanceHistory(alice.api)).toHaveLength(25)
 })
 
-test("totals count every record and treat a missing cost as zero", async () => {
-  expect(await readMaintenanceTotals(alice.api)).toEqual({ record_count: 31, total_cost: 37.5 })
-  expect(await readMaintenanceTotals(alice.api, secondVehicleId)).toEqual({ record_count: 1, total_cost: 0 })
-  expect(await readMaintenanceTotals(bob.api)).toEqual({ record_count: 0, total_cost: 0 })
+test("history can be limited to one type", async () => {
+  expect(await readMaintenanceHistory(alice.api, { type: "battery" })).toHaveLength(1)
+  expect(await readMaintenanceHistory(alice.api, { vehicleId, type: "battery" })).toEqual([])
+})
+
+test("the summary adds up every record by year and type, and treats a missing cost as zero", async () => {
+  expect(await readMaintenanceSummary(alice.api, vehicleId)).toEqual([
+    { year: 2026, type: "other", record_count: 30, total_cost: 37.5 },
+  ])
+  expect(await readMaintenanceSummary(alice.api, secondVehicleId)).toEqual([
+    { year: 2026, type: "battery", record_count: 1, total_cost: 0 },
+  ])
+  expect(await readMaintenanceSummary(bob.api, vehicleId)).toEqual([])
+})
+
+test("recent activity has one entry per vehicle and day, and leaves out older records and other accounts", async () => {
+  const carol = await createAccount(database, "activity")
+  const id = await createVehicle(carol, "Activity")
+  await database.owner.query(
+    `INSERT INTO public.maintenance_records(user_id, vehicle_id, type, cost, service_date)
+     SELECT $2, $1, 'other', cost, current_date - days
+     FROM (VALUES (10, 5.5), (10, 4.5), (3, NULL), (800, 99)) AS seed(days, cost)`,
+    [id, carol.id]
+  )
+  const { activity } = await readDataSnapshot(carol.api)
+  expect(activity.map(({ vehicle_id, total_cost }) => ({ vehicle_id, total_cost }))).toEqual([
+    { vehicle_id: id, total_cost: 10 },
+    { vehicle_id: id, total_cost: 0 },
+  ])
+  expect((await readDataSnapshot(bob.api)).activity).toEqual([])
 })
 
 test("the snapshot keeps the JSON shapes the browser validates", async () => {

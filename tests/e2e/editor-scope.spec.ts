@@ -11,9 +11,9 @@ async function leaveVehicleEditUnknown(page: Page) {
   const stopLosing = await routeDataOperation(page, "mutate_data", commitThenLoseResponse)
   await page.getByRole("button", { name: "Acciones de Synthetic Maintenance" }).click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
-  const editDialog = page.getByRole("dialog", { name: "Editar Vehículo", exact: true })
+  const editDialog = page.getByRole("dialog", { name: "Editar vehículo", exact: true })
   await editDialog.getByLabel("Marca", { exact: false }).fill("Uncertain")
-  await editDialog.getByRole("button", { name: "Actualizar Vehículo" }).click()
+  await editDialog.getByRole("button", { name: "Guardar cambios" }).click()
   await expect(editDialog.getByRole("status")).toContainText("Resultado pendiente de confirmar")
   await stopLosing()
   await page.keyboard.press("Escape")
@@ -21,8 +21,8 @@ async function leaveVehicleEditUnknown(page: Page) {
 }
 
 async function openAddVehicle(page: Page) {
-  await page.getByRole("button", { name: "Agregar Vehículo", exact: true }).click()
-  return page.getByRole("dialog", { name: "Agregar Nuevo Vehículo", exact: true })
+  await page.getByRole("button", { name: "Añadir vehículo", exact: true }).click()
+  return page.getByRole("dialog", { name: "Añadir vehículo", exact: true })
 }
 
 test("confirming an unrelated unresolved operation keeps another editor's draft", async ({ page, request }) => {
@@ -47,9 +47,9 @@ test("an unrelated editor stays usable while another operation is unknown", asyn
   await expect(addDialog.getByRole("status")).toContainText("Resultado pendiente de confirmar")
   await addDialog.getByLabel("Marca", { exact: false }).fill("Second")
   await addDialog.getByLabel("Modelo", { exact: false }).fill("Usable")
-  await addDialog.getByLabel("Año", { exact: false }).selectOption({ label: String(new Date().getFullYear()) })
-  await addDialog.getByLabel("Kilometraje Actual", { exact: true }).fill("0")
-  await addDialog.getByRole("button", { name: "Agregar Vehículo", exact: true }).click()
+  await addDialog.getByLabel("Año", { exact: false }).fill(String(new Date().getFullYear()))
+  await addDialog.getByLabel("Kilómetros", { exact: true }).fill("0")
+  await addDialog.getByRole("button", { name: "Añadir vehículo", exact: true }).click()
   await expect(addDialog).toBeHidden()
   await expect(page.getByText("Second Usable", { exact: true })).toBeVisible()
   await expect(page.getByText("Resultado pendiente de confirmar", { exact: false }).first()).toBeVisible()

@@ -24,8 +24,8 @@ test("history pages reach every tied record once, keep complete totals, and reta
 }) => {
   await resetControlledServices(request, { maintenance: true, records })
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
-  await expect(page.getByText("53 registro(s) de mantenimiento", { exact: true })).toBeVisible()
-  await expect(page.getByText("Gasto total: 106,00", { exact: false })).toBeVisible()
+  const totals = page.getByText("53 mantenimientos, 106,00 €", { exact: true })
+  await expect(totals).toHaveCount(2) // of the whole history and of its only year, which goes on in other pages
   const seen: string[] = []
   for (let number = 1; number <= 3; number++) {
     await expect(page.getByText(`Página ${number}`, { exact: true })).toBeVisible()
@@ -47,7 +47,7 @@ test("history pages reach every tied record once, keep complete totals, and reta
   await restoreHistory()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByText("Página 2", { exact: true })).toBeVisible()
-  await expect(page.getByText("53 registro(s) de mantenimiento", { exact: true })).toBeVisible()
+  await expect(totals).toHaveCount(2)
 })
 
 test("initial history failure never becomes empty, retry loads the page", async ({ page, request }) => {
@@ -57,11 +57,10 @@ test("initial history failure never becomes empty, retry loads the page", async 
   )
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toBeVisible()
-  await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toHaveCount(0)
+  await expect(page.getByText("Todavía no hay mantenimientos", { exact: true })).toHaveCount(0)
   await restoreHistory()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
-  await expect(page.getByText("No hay registros de mantenimiento", { exact: true })).toBeVisible()
-  await expect(page.getByText("0 registro(s) de mantenimiento", { exact: true })).toBeVisible()
+  await expect(page.getByText("Todavía no hay mantenimientos", { exact: true })).toBeVisible()
 })
 
 test("confirmed edits invalidate a later page and totals even when refresh fails, then retry reorders the first page", async ({
@@ -72,32 +71,34 @@ test("confirmed edits invalidate a later page and totals even when refresh fails
   await loginWithPassword(page, `/vehicles/${vehicleId}/maintenance`)
   await page.getByRole("button", { name: "Página siguiente" }).click()
   await expect(page.getByText("Página 2", { exact: true })).toBeVisible()
-  await page.getByRole("button", { name: "Acciones del mantenimiento Otro" }).first().click()
+  await page
+    .getByRole("button", { name: /^Acciones del mantenimiento Otro/ })
+    .first()
+    .click()
   await page.getByRole("menuitem", { name: "Editar", exact: true }).click()
-  const dialog = page.getByRole("dialog", { name: "Editar Registro de Mantenimiento", exact: true })
-  await dialog.getByLabel("Descripción", { exact: true }).fill("Edited and reordered")
-  await dialog.getByLabel("Costo (€)", { exact: true }).fill("10")
-  await dialog.getByLabel("Fecha de Servicio", { exact: false }).fill("2026-04-01")
+  const dialog = page.getByRole("dialog", { name: "Editar mantenimiento", exact: true })
+  await dialog.getByLabel("Pieza o marca", { exact: true }).fill("Edited and reordered")
+  await dialog.getByLabel("Coste (€)", { exact: true }).fill("10")
+  await dialog.getByLabel("Fecha", { exact: true }).fill("2026-04-01")
   // Every read of maintenance records fails: the history page and the snapshot's latest records.
   const restoreHistory = await routeDataOperation(page, "history", (route) => route.fulfill(unavailable))
   const restoreSnapshot = await routeDataOperation(page, "snapshot", (route) => route.fulfill(unavailable))
-  await dialog.getByRole("button", { name: "Actualizar Mantenimiento", exact: true }).click()
+  await dialog.getByRole("button", { name: "Guardar cambios", exact: true }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron cargar" })).toBeVisible()
   await expect(page.getByText("Página 2", { exact: true })).toHaveCount(0)
-  await expect(page.getByText("Gasto total:", { exact: false })).toHaveCount(0)
+  await expect(page.getByText("53 mantenimientos", { exact: false })).toHaveCount(0)
   await expect(page.getByText(/^Registro \d+$/)).toHaveCount(0)
   await restoreHistory()
   await restoreSnapshot()
   await page.getByRole("button", { name: "Reintentar carga" }).click()
   await expect(page.getByText("Página 1", { exact: true })).toBeVisible()
   await expect(page.getByText("Edited and reordered", { exact: true })).toBeVisible()
-  await expect(page.getByText("Gasto total: 114,00", { exact: false })).toBeVisible()
-  await expect(page.getByText("53 registro(s) de mantenimiento", { exact: true })).toBeVisible()
+  await expect(page.getByText("53 mantenimientos, 114,00 €", { exact: true })).toHaveCount(2)
 })
 
 for (const timezoneId of ["America/Los_Angeles", "Pacific/Kiritimati"]) {
-  test(`recent activity preserves calendar days and distinguishes zero from missing cost in ${timezoneId}`, async ({
+  test(`the latest maintenance preserves calendar days and distinguishes zero from missing cost in ${timezoneId}`, async ({
     browser,
     request,
   }) => {
@@ -111,17 +112,15 @@ for (const timezoneId of ["America/Los_Angeles", "Pacific/Kiritimati"]) {
     const context = await browser.newContext({ timezoneId })
     const page = await context.newPage()
     await loginWithPassword(page)
-    const recent = page
-      .locator('[data-slot="card"]')
-      .filter({ has: page.getByText("Actividad Reciente", { exact: true }) })
+    const recent = page.getByRole("list", { name: "Últimos mantenimientos" })
     await expect(recent.getByText("0,00 €", { exact: true })).toBeVisible()
     await expect(recent.getByText("—", { exact: true })).toBeVisible()
     await expect(recent.getByText("8 mar 2026", { exact: true })).toBeVisible()
     await expect(recent.getByText("7 mar 2026", { exact: true })).toBeVisible()
     await page.goto(`/vehicles/${vehicleId}/maintenance`)
-    await expect(page.getByText("0,00 €", { exact: true })).toBeVisible()
-    await expect(page.getByText("0 km", { exact: true })).toHaveCount(2)
-    await expect(page.getByText("—", { exact: true })).toHaveCount(2)
+    const history = page.getByRole("list", { name: "Mantenimientos de 2026" })
+    await expect(history.getByRole("listitem").nth(0)).toContainText(/8 mar.*0\skm.*0,00\s€/)
+    await expect(history.getByRole("listitem").nth(1)).toContainText(/7 mar.*—.*—/)
     await context.close()
   })
 }
