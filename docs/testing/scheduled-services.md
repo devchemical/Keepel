@@ -24,9 +24,10 @@ DataContext owns their invocation and updates its projection from confirmed pers
 The existing add/update context method names are retained; they now publish confirmed writes.
 The unused direct scheduled completion/deletion methods were removed after checking consumers.
 
-Completing a reminder opens the existing add-maintenance dialog with an explicit forecast ID.
-The user chooses the performed service row; the existing command maps its original UI row to
-its normalized batch index. Only `create_maintenance_batch` commits completion, history, mileage,
+Completing a reminder opens `CompleteForecastDialog` with an explicit forecast. The add-maintenance
+dialog also offers the pending forecasts of the chosen vehicle whose type matches a job, always
+unticked. With several jobs the user can say which one completes it, starting from the one of the
+same type; the existing command maps that UI row to its normalized batch index. Only `create_maintenance_batch` commits completion, history, mileage,
 and receipt together. Service type never implies a link. Uncertain batch outcomes retain the
 existing lookup/replay behavior; see [maintenance-batch.md](maintenance-batch.md).
 The receipt's vehicle identity is included in immediate history projections so dashboard Recent
