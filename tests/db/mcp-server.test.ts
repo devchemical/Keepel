@@ -136,23 +136,24 @@ describe.each(["legacy", "modern"] as const)("an agent of the %s protocol", (era
   })
 })
 
-test("the tools say which of them write, and none replaces or deletes", async () => {
+test("the tools say which of them write, and which one replaces a value", async () => {
   const agent = await connect(alice)
   const { tools } = await agent.client.listTools()
 
   expect(await toolNames(agent)).toEqual([
+    "actualizar_kilometraje",
     "buscar_mantenimientos",
     "listar_vehiculos",
     "programar_prevision",
     "registrar_mantenimiento",
     "ver_previsiones",
   ])
-  for (const tool of tools) {
-    const writes = ["registrar_mantenimiento", "programar_prevision"].includes(tool.name)
-    expect(tool.annotations).toMatchObject(
-      writes ? { readOnlyHint: false, destructiveHint: false } : { readOnlyHint: true }
-    )
-  }
+  const hints = Object.fromEntries(tools.map(({ name, annotations }) => [name, annotations]))
+  for (const name of ["listar_vehiculos", "buscar_mantenimientos", "ver_previsiones"])
+    expect(hints[name]).toMatchObject({ readOnlyHint: true })
+  for (const name of ["registrar_mantenimiento", "programar_prevision"])
+    expect(hints[name]).toMatchObject({ readOnlyHint: false, destructiveHint: false })
+  expect(hints.actualizar_kilometraje).toMatchObject({ readOnlyHint: false, destructiveHint: true })
 })
 
 test("no answer carries the plate, the VIN or the account", async () => {
@@ -168,6 +169,7 @@ test("no answer carries the plate, the VIN or the account", async () => {
       completion: { scheduled_service_id: forecast, service_index: 0 },
     }),
     await agent.call("programar_prevision", { vehicle_id: car, type: "battery", scheduled_mileage: 100_000 }),
+    await agent.call("actualizar_kilometraje", { vehicle_id: car, mileage: 91_000 }),
     await agent.call("buscar_mantenimientos"),
   ]
 
@@ -187,6 +189,7 @@ test("an agent neither sees nor touches another account", async () => {
   expect((await agent.call("ver_previsiones")).data.forecasts).toEqual([])
   expect((await agent.call("buscar_mantenimientos", { vehicle_id: car })).data.maintenance).toEqual([])
   const attempts = [
+    await agent.call("actualizar_kilometraje", { vehicle_id: car, mileage: 1 }),
     await agent.call("registrar_mantenimiento", {
       vehicle_id: car,
       service_date: TODAY,
@@ -272,6 +275,66 @@ test("maintenance completes the forecast that it says", async () => {
     [forecast]
   )
   expect(rows[0].completed_record_id).toBe(data.maintenance[1].id)
+})
+
+describe("the mileage of a vehicle", () => {
+  const read = async () =>
+    (await database.owner.query("SELECT * FROM public.vehicles WHERE id = $1", [car])).rows[0] as Record<
+      string,
+      unknown
+    >
+
+  test("changes alone, up or down, and the answer keeps the earlier one", async () => {
+    const agent = await connect(alice)
+    const before = await read()
+    const forecast = await addForecast(car, { mileage: 100_000 })
+    const up = await agent.call("actualizar_kilometraje", { vehicle_id: car, mileage: 100_500 })
+
+    expect(up.data).toMatchObject({ status: "saved", vehicle: { id: car, mileage: 100_500 }, previous_mileage: 90_000 })
+    expect(await read()).toEqual({ ...before, mileage: 100_500, updated_at: expect.any(Date) })
+    expect((await agent.call("ver_previsiones")).data.forecasts).toMatchObject([{ id: forecast, urgency: "overdue" }])
+
+    const down = await agent.call("actualizar_kilometraje", { vehicle_id: car, mileage: 95_000 })
+    expect(down.data).toMatchObject({ vehicle: { mileage: 95_000 }, previous_mileage: 100_500 })
+  })
+
+  test("is not set again by a repeated call after somebody changed it", async () => {
+    const agent = await connect(alice)
+    const args = { vehicle_id: car, mileage: 91_000, operation_id: randomUUID() }
+    const first = await agent.call("actualizar_kilometraje", args)
+    await agent.call("actualizar_kilometraje", { vehicle_id: car, mileage: 92_000 })
+
+    expect((await agent.call("actualizar_kilometraje", args)).data).toEqual(first.data)
+    expect((await agent.call("actualizar_kilometraje", { ...args, mileage: 99_000 })).data).toMatchObject({
+      status: "already_saved",
+      vehicle: { mileage: 91_000 },
+    })
+    expect((await read()).mileage).toBe(92_000)
+  })
+
+  test("does not accept the operation id of something else", async () => {
+    const agent = await connect(alice)
+    const { data } = await agent.call("programar_prevision", {
+      vehicle_id: car,
+      type: "battery",
+      scheduled_date: "2027-01-01",
+    })
+    const result = await agent.call("actualizar_kilometraje", {
+      vehicle_id: car,
+      mileage: 91_000,
+      operation_id: data.operation_id,
+    })
+
+    expect(result.text).toMatch(/^No se ha guardado nada\./)
+    expect((await read()).mileage).toBe(90_000)
+  })
+
+  test.each([-1, 90_000.5, 2_147_483_648, null, "91000"])("cannot be %s", async (mileage) => {
+    const agent = await connect(alice)
+
+    expect((await agent.call("actualizar_kilometraje", { vehicle_id: car, mileage })).isError).toBe(true)
+    expect((await read()).mileage).toBe(90_000)
+  })
 })
 
 describe("repeating a call with its operation id", () => {

@@ -13,12 +13,19 @@ import {
   type MaintenanceCommand,
   type MaintenanceReceipt,
 } from "@/lib/data/maintenance-command"
+import {
+  readVehicleMileageReceipt,
+  type VehicleMileageArgs,
+  type VehicleMileageReceipt,
+} from "@/lib/data/vehicle-mileage-command"
 import { answer, ToolRefusal, type ToolContext } from "./tool-context"
 import { costInput, dayInput, mileageInput, operationIdInput, typeInput, uuidInput } from "./tool-input"
 import { describeForecast, describeMaintenance, describeVehicle } from "./tool-output"
 
 /** They only add: nothing that exists is replaced or removed. */
 const ADDS = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+/** The earlier value is lost, so clients may ask first. */
+const REPLACES = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
 
 const textInput = z.string().max(2000).nullish()
 
@@ -68,6 +75,29 @@ async function recordMaintenance(
     if (earlier.data === null) return { status: "rejected" }
     const saved = maintenanceReceiptSchema.safeParse(earlier.data)
     return saved.success ? { status: "already_saved", saved: saved.data } : { status: "unknown" }
+  } catch {
+    return { status: "unknown" }
+  }
+}
+
+async function setVehicleMileage(
+  api: DataApi,
+  userId: string,
+  args: VehicleMileageArgs,
+  isRepeat: boolean
+): Promise<WriteOutcome<VehicleMileageReceipt>> {
+  try {
+    const { data, error } = await api.call("set_vehicle_mileage", args)
+    if (!error) {
+      const receipt = readVehicleMileageReceipt(data, args.p_operation_id, userId)
+      return receipt ? { status: "saved", saved: receipt } : { status: "unknown" }
+    }
+    if (!isRepeat) return { status: "rejected" }
+    // Rejected with an id of its own: that operation may have been saved with other data.
+    const earlier = await api.call("get_data_operation", { p_operation_id: args.p_operation_id })
+    if (earlier.error) return { status: "unknown" }
+    const saved = readVehicleMileageReceipt(earlier.data, args.p_operation_id, userId)
+    return saved ? { status: "already_saved", saved } : { status: "rejected" }
   } catch {
     return { status: "unknown" }
   }
@@ -185,6 +215,38 @@ export function registerWriteTools(server: McpServer, { api, userId, today }: To
           "Comprueba que el vehículo es de la cuenta."
         )
         return { ...result, forecast: describeForecast(scheduledSchema.parse(saved)) }
+      })
+  )
+
+  server.registerTool(
+    "actualizar_kilometraje",
+    {
+      title: "Actualizar kilometraje",
+      description:
+        "Cambia el kilometraje actual de un vehículo, y nada más de él. Úsala cuando la persona diga lo que marca el cuadro o corrija un dato; si es por un mantenimiento, basta con el mileage de registrar_mantenimiento. Un cuadro no retrocede: si el nuevo es menor que el actual, confírmalo antes. Puede hacer que venza una previsión por kilometraje: después, mira ver_previsiones.",
+      inputSchema: z.strictObject({
+        vehicle_id: uuidInput,
+        mileage: mileageInput.describe(
+          "Kilómetros totales que marca el cuadro, no los recorridos desde la última vez."
+        ),
+        operation_id: operationIdInput,
+      }),
+      annotations: REPLACES,
+    },
+    ({ vehicle_id, mileage, operation_id }) =>
+      answer(async () => {
+        const operationId = operation_id ?? randomUUID()
+        const { saved, ...result } = requireSaved(
+          await setVehicleMileage(
+            api,
+            userId,
+            { p_operation_id: operationId, p_vehicle_id: vehicle_id, p_mileage: mileage },
+            Boolean(operation_id)
+          ),
+          operationId,
+          "Comprueba que el vehículo es de la cuenta."
+        )
+        return { ...result, vehicle: describeVehicle(saved.row), previous_mileage: saved.previous_mileage }
       })
   )
 }

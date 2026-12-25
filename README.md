@@ -273,6 +273,7 @@ claude mcp add --transport http keepel https://tu-dominio/api/mcp --header "Auth
 | `ver_previsiones`         | Leer     | Previsiones pendientes, ordenadas por urgencia                              |
 | `registrar_mantenimiento` | Escribir | Guarda una visita con uno o varios trabajos y puede completar una previsión |
 | `programar_prevision`     | Escribir | Crea una previsión por fecha, kilometraje o ambos                           |
+| `actualizar_kilometraje`  | Escribir | Cambia el kilometraje de un vehículo y nada más de él                       |
 
 Lo que devuelven las herramientas llega al proveedor del modelo que uses.
 
@@ -322,7 +323,7 @@ conservan solo como historial. Véase [ADR 0005](docs/adr/0005-self-hosted-postg
 - La aplicación se conecta como `keepel_app`, sin privilegios sobre las tablas. Cada petición
   privada corre en una transacción `SET LOCAL ROLE authenticated` con el usuario verificado, que
   las políticas RLS y las funciones leen mediante `auth.uid()`.
-- Toda escritura pasa por las funciones con recibo (`mutate_data`, `create_maintenance_batch`).
+- Toda escritura pasa por las funciones con recibo (`mutate_data`, `create_maintenance_batch`, `set_vehicle_mileage`).
 - `scripts/supabase-export.sql` y `scripts/import-supabase-export.ts` migraron una sola vez los
   datos del proyecto de Supabase, conservando ids de usuario y hashes bcrypt.
 

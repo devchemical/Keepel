@@ -87,6 +87,7 @@ describe("a tool whose data cannot be reached", () => {
   it.each([
     ["registrar_mantenimiento", maintenance],
     ["programar_prevision", forecast],
+    ["actualizar_kilometraje", { vehicle_id: VEHICLE, mileage: 1 }],
   ])("tells how to repeat %s without saving it twice", async (tool, args) => {
     const client = await connectMcp({ url: ENDPOINT, token: "x", fetch: handler({ call: broken }).fetch })
     const fresh = await callTool(client, tool, args)

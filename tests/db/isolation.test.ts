@@ -87,6 +87,20 @@ test("the application login role reaches no application rows without a scoped tr
   }
 })
 
+test("the mileage function refuses the login role and a transaction without an account", async () => {
+  const call = "SELECT public.set_vehicle_mileage($1, $2, 1)"
+  const values = [randomUUID(), randomUUID()]
+  expect(await sqlState(database.app.query(call, values))).toBe("42501")
+  const client = await database.app.connect()
+  try {
+    await client.query("BEGIN; SET LOCAL ROLE authenticated")
+    expect(await sqlState(client.query(call, values))).toBe("42501")
+  } finally {
+    await client.query("ROLLBACK")
+    client.release()
+  }
+})
+
 test("deleting an account cascades to its data and receipts", async () => {
   const doomed = await createAccount(database, "doomed")
   const id = randomUUID()
