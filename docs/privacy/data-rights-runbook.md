@@ -15,6 +15,7 @@ This runbook supports the public commitments in `/privacidad`. It is an operatio
 Prepare a JSON or CSV bundle containing only the requester's data:
 
 - Account data from `auth."user"` (name, email, verification state, dates) and linked sign-in providers from `auth."account"` (provider and dates only; never password hashes or tokens).
+- Personal tokens from `auth.personal_tokens` (name, permission and dates only; never the hash).
 - Vehicles.
 - Maintenance records.
 - Scheduled services.
@@ -32,7 +33,7 @@ Confirm the field to correct, update the authoritative row in the self-hosted da
 2. Record the deletion deadline, no later than 30 days after verification.
 3. Export data first only when the requester also asks for portability.
 4. Delete the row in `auth."user"` with the database owner connection, as an authorized administrative process.
-5. Verify cascaded removal from `auth."session"`, `auth."account"`, `vehicles`, `maintenance_records`, `scheduled_services`, and the receipts in `keepel_private`.
+5. Verify cascaded removal from `auth."session"`, `auth."account"`, `auth.personal_tokens`, `vehicles`, `maintenance_records`, `scheduled_services`, and the receipts in `keepel_private`.
 6. Confirm that no identified OpenPanel profile exists; analytics is anonymous by design.
 7. Record the deletion completion date and notify the requester.
 8. Do not restore deleted account data from backup except for disaster recovery. Restored data must re-enter the deletion queue.

@@ -37,6 +37,7 @@ export default defineConfig({
         GOOGLE_CLIENT_ID: "e2e-google-client",
         GOOGLE_CLIENT_SECRET: "e2e-google-secret",
         APP_BASE_URL: APP_URL,
+        KEEPEL_PERSONAL_TOKEN_EMAILS: "driver@keepel.test",
         UPSTASH_REDIS_REST_URL: CONTROLLED_SERVICES_URL,
         UPSTASH_REDIS_REST_TOKEN: "e2e-redis-token",
         KEEPEL_RATE_LIMIT_HMAC_SECRET: "e2e-rate-limit-secret-that-is-long-enough",

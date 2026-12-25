@@ -10,8 +10,10 @@ export interface AuthProxyAdapter {
 
 export type AuthProxyAdapterFactory = (request: NextRequest) => AuthProxyAdapter
 
+const PROTECTED_ROUTES = ["/vehicles", "/account"]
+
 function isProtectedRoute(pathname: string): boolean {
-  return pathname === "/vehicles" || pathname.startsWith("/vehicles/")
+  return PROTECTED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
 }
 
 function isGuestOnlyRoute(pathname: string): boolean {

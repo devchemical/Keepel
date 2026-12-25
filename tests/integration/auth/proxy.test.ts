@@ -43,6 +43,14 @@ describe("authentication proxy", () => {
     expect(response.headers.getSetCookie()).toEqual(["keepel.session_token=; Max-Age=0; Path=/"])
   })
 
+  it("protects the account pages", async () => {
+    const response = await createControlledAuthProxy(null)(new NextRequest("https://keepel.test/account/tokens"))
+    const location = new URL(response.headers.get("location") ?? "")
+
+    expect(location.pathname).toBe("/auth/login")
+    expect(location.searchParams.get("redirect")).toBe("/account/tokens")
+  })
+
   it("fails closed when the session cannot be verified", async () => {
     const response = await createControlledAuthProxy(new Error("database unavailable"))(
       new NextRequest("https://keepel.test/vehicles")
