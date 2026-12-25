@@ -1,18 +1,13 @@
 import { NextResponse } from "next/server"
 import type { CurrentUser } from "@/lib/auth/contracts"
-import { CONFIRMED_REJECTION_CODE, dataApiRequestSchema, type DataApiRequest } from "@/lib/data/data-api-contract"
+import { dataApiRequestSchema, type DataApiRequest } from "@/lib/data/data-api-contract"
+import { confirmedRejectionCode } from "./server-data-api"
 
 interface DataApiHandlerDependencies {
   getCurrentUser(): Promise<CurrentUser | null>
   /** Runs the operation in one transaction scoped to the verified account. */
   run(userId: string, request: DataApiRequest): Promise<unknown>
   getAppOrigin(requestUrl: string): string
-}
-
-function sqlState(error: unknown): string | null {
-  return typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
-    ? error.code
-    : null
 }
 
 const json = (body: unknown, status: number) =>
@@ -50,10 +45,8 @@ export function createDataApiHandler({ getCurrentUser, run, getAppOrigin }: Data
     try {
       return json({ data: (await run(user.id, parsed.data)) ?? null }, 200)
     } catch (error) {
-      const code = sqlState(error)
-      return code && CONFIRMED_REJECTION_CODE.test(code)
-        ? json({ error: { code } }, 422)
-        : json({ error: { code: "unavailable" } }, 503)
+      const code = confirmedRejectionCode(error)
+      return code ? json({ error: { code } }, 422) : json({ error: { code: "unavailable" } }, 503)
     }
   }
 }
