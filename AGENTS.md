@@ -89,6 +89,7 @@ do not point E2E tests at production.
 - `lib/auth/` — server-auth boundary, typed contracts, redirects, and invalidation
 - `lib/db/` — Postgres pools and the per-request `withUserTransaction`
 - `lib/data/server/` — Data API route handler and its SQL operations
+- `lib/mcp/` — MCP server for agents at `/api/mcp`: its tools and the token check of each request (ADR 0007)
 - `db/migrations/` — schema source of truth, applied with `bun run db:migrate`
 - `lib/privacy/` — signed consent contract and server adapter
 - `lib/analytics/` — consent-gated, server-only analytics transport

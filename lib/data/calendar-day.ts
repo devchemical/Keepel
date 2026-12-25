@@ -52,3 +52,17 @@ export function localToday(now = new Date()): string {
     `${String(now.getFullYear()).padStart(4, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
   )
 }
+
+/** The day in a time zone, for a server that answers without the browser of the user. */
+export function todayInTimeZone(timeZone: string, now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone,
+    calendar: "gregory",
+    numberingSystem: "latn",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now)
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((value) => value.type === type)?.value ?? ""
+  return parseCalendarDay(`${part("year").padStart(4, "0")}-${part("month")}-${part("day")}`)
+}

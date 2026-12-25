@@ -120,6 +120,10 @@ export async function runDataOperation(db: Queryable, request: DataApiRequest): 
     }
     case "get_data_operation":
       return jsonValue(db, "public.get_data_operation($1)", [request.args.p_operation_id])
+    case "set_vehicle_mileage": {
+      const { p_operation_id, p_vehicle_id, p_mileage } = request.args
+      return jsonValue(db, "public.set_vehicle_mileage($1, $2, $3)", [p_operation_id, p_vehicle_id, p_mileage])
+    }
     case "create_maintenance_batch": {
       const { p_operation_id, p_vehicle_id, p_today, p_batch, p_completion } = request.args
       return jsonValue(db, "public.create_maintenance_batch($1, $2, $3, $4::jsonb, $5::jsonb)", [

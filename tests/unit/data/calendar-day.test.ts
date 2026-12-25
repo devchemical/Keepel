@@ -6,6 +6,7 @@ import {
   isCalendarDay,
   localToday,
   parseCalendarDay,
+  todayInTimeZone,
 } from "@/lib/data/calendar-day"
 
 describe("calendar-day arithmetic", () => {
@@ -44,5 +45,16 @@ describe("local current day and strict input", () => {
     expect(() => addCalendarDays("0001-01-01", -1)).toThrow(RangeError)
     expect(() => addCalendarDays("2026-01-01", 0.5)).toThrow(RangeError)
     expect(() => localToday(new Date(NaN))).toThrow(RangeError)
+  })
+})
+
+describe("todayInTimeZone", () => {
+  it.each([
+    ["2026-12-25T22:59:59Z", "2026-12-25"],
+    ["2026-12-25T23:00:00Z", "2026-12-26"],
+    ["2026-07-01T21:59:59Z", "2026-07-01"],
+    ["2026-07-01T22:00:00Z", "2026-07-02"],
+  ])("knows that %s is %s in Madrid", (instant, day) => {
+    expect(todayInTimeZone("Europe/Madrid", new Date(instant))).toBe(day)
   })
 })

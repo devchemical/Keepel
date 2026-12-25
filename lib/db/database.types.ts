@@ -215,6 +215,10 @@ export type Database = {
         }
         Returns: Json
       }
+      set_vehicle_mileage: {
+        Args: { p_mileage: number; p_operation_id: string; p_vehicle_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

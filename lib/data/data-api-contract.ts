@@ -40,6 +40,14 @@ export const dataApiRequestSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("get_data_operation"), args: operationId }).strict(),
   z
     .object({
+      op: z.literal("set_vehicle_mileage"),
+      args: z
+        .object({ p_operation_id: uuid, p_vehicle_id: uuid, p_mileage: z.number().int().min(0).max(2_147_483_647) })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({
       op: z.literal("create_maintenance_batch"),
       args: z
         .object({
