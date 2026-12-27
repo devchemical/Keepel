@@ -154,7 +154,8 @@ messages.
 - Reuse existing UI primitives, contexts, hooks, and utilities before adding a parallel abstraction.
 - Use `sonner` for toasts and `lucide-react` for icons.
 - Colour comes from the roles in `styles/tokens.css`. Do not use palette steps in components, utility
-  classes or CSS outside a cascade layer (ADR 0006).
+  classes or CSS outside a cascade layer (ADR 0006). Change a token there first, then update the Penpot
+  file in the same delivery (ADR 0008).
 - Preserve responsive behavior, keyboard access, focus handling, labels, and light/dark themes in UI
   changes.
 - Keep comments focused on intent, invariants, or non-obvious trade-offs.

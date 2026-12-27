@@ -1,5 +1,6 @@
 /*
- * Design tokens (ADR 0006). Mirrors the "Keepel – Sistema de diseño" file in Penpot.
+ * Design tokens (ADR 0006). The source of truth: the "Keepel – Sistema de diseño" file in Penpot
+ * mirrors them (ADR 0008).
  *
  * Components use roles, never palette steps. Each role carries both themes through light-dark(), which
  * follows `color-scheme`: the system decides unless the person chose a theme (`data-theme`, lib/theme).
