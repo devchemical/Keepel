@@ -26,6 +26,7 @@ import {
   type SnapshotStatus,
 } from "@/lib/data/snapshot-machine"
 import type { ActivityDay, MaintenanceSummary } from "@/lib/data/maintenance-activity"
+import type { MileageReading } from "@/lib/data/mileage-evolution"
 import { snapshotLoadError } from "@/lib/data/snapshot-messages"
 import { useAuthProjection } from "./AuthProjectionContext"
 import { useDataApi } from "./DataApiContext"
@@ -95,6 +96,7 @@ type OwnedData = Pick<
   | "history"
   | "totals"
   | "activity"
+  | "mileageReadings"
   | "journal"
   | "pendingOperations"
   | "rejectedOperations"
@@ -107,6 +109,8 @@ interface DataContextType {
   totals: MaintenanceTotals | null
   /** Days with maintenance over the last months. As old as the last load: `totals` is `null` while it is outdated. */
   activity: ActivityDay[]
+  /** What each odometer has shown over the last months. As old as the last load. */
+  mileageReadings: MileageReading[]
   history: {
     vehicleId: string
     /** Type the records are limited to, and the one being asked for. */
@@ -182,6 +186,7 @@ export function DataProvider({ children }: DataProviderProps) {
   const userId = authState.status === AUTH_STATE_STATUS.AUTHENTICATED ? authState.user.id : null
   const [totals, setTotals] = useState<MaintenanceTotals | null>(null)
   const [activity, setActivity] = useState<ActivityDay[]>([])
+  const [mileageReadings, setMileageReadings] = useState<MileageReading[]>([])
   const [history, setHistory] = useState<MaintenanceHistoryState>({ status: "none" })
   // Mirrors `history` synchronously so a load reads the latest request when it starts.
   const historyRef = React.useRef<MaintenanceHistoryState>(history)
@@ -242,6 +247,7 @@ export function DataProvider({ children }: DataProviderProps) {
         }
         setTotals(snapshot.totals)
         setActivity(snapshot.activity)
+        setMileageReadings(snapshot.mileageReadings)
         const historyRows = historyResult?.[0] ?? []
         updateHistory({
           type: "LOADED",
@@ -658,6 +664,7 @@ export function DataProvider({ children }: DataProviderProps) {
     recordJournal(restore)
     setTotals(null)
     setActivity([])
+    setMileageReadings([])
     updateHistory({ type: "INVALIDATE" })
     setVehicles([])
     setMaintenanceRecords([])
@@ -717,6 +724,7 @@ export function DataProvider({ children }: DataProviderProps) {
             : null,
         totals,
         activity,
+        mileageReadings,
         journal,
         pendingOperations,
         rejectedOperations,
@@ -729,6 +737,7 @@ export function DataProvider({ children }: DataProviderProps) {
         history: null,
         totals: null,
         activity: [],
+        mileageReadings: [],
         journal: "healthy",
         pendingOperations: [],
         rejectedOperations: [],

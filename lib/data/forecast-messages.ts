@@ -47,6 +47,12 @@ export function forecastDue({ service, urgency, daysUntil }: ForecastRow): { fig
   }
 }
 
+/** How far a day still to come is: in days when it is near and in months when it is not. */
+export function forecastCountdown(daysUntil: number): string {
+  if (daysUntil === 1) return "mañana"
+  return daysUntil < 60 ? `en ${days(daysUntil)}` : `en ${Math.round(daysUntil / 30.4)} meses`
+}
+
 /** What was asked of it: a day, a mileage or whichever comes first. */
 export function forecastCriteria({ scheduled_date: date, scheduled_mileage: mileage }: Forecast): string {
   return [date && formatShortDate(date), typeof mileage === "number" && formatMileage(mileage)]

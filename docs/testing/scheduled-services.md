@@ -11,8 +11,8 @@ browser's local calendar day; scheduled dates are never interpreted as instants.
   reaches their threshold. Zero is a real threshold; unknown mileage cannot reach it.
 - Today is pending today unless mileage already makes it overdue.
 - Future dates through day 30 are included. Later dates and unreached mileage-only criteria
-  have no estimated due day and stay outside this reminder window. The dashboard lists them under
-  "Más adelante"; the page of a vehicle lists all of its pending forecasts together.
+  have no estimated due day and stay outside this reminder window. The dashboard lists what is overdue
+  or due today first, and everything after under "Próximos mantenimientos", by month and then by mileage; the page of a vehicle lists all of its pending forecasts together.
 - Completed and cancelled forecasts never enter the selection. The batch dialog's forecast
   picker still offers all pending forecasts for its vehicle, including those outside the window.
 

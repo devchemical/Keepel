@@ -146,8 +146,12 @@ test("a link pressed while the browser captures the page is followed without loa
 })
 
 test("a form written and sent while the browser captures the page is saved whole", async ({ page, request }) => {
-  const later = { id: "00000000-0000-4000-8000-000000000094", type: "oil_change", scheduled_date: "2099-01-01" }
-  await resetControlledServices(request, { maintenance: true, schedules: [later] })
+  const schedules = Array.from({ length: 6 }, (_, index) => ({
+    id: `00000000-0000-4000-8000-00000000010${index}`,
+    type: "oil_change",
+    scheduled_date: "2026-01-01",
+  }))
+  await resetControlledServices(request, { maintenance: true, schedules })
   await loginWithPassword(page)
   const add = page.getByRole("main").getByRole("button", { name: "Añadir vehículo" })
   const dialog = page.getByRole("dialog", { name: "Añadir vehículo" })
@@ -159,8 +163,8 @@ test("a form written and sent while the browser captures the page is saved whole
   await settled(page)
 
   await duringNextCapture(page, { write: "Seat", press: "dialog button[type=submit]" })
-  // In one task: the list starts to open, and before the page is captured the form is there.
-  await page.getByRole("button", { name: /^Más adelante/ }).evaluate((button: HTMLElement) => {
+  // In one task: the list starts to grow, and before the page is captured the form is there.
+  await page.getByRole("button", { name: "Ver 1 más" }).evaluate((button: HTMLElement) => {
     button.click()
     const open = [...document.querySelectorAll<HTMLElement>("main button")].find(
       ({ textContent }) => textContent === "Añadir vehículo"

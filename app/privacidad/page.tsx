@@ -118,8 +118,8 @@ export default function PrivacyPage() {
                   nombre, el correo y el identificador para el acceso.
                 </li>
                 <li>
-                  <strong>Vehículos:</strong> marca, modelo, año, color, kilometraje y, cuando los facilites, matrícula
-                  y VIN.
+                  <strong>Vehículos:</strong> marca, modelo, año, color, kilometraje, con el día en que cambia, y,
+                  cuando los facilites, matrícula y VIN.
                 </li>
                 <li>
                   <strong>Mantenimiento:</strong> tipos de servicio, fechas, kilometraje, costes, descripciones, notas y

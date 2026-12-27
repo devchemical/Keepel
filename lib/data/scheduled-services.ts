@@ -4,12 +4,12 @@ import { isPendingScheduledService, type ScheduledServiceStatus } from "@/lib/da
 // Schedule urgency (machine 10), derived for a pending service on a calendar day by
 // `classifyScheduledService`; other statuses have none.
 //
-// | urgency  | condition (first match wins)                                     | dashboard |
-// | -------- | ---------------------------------------------------------------- | --------- |
-// | overdue  | scheduled date before today, or vehicle mileage reached          | shown     |
-// | today    | scheduled date is today                                          | shown     |
-// | upcoming | scheduled date within the horizon (1–30 days)                    | shown     |
-// | later    | anything else: beyond the horizon, unreached or unknown mileage  | collapsed |
+// | urgency  | condition (first match wins)                                     | dashboard       |
+// | -------- | ---------------------------------------------------------------- | --------------- |
+// | overdue  | scheduled date before today, or vehicle mileage reached          | first           |
+// | today    | scheduled date is today                                          | first           |
+// | upcoming | scheduled date within the horizon (1–30 days)                    | what is to come |
+// | later    | anything else: beyond the horizon, unreached or unknown mileage  | what is to come |
 
 export const SCHEDULE_URGENCY = ["overdue", "today", "upcoming", "later"] as const
 export type ScheduleUrgency = (typeof SCHEDULE_URGENCY)[number]
@@ -26,9 +26,9 @@ export interface ScheduleClassification {
   urgency: ScheduleUrgency
   daysUntil: number | null
 }
-/** A classification shown as a dashboard reminder; `later` stays out of the list and its counter. */
+/** A classification with a day near enough to be reminded of; `later` has none. */
 export type ScheduleReminder = ScheduleClassification & { urgency: Exclude<ScheduleUrgency, "later"> }
-/** A classification listed in the dashboard's collapsed "Más adelante" section. */
+/** A classification too far away for a reminder, listed after them. */
 export type ScheduleLater = ScheduleClassification & { urgency: "later" }
 
 /** A dashboard row: a service with its reminder or later classification. */

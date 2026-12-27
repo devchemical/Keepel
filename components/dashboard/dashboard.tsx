@@ -3,7 +3,9 @@
 import { useState } from "react"
 import { Plus } from "lucide-react"
 import { DataRecovery, RefreshData } from "@/components/data/data-recovery"
+import { Mileage } from "@/components/dashboard/mileage"
 import { MonthlySpending } from "@/components/dashboard/monthly-spending"
+import { UpcomingMaintenance } from "@/components/dashboard/upcoming-maintenance"
 import { VehicleTimelines } from "@/components/dashboard/vehicle-timelines"
 import { View, ViewHeader, ViewSection, WideOnly } from "@/components/layout/view"
 import { useAddMaintenance } from "@/components/maintenance/add-maintenance"
@@ -20,7 +22,7 @@ import { forecastHeadline, forecastOutlook } from "@/lib/data/forecast-messages"
 import { selectLaterScheduledServices, selectScheduledServices } from "@/lib/data/scheduled-services"
 import styles from "./dashboard.module.css"
 
-/** The home page of an account: what needs attention first, then each vehicle, then what was spent. */
+/** The home page of an account: what needs attention first, then what is to come, each vehicle and what was spent. */
 export function Dashboard() {
   const { vehicles, snapshot } = useData()
   const [addingVehicle, setAddingVehicle] = useState(false)
@@ -62,11 +64,16 @@ function Overview({ onAddVehicle }: { onAddVehicle(): void }) {
   const maintenanceRecords = useSettledData(data.maintenanceRecords)
   const scheduledServices = useSettledData(data.scheduledServices)
   const activity = useSettledData(data.activity)
+  const mileageReadings = useSettledData(data.mileageReadings)
   const addMaintenance = useAddMaintenance()
   const today = localToday()
-  const due = selectScheduledServices(scheduledServices, today)
-  const later = selectLaterScheduledServices(scheduledServices, today)
-  const forecasts = [...due, ...later]
+  const reminders = selectScheduledServices(scheduledServices, today)
+  const due = reminders.filter(({ urgency }) => urgency !== "upcoming")
+  const upcoming = [
+    ...reminders.filter(({ urgency }) => urgency === "upcoming"),
+    ...selectLaterScheduledServices(scheduledServices, today),
+  ]
+  const forecasts = [...due, ...upcoming]
 
   return (
     <>
@@ -86,8 +93,12 @@ function Overview({ onAddVehicle }: { onAddVehicle(): void }) {
 
       {/* Stays without rows: after cancelling the last one, focus has somewhere to go. */}
       <ReflowTransition>
-        <ForecastList forecasts={due} later={later} showVehicle />
+        <ForecastList forecasts={due} showVehicle />
       </ReflowTransition>
+
+      <UpcomingMaintenance forecasts={upcoming} today={today} first={forecasts.length === 0} />
+
+      <Mileage vehicles={vehicles} readings={mileageReadings} today={today} />
 
       <ViewSection
         title="Tus vehículos"
@@ -137,6 +148,8 @@ function DashboardSkeleton() {
         <Skeleton width="22rem" height="2.75rem" />
       </div>
       <SkeletonRows count={2} />
+      <SkeletonRows />
+      <Skeleton height="22rem" />
       <Skeleton height="18rem" />
       <SkeletonRows />
     </>

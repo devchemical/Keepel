@@ -75,14 +75,6 @@
 
   .more {
     justify-self: start;
-
-    svg {
-      transition: rotate 200ms;
-    }
-
-    &[aria-expanded="true"] svg {
-      rotate: 180deg;
-    }
   }
 
   @container (width < 40rem) {

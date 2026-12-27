@@ -148,6 +148,8 @@ test.describe("phone width with touch", () => {
     expect(await horizontalOverflow(page)).toBe(0)
 
     const add = floatingAdd(page)
+    // Until the data arrives, the end of the page is not where it will be.
+    await expect(page.getByRole("region", { name: "Últimos mantenimientos" })).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
     await expect(page.getByRole("banner")).not.toBeInViewport()

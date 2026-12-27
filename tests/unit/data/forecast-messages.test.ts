@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  forecastCountdown,
   forecastCriteria,
   forecastDue,
   forecastHeadline,
@@ -21,6 +22,16 @@ function row(scheduled_date: string | null, scheduled_mileage: number | null = n
   if (!classification) throw new Error("pending forecasts have an urgency")
   return { service, ...classification }
 }
+
+it.each([
+  [1, "mañana"],
+  [17, "en 17 días"],
+  [59, "en 59 días"],
+  [60, "en 2 meses"],
+  [365, "en 12 meses"],
+])("a day %i days away is %s", (daysUntil, text) => {
+  expect(forecastCountdown(daysUntil)).toBe(text)
+})
 
 describe("when a forecast is due", () => {
   it.each([

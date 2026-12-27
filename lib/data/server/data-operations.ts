@@ -69,6 +69,29 @@ function readActivity(db: Queryable) {
   )
 }
 
+/**
+ * What each odometer showed and when, with room before the longest range shown, one year. A maintenance written down
+ * days later also changes the mileage of its vehicle that day: the reading it leaves then is not another one.
+ */
+function readMileageReadings(db: Queryable) {
+  return jsonRows(
+    db,
+    `SELECT vehicle_id, day, max(mileage) AS mileage FROM (
+       SELECT vehicle_id, service_date AS day, mileage FROM public.maintenance_records
+       WHERE user_id = auth.uid() AND mileage > 0
+       UNION ALL
+       SELECT vehicle_id, read_on, mileage FROM public.mileage_readings reading
+       WHERE user_id = auth.uid() AND NOT EXISTS (
+         SELECT 1 FROM public.maintenance_records record
+         WHERE record.user_id = auth.uid() AND record.vehicle_id = reading.vehicle_id
+           AND record.mileage = reading.mileage AND record.service_date <= reading.read_on
+       )
+     ) known WHERE day >= (current_date - interval '18 months')::date GROUP BY vehicle_id, day`,
+    [],
+    "ORDER BY r.vehicle_id, r.day"
+  )
+}
+
 /** SQL NULL, not JSON `null`, keeps receipt request identities stable for absent arguments. */
 function jsonArgument(value: unknown) {
   return value === undefined || value === null ? null : JSON.stringify(value)
@@ -87,7 +110,8 @@ export async function runDataOperation(db: Queryable, request: DataApiRequest): 
       )
       const totals = await readTotals(db)
       const activity = await readActivity(db)
-      return { vehicles, maintenanceRecords, scheduledServices, totals, activity }
+      const mileageReadings = await readMileageReadings(db)
+      return { vehicles, maintenanceRecords, scheduledServices, totals, activity, mileageReadings }
     }
     case "history":
       return readHistory(db, request.args)
