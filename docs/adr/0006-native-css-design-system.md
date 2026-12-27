@@ -1,6 +1,6 @@
 # Build the design system on native CSS, with roles that carry both themes
 
-Keepel's interface moved from Tailwind, shadcn/ui and cva to its own design system written in native CSS. Design tokens live in `styles/tokens.css` and mirror the "Keepel – Sistema de diseño" file in Penpot. Components read roles (`--surface`, `--ink-2`, `--on-danger-soft`), never palette steps. Each role holds its light and dark value in one `light-dark()` declaration, so the theme is a single `color-scheme` switch and no component writes a rule for the dark theme. Each component has its CSS Module next to it.
+Keepel's interface moved from Tailwind, shadcn/ui and cva to its own design system written in native CSS. Design tokens live in `styles/tokens.css`, and the "Keepel – Sistema de diseño" file in Penpot mirrors them (ADR 0008). Components read roles (`--surface`, `--ink-2`, `--on-danger-soft`), never palette steps. Each role holds its light and dark value in one `light-dark()` declaration, so the theme is a single `color-scheme` switch and no component writes a rule for the dark theme. Each component has its CSS Module next to it.
 
 Three cascade layers decide who wins: `tokens, base, ui`. `base` is `styles/base.css`: it evens out what browsers do by default and holds the few defaults of Keepel. `ui` is last and holds every CSS Module, so an element default never beats a component, whatever its specificity. The migration took several releases with Tailwind in layers of its own under `ui`, which is why the order is explicit.
 
