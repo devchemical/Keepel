@@ -20,7 +20,7 @@
 
   .neutral {
     background-color: var(--sunken);
-    color: var(--ink);
+    color: var(--text-primary);
   }
 
   .warn {
@@ -29,7 +29,7 @@
   }
 
   .danger {
-    background-color: var(--danger-soft);
+    background-color: var(--bg-danger-soft);
     color: var(--on-danger-soft);
   }
 }

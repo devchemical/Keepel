@@ -5,8 +5,8 @@
     gap: 1.5rem;
     min-block-size: 4rem;
     padding: 0.5rem 1rem;
-    border-block-end: 1px solid var(--line);
-    background-color: var(--surface);
+    border-block-end: 1px solid var(--border-default);
+    background-color: var(--bg-surface);
   }
 
   .home {
@@ -32,14 +32,14 @@
       min-block-size: var(--size-control);
       padding-inline: 0.875rem;
       border-radius: var(--radius-control);
-      color: var(--ink-2);
+      color: var(--text-secondary);
       font-size: 0.9375rem;
       font-weight: 600;
 
       @media (hover: hover) {
         &:hover {
           background-color: var(--surface-hover);
-          color: var(--ink);
+          color: var(--text-primary);
         }
       }
 
@@ -73,7 +73,7 @@
   }
 
   .email {
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-weight: 400;
   }
 
@@ -200,13 +200,13 @@
     }
 
     @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-      border-color: var(--control);
-      background-color: var(--surface);
+      border-color: var(--border-control);
+      background-color: var(--bg-surface);
       backdrop-filter: none;
     }
 
     @supports not (backdrop-filter: blur(1px)) {
-      background-color: var(--surface);
+      background-color: var(--bg-surface);
     }
 
     @media (forced-colors: active) {
@@ -225,9 +225,9 @@
     block-size: 3.75rem;
     border: 1px solid transparent;
     border-radius: 50%;
-    background-color: var(--brand);
+    background-color: var(--bg-primary);
     box-shadow: var(--shadow-float);
-    color: var(--on-brand);
+    color: var(--text-on-primary);
     cursor: pointer;
     transition: scale 150ms;
 

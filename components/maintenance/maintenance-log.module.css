@@ -29,7 +29,7 @@
     justify-content: space-between;
     gap: 0.25rem 1rem;
     padding-block: 1.5rem 0.625rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--border-default);
 
     .year:first-child > & {
       padding-block-start: 0.5rem;
@@ -49,7 +49,7 @@
   .record {
     align-items: start;
     padding-block: 0.75rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--border-default);
     line-height: 1.45;
   }
 
@@ -65,7 +65,7 @@
 
   .date,
   .mileage {
-    color: var(--ink-2);
+    color: var(--text-secondary);
     white-space: nowrap;
   }
 
@@ -80,7 +80,7 @@
   }
 
   .detail {
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.875rem;
   }
 
@@ -91,7 +91,7 @@
     max-inline-size: 60ch;
     margin-block-start: 0.25rem;
     padding-inline-start: 0.625rem;
-    border-inline-start: 2px solid var(--line);
+    border-inline-start: 2px solid var(--border-default);
     overflow-wrap: anywhere;
     white-space: pre-line;
   }

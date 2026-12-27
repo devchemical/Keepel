@@ -1,6 +1,6 @@
 @layer ui {
   .link {
-    color: var(--brand);
+    color: var(--bg-primary);
     font-weight: 600;
     text-decoration: underline;
     text-decoration-thickness: 1px;

@@ -42,7 +42,7 @@
 
   .lead {
     max-inline-size: 60ch;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 1.125rem;
     line-height: 1.45;
     text-wrap: pretty;

@@ -1,6 +1,6 @@
 # Build the design system on native CSS, with roles that carry both themes
 
-Keepel's interface moved from Tailwind, shadcn/ui and cva to its own design system written in native CSS. Design tokens live in `styles/tokens.css`, and the "Keepel – Sistema de diseño" file in Penpot mirrors them (ADR 0008). Components read roles (`--surface`, `--ink-2`, `--on-danger-soft`), never palette steps. Each role holds its light and dark value in one `light-dark()` declaration, so the theme is a single `color-scheme` switch and no component writes a rule for the dark theme. Each component has its CSS Module next to it.
+Keepel's interface moved from Tailwind, shadcn/ui and cva to its own design system written in native CSS. Design tokens live in `styles/tokens.css`, and the "Keepel – Sistema de diseño" file in Penpot mirrors them (ADR 0008). Components read roles (`--bg-surface`, `--text-secondary`, `--on-danger-soft`), never palette steps. Each role holds its light and dark value in one `light-dark()` declaration, so the theme is a single `color-scheme` switch and no component writes a rule for the dark theme. Each component has its CSS Module next to it.
 
 Three cascade layers decide who wins: `tokens, base, ui`. `base` is `styles/base.css`: it evens out what browsers do by default and holds the few defaults of Keepel. `ui` is last and holds every CSS Module, so an element default never beats a component, whatever its specificity. The migration took several releases with Tailwind in layers of its own under `ui`, which is why the order is explicit.
 
@@ -12,7 +12,7 @@ Overlays and pickers come from the browser: `Dialog` is a `<dialog>`, `Menu` is 
 
 - No application CSS outside a layer: it would beat all of them. `app/globals.css` declares the order and is the first import of the root layout: a CSS Module loaded before it would put `ui` first, where it loses to every other layer.
 - There are no utility classes. The only global class is `.sr-only`, in `styles/base.css`, for text that only screen readers get.
-- Text on a solid or soft colour uses the matching `--on-*` role. `--line` separates and is too faint to mark a control, which uses `--control`. `tests/unit/ui/design-tokens.test.ts` fails when a pair falls below 4.5:1 for text or 3:1 for marks; a new pair is added there with its token.
+- Text on a solid or soft colour uses the matching `--on-*` role. `--border-default` separates and is too faint to mark a control, which uses `--border-control`. `tests/unit/ui/design-tokens.test.ts` fails when a pair falls below 4.5:1 for text or 3:1 for marks; a new pair is added there with its token.
 - The theme is set only on `<html>`. The build rewrites `light-dark()` for older browsers and resolves the tokens there, so `color-scheme` on an inner element does not switch them.
 - The server reads the cookie and renders `data-theme` on `<html>`, so the first paint has the right theme without an inline script. Following the system stores nothing and deletes the cookie. It is a necessary cookie, set only at the person's request, and is listed in the privacy page.
 - Mona Sans is the only downloaded family, self-hosted by `next/font` with its weight and width axes. Headings and figures use the wide cut. Code uses the monospace font of the device.

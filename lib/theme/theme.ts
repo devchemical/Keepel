@@ -8,7 +8,7 @@ export type Theme = (typeof THEMES)[number]
 export const THEME_COOKIE_NAME = "keepel_theme"
 const THEME_MAX_AGE_SECONDS = 60 * 60 * 24 * 365
 
-/** `--surface` in each theme (styles/tokens.css): the colour next to the browser's own bar. */
+/** `--bg-surface` in each theme (styles/tokens.css): the colour next to the browser's own bar. */
 export const THEME_BAR_COLORS = { light: "#ffffff", dark: "#1e293b" } as const
 type SystemScheme = keyof typeof THEME_BAR_COLORS
 

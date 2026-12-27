@@ -12,11 +12,11 @@
     margin: 0;
     margin-block: 0.25rem;
     padding: 0.25rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border-default);
     border-radius: 0.875rem;
-    background-color: var(--surface);
+    background-color: var(--bg-surface);
     box-shadow: var(--shadow-lift);
-    color: var(--ink);
+    color: var(--text-primary);
     overflow-y: auto;
     /* While it fades out, a press reaches the page. */
     pointer-events: none;
@@ -73,7 +73,7 @@
       inline-size: 1.125rem;
       block-size: 1.125rem;
       margin: 0;
-      color: var(--ink-2);
+      color: var(--text-secondary);
     }
 
     /* The pointer moves focus too, so there is never more than one highlighted item. */
@@ -99,7 +99,7 @@
     }
 
     &[aria-checked="true"] > svg {
-      color: var(--brand);
+      color: var(--bg-primary);
     }
 
     &:disabled {
@@ -116,7 +116,7 @@
     }
 
     &:focus {
-      background-color: var(--danger-soft);
+      background-color: var(--bg-danger-soft);
     }
   }
 
@@ -129,6 +129,6 @@
   .separator {
     margin: 0.25rem;
     border: 0;
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--border-default);
   }
 }

@@ -34,7 +34,7 @@
       inline-size: 1.25rem;
       block-size: 1.25rem;
       margin: 0;
-      accent-color: var(--brand);
+      accent-color: var(--bg-primary);
     }
 
     &:has(:checked) {
@@ -43,7 +43,7 @@
     }
 
     &:has(:focus-visible) {
-      outline: 2px solid var(--brand);
+      outline: 2px solid var(--bg-primary);
       outline-offset: -2px;
 
       > input {
@@ -68,7 +68,7 @@
     min-inline-size: 0;
     margin: 0;
     padding: 0.1875rem;
-    border: 1px solid var(--control);
+    border: 1px solid var(--border-control);
     border-radius: calc(var(--radius-control) + 0.1875rem);
     background-color: var(--sunken);
 
@@ -80,7 +80,7 @@
       inset-inline-start: 0.1875rem;
       inline-size: calc((100% - 0.5625rem) / 2);
       border-radius: var(--radius-control);
-      background-color: var(--ink);
+      background-color: var(--text-primary);
       transition: translate 260ms var(--ease-out);
     }
 
@@ -125,11 +125,11 @@
     }
 
     &:has(:checked) {
-      color: var(--surface);
+      color: var(--bg-surface);
     }
 
     &:has(:focus-visible) {
-      outline: 2px solid var(--brand);
+      outline: 2px solid var(--bg-primary);
       outline-offset: 2px;
     }
 

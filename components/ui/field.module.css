@@ -19,7 +19,7 @@
   }
 
   .hint {
-    color: var(--ink-2);
+    color: var(--text-secondary);
   }
 
   .error {
@@ -59,21 +59,21 @@
     min-inline-size: 0;
     min-block-size: 2.875rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--control);
+    border: 1px solid var(--border-control);
     border-radius: var(--radius-control);
-    background-color: var(--surface);
-    color: var(--ink);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
     /* Below 16 px, iOS zooms the page when the field takes focus. */
     font-size: 1rem;
     line-height: 1.5;
 
     &::placeholder {
-      color: var(--ink-2);
+      color: var(--text-secondary);
       opacity: 1;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--brand);
+      outline: 2px solid var(--bg-primary);
       outline-offset: 1px;
     }
 
@@ -108,12 +108,12 @@
     cursor: pointer;
 
     &:has(option[value=""]:checked) {
-      color: var(--ink-2);
+      color: var(--text-secondary);
     }
 
     option {
-      background-color: var(--surface);
-      color: var(--ink);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
     }
   }
 
@@ -124,7 +124,7 @@
     inline-size: 1.125rem;
     block-size: 1.125rem;
     margin-block: auto;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     pointer-events: none;
   }
 
