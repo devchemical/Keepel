@@ -4,21 +4,21 @@
     inline-size: min(100%, var(--skeleton-width, 100%));
     block-size: var(--skeleton-height, 1rem);
     border-radius: 0.5rem;
-    background-color: var(--line);
+    background-color: var(--border-default);
     animation: breathe 1.6s ease-in-out infinite alternate;
   }
 
   .rows {
     display: grid;
     gap: 0;
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--border-default);
   }
 
   .row {
     display: grid;
     gap: 0.625rem;
     padding-block: 1.125rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--border-default);
   }
 
   @keyframes breathe {

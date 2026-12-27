@@ -17,9 +17,9 @@
     inline-size: min(100% - 1.5rem, 46rem);
     margin: auto auto var(--foot);
     padding: 1.25rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-panel);
-    background-color: var(--surface);
+    background-color: var(--bg-surface);
     box-shadow: var(--shadow-lift);
     transition:
       opacity 300ms ease-out,
@@ -36,7 +36,7 @@
     }
 
     > div > p {
-      color: var(--ink-2);
+      color: var(--text-secondary);
       font-size: 0.9375rem;
     }
   }
@@ -51,24 +51,24 @@
   .kinds {
     display: grid;
     gap: 1.25rem;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.9375rem;
 
     > section {
       display: grid;
       gap: 0.25rem;
       padding-block-end: 1.25rem;
-      border-block-end: 1px solid var(--line);
+      border-block-end: 1px solid var(--border-default);
     }
 
     h3 {
-      color: var(--ink);
+      color: var(--text-primary);
       font-weight: 600;
     }
   }
 
   .state {
-    color: var(--ink);
+    color: var(--text-primary);
     font-weight: 500;
   }
 }

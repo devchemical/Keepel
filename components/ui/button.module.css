@@ -38,19 +38,19 @@
   }
 
   .primary {
-    background-color: var(--brand);
-    color: var(--on-brand);
+    background-color: var(--bg-primary);
+    color: var(--text-on-primary);
   }
 
   .secondary {
-    border-color: var(--control);
-    background-color: var(--surface);
-    color: var(--ink);
+    border-color: var(--border-control);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
   }
 
   .quiet {
     background-color: transparent;
-    color: var(--ink);
+    color: var(--text-primary);
   }
 
   .danger {

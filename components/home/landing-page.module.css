@@ -8,10 +8,10 @@
 
   .hero {
     /* On green, the roles of a button are the ones of this field: the button itself does not change. */
-    --brand: var(--on-deep);
+    --bg-primary: var(--on-deep);
     --brand-hover: var(--on-deep-2);
-    --on-brand: var(--deep);
-    --ink: var(--on-deep);
+    --text-on-primary: var(--deep);
+    --text-primary: var(--on-deep);
     --surface-hover: color-mix(in oklab, var(--on-deep) 12%, transparent);
 
     display: grid;
@@ -51,7 +51,7 @@
 
     > figcaption {
       margin-block-start: 0.75rem;
-      color: var(--ink-2);
+      color: var(--text-secondary);
       font-size: 0.875rem;
     }
   }
@@ -90,7 +90,7 @@
 
     > p {
       max-inline-size: 46ch;
-      color: var(--ink-2);
+      color: var(--text-secondary);
       font-size: 1.0625rem;
     }
   }
@@ -110,7 +110,7 @@
 
     dd {
       margin-block-start: 0.25rem;
-      color: var(--ink-2);
+      color: var(--text-secondary);
       text-wrap: pretty;
     }
   }

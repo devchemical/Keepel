@@ -18,7 +18,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.375rem 0.75rem;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     overflow-wrap: anywhere;
   }
 
@@ -40,7 +40,7 @@
   }
 
   .none {
-    color: var(--ink-2);
+    color: var(--text-secondary);
   }
 
   .history {

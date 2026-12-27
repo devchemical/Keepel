@@ -18,9 +18,9 @@
   }
 
   .missing {
-    border: 1.5px dashed var(--control);
+    border: 1.5px dashed var(--border-control);
     background-color: transparent;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-weight: 500;
     font-stretch: 100%;
     letter-spacing: 0;

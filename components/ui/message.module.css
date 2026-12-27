@@ -5,7 +5,7 @@
     justify-items: start;
     gap: 0.5rem;
     padding: 1.5rem;
-    border: 1px dashed var(--control);
+    border: 1px dashed var(--border-control);
     border-radius: var(--radius-panel);
   }
 
@@ -17,7 +17,7 @@
 
   .text {
     max-inline-size: 52ch;
-    color: var(--ink-2);
+    color: var(--text-secondary);
   }
 
   .action {

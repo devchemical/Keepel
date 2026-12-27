@@ -10,7 +10,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: 2rem;
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--border-default);
   }
 
   .forecast {
@@ -19,7 +19,7 @@
     grid-template-columns: subgrid;
     align-items: center;
     padding-block: 1.25rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--border-default);
   }
 
   .due {
@@ -39,7 +39,7 @@
     white-space: nowrap;
 
     [data-urgency="later"] & {
-      color: var(--ink-2);
+      color: var(--text-secondary);
       font-size: 1.25rem;
     }
   }
@@ -62,7 +62,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.625rem;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.9375rem;
     overflow-wrap: anywhere;
   }

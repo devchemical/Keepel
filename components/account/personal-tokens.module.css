@@ -20,7 +20,7 @@
   }
 
   .list {
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--border-default);
   }
 
   .token {
@@ -30,7 +30,7 @@
     justify-content: space-between;
     gap: 0.875rem 1.5rem;
     padding-block: 1.25rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--border-default);
   }
 
   .info {
@@ -52,7 +52,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem 0.75rem;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.9375rem;
   }
 }

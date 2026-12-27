@@ -12,12 +12,12 @@
     position: relative;
     display: grid;
     gap: 0.375rem;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.8125rem;
     text-align: center;
 
     &[data-top] {
-      color: var(--ink);
+      color: var(--text-primary);
       font-weight: 600;
     }
   }
@@ -31,7 +31,7 @@
       content: "";
       block-size: max(2px, var(--share) * 100%);
       border-radius: 0.25rem 0.25rem 0 0;
-      background-color: color-mix(in oklab, var(--brand) 45%, var(--canvas));
+      background-color: color-mix(in oklab, var(--bg-primary) 45%, var(--bg-paper));
 
       @media (forced-colors: active) {
         background-color: CanvasText;
@@ -40,7 +40,7 @@
     }
 
     [data-top] > &::before {
-      background-color: var(--brand);
+      background-color: var(--bg-primary);
     }
   }
 
@@ -52,8 +52,8 @@
     translate: -50%;
     padding-inline: 0.25rem;
     border-radius: 0.25rem;
-    background-color: var(--canvas);
-    color: var(--ink);
+    background-color: var(--bg-paper);
+    color: var(--text-primary);
     font-weight: 600;
     white-space: nowrap;
     opacity: 0;
@@ -94,7 +94,7 @@
   }
 
   .ever {
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.9375rem;
   }
 }

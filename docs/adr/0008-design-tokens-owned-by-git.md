@@ -15,7 +15,7 @@ ADR 0006 still holds in everything else: native CSS, roles that carry both theme
 
 ## Common names
 
-| Use                 | Keepel today       | Chembudget today  | Common name       |
+| Use                 | Keepel before      | Chembudget before | Common name       |
 | ------------------- | ------------------ | ----------------- | ----------------- |
 | Page background     | `--canvas`         | `bg.paper`        | `bg.paper`        |
 | Surface             | `--surface`        | `bg.surface`      | `bg.surface`      |
@@ -42,7 +42,7 @@ ADR 0006 still holds in everything else: native CSS, roles that carry both theme
 
 ## Consequences
 
-- This decision changes no value and no variable name yet. `styles/tokens.css` stays written by hand.
-- The next step renames the ten variables of the table wherever they are used, with no aliases left behind, and adds the test. Every value stays the same. CSS does not report a variable that no longer exists, so the change also checks that no old name is left.
+- No token value changes. `styles/tokens.css` stays written by hand.
+- The variables of the table take the common name wherever they are used, with no aliases left behind. `tests/unit/ui/design-tokens.test.ts` holds the list.
 - Related roles outside the table, such as `--brand-hover` and `--on-danger-soft`, keep their names for now.
 - Nothing compares one repository with the other: if the table changes in only one, the tests of both still pass.

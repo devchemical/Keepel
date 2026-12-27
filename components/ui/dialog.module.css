@@ -19,9 +19,9 @@
     padding: 1.5rem;
     border: 0;
     border-radius: var(--radius-panel);
-    background-color: var(--surface);
+    background-color: var(--bg-surface);
     box-shadow: var(--shadow-lift);
-    color: var(--ink);
+    color: var(--text-primary);
     overflow-y: auto;
     overscroll-behavior: contain;
     /* While it fades out, a press reaches the page. */
@@ -125,7 +125,7 @@
   }
 
   .description {
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.9375rem;
     line-height: 1.45;
   }

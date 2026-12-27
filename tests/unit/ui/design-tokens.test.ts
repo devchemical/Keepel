@@ -31,31 +31,49 @@ function contrast(first: string, second: string) {
 const TEXT = 4.5
 const MARK = 3
 const PAIRS: [foreground: string, background: string, minimum: number][] = [
-  ...["canvas", "surface", "surface-hover", "sunken"].flatMap((background): typeof PAIRS => [
-    ["ink", background, TEXT],
-    ["ink-2", background, TEXT],
+  ...["bg-paper", "bg-surface", "surface-hover", "sunken"].flatMap((background): typeof PAIRS => [
+    ["text-primary", background, TEXT],
+    ["text-secondary", background, TEXT],
     ["on-danger-soft", background, TEXT],
   ]),
-  ["brand", "canvas", TEXT],
-  ["brand", "surface", TEXT],
-  ["brand", "brand-soft", MARK],
-  ["on-brand", "brand", TEXT],
-  ["on-brand", "brand-hover", TEXT],
+  ["bg-primary", "bg-paper", TEXT],
+  ["bg-primary", "bg-surface", TEXT],
+  ["bg-primary", "brand-soft", MARK],
+  ["text-on-primary", "bg-primary", TEXT],
+  ["text-on-primary", "brand-hover", TEXT],
   ["on-brand-soft", "brand-soft", TEXT],
   ["on-deep", "deep", TEXT],
   ["on-deep-2", "deep", TEXT],
   ["on-danger", "danger", TEXT],
   ["on-danger", "danger-hover", TEXT],
-  ["on-danger-soft", "danger-soft", TEXT],
+  ["on-danger-soft", "bg-danger-soft", TEXT],
   ["on-warn-soft", "warn-soft", TEXT],
   ["on-toast", "toast", TEXT],
-  ["control", "canvas", MARK],
-  ["control", "surface", MARK],
-  ["logo", "surface", MARK],
+  ["border-control", "bg-paper", MARK],
+  ["border-control", "bg-surface", MARK],
+  ["logo", "bg-surface", MARK],
   ["on-plate", "plate", TEXT],
-  ["ink", "brand-soft", TEXT],
-  ["surface", "ink", TEXT],
+  ["text-primary", "brand-soft", TEXT],
+  ["bg-surface", "text-primary", TEXT],
 ]
+
+/** Shared with Chembudget: a change here is made in both repositories (ADR 0008). */
+const COMMON_NAMES = [
+  "bg-paper",
+  "bg-surface",
+  "bg-primary",
+  "bg-danger-soft",
+  "text-primary",
+  "text-secondary",
+  "text-on-primary",
+  "border-default",
+  "border-control",
+  "radius-control",
+]
+
+it.each(COMMON_NAMES)("defines the common token --%s", (name) => {
+  expect(declarations.has(`--${name}`)).toBe(true)
+})
 
 describe.each(["light", "dark"] as const)("design tokens in the %s theme", (theme) => {
   const color = (role: string) => resolve(`var(--${role})`, theme)
@@ -68,16 +86,16 @@ describe.each(["light", "dark"] as const)("design tokens in the %s theme", (them
     const glass = /^light-dark\((rgb\(.+?\)), (rgb\(.+?\))\)$/.exec(declarations.get("--glass") ?? "")
     const [red, green, blue, alpha] = glass?.[theme === "light" ? 1 : 2].match(/[\d.]+/g)?.map(Number) ?? []
     // The worst backdrop is a solid block of the text colour itself.
-    const backdrop = color("ink")
+    const backdrop = color("text-primary")
     const mixed = [red, green, blue].map((channel, index) => {
       const behind = parseInt(backdrop.slice(1 + index * 2, 3 + index * 2), 16)
       return Math.round(channel * alpha + behind * (1 - alpha))
     })
     const hex = `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`
-    expect(contrast(color("ink"), hex)).toBeGreaterThanOrEqual(TEXT)
+    expect(contrast(color("text-primary"), hex)).toBeGreaterThanOrEqual(TEXT)
   })
 
   it("gives the browser bar the surface colour", () => {
-    expect(THEME_BAR_COLORS[theme]).toBe(color("surface"))
+    expect(THEME_BAR_COLORS[theme]).toBe(color("bg-surface"))
   })
 })

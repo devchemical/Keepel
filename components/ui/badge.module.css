@@ -15,7 +15,7 @@
 
   .neutral {
     background-color: var(--sunken);
-    color: var(--ink);
+    color: var(--text-primary);
   }
 
   .brand {
@@ -29,12 +29,12 @@
   }
 
   .danger {
-    background-color: var(--danger-soft);
+    background-color: var(--bg-danger-soft);
     color: var(--on-danger-soft);
   }
 
   .outline {
-    border-color: var(--control);
-    color: var(--ink);
+    border-color: var(--border-control);
+    color: var(--text-primary);
   }
 }

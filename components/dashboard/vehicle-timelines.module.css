@@ -4,16 +4,16 @@
     grid-template-columns: minmax(9rem, 1.1fr) minmax(0, 3fr) minmax(8.5rem, 1fr);
     column-gap: 1.5rem;
     padding: 0.5rem 1.5rem 1.25rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-panel);
-    background-color: var(--surface);
+    background-color: var(--bg-surface);
   }
 
   .months {
     grid-column: 2;
     position: relative;
     block-size: 2.25rem;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.8125rem;
     line-height: 2.25rem;
 
@@ -25,7 +25,7 @@
 
     > .today {
       translate: -50%;
-      color: var(--ink);
+      color: var(--text-primary);
       font-weight: 600;
     }
   }
@@ -50,7 +50,7 @@
     /* The highlight reaches the edges of the panel. */
     margin-inline: -1.5rem;
     padding: 0.75rem 1.5rem;
-    border-block-start: 1px solid var(--line);
+    border-block-start: 1px solid var(--border-default);
     overflow: clip;
     transition: background-color 120ms;
 
@@ -91,7 +91,7 @@
       inset-block: -20rem;
       inset-inline-start: calc(var(--now) * 1% - 1px);
       inline-size: 2px;
-      background-color: var(--ink);
+      background-color: var(--text-primary);
     }
   }
 
@@ -106,7 +106,7 @@
   .done {
     inline-size: 0.625rem;
     block-size: 0.625rem;
-    background-color: var(--brand);
+    background-color: var(--bg-primary);
   }
 
   .soon,
@@ -114,8 +114,8 @@
     z-index: 1;
     inline-size: 1rem;
     block-size: 1rem;
-    border: 0.25rem solid var(--brand);
-    background-color: var(--surface);
+    border: 0.25rem solid var(--bg-primary);
+    background-color: var(--bg-surface);
   }
 
   .soon {
@@ -136,13 +136,13 @@
 
   .next {
     display: grid;
-    color: var(--ink-2);
+    color: var(--text-secondary);
     font-size: 0.8125rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
 
     > b {
-      color: var(--ink);
+      color: var(--text-primary);
       font-size: 0.9375rem;
       font-weight: 600;
       line-height: 1.3;
@@ -159,8 +159,8 @@
     grid-column: 1 / -1;
     gap: 0.25rem 1.25rem;
     padding-block-start: 1rem;
-    border-block-start: 1px solid var(--line);
-    color: var(--ink-2);
+    border-block-start: 1px solid var(--border-default);
+    color: var(--text-secondary);
     font-size: 0.8125rem;
 
     > li {
