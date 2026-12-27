@@ -53,6 +53,35 @@ export type Database = {
           },
         ]
       }
+      mileage_readings: {
+        Row: {
+          mileage: number
+          read_on: string
+          user_id: string
+          vehicle_id: string
+        }
+        Insert: {
+          mileage: number
+          read_on: string
+          user_id: string
+          vehicle_id: string
+        }
+        Update: {
+          mileage?: number
+          read_on?: string
+          user_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mileage_readings_vehicle_owner"
+            columns: ["vehicle_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string | null

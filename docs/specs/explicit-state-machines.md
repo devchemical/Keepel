@@ -422,7 +422,8 @@ Taken by the maintainer after phases 0–4 and D3, D5, D6 merged.
    standalone recovery panel, which no editor owns, reports it with a toast (#111).
 3. **D4 — accepted, minimal form.** The dashboard reminders card lists `later` forecasts in a
    collapsed "Más adelante" section with the same complete/edit/cancel actions (completion added by
-   #111); the counter and reminder list are unchanged.
+   #111); the counter and reminder list are unchanged. Since December 2026 there is nothing collapsed:
+   `upcoming` and `later` share the "Próximos mantenimientos" section.
    Deleting a maintenance record that completed a forecast warns, in the confirmation dialog, that
    the forecast will return to pending.
 

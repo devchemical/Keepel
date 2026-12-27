@@ -21,5 +21,9 @@ Mantenimiento programado para un vehículo por fecha o kilometraje. Está pendie
 _Avoid_: Recordatorio, cita, servicio programado
 
 **Urgencia**:
-Clasificación de una previsión pendiente según cuándo vence: vencida (fecha pasada o kilometraje alcanzado), hoy, próxima (fecha dentro de los próximos 30 días) o más adelante (fecha posterior o solo un kilometraje aún no alcanzado). Las previsiones de más adelante no aparecen en el panel. En el código, `overdue`, `today`, `upcoming` y `later`.
+Clasificación de una previsión pendiente según cuándo vence: vencida (fecha pasada o kilometraje alcanzado), hoy, próxima (fecha dentro de los próximos 30 días) o más adelante (fecha posterior o solo un kilometraje aún no alcanzado). En el inicio, las vencidas y las de hoy van primero y las demás están en «Próximos mantenimientos». En el código, `overdue`, `today`, `upcoming` y `later`.
 _Avoid_: Prioridad, estado de la previsión
+
+**Lectura**:
+Kilometraje que mostraba un vehículo un día. Se anota sola cuando cambia el kilometraje del vehículo, y cada mantenimiento con kilómetros cuenta como otra en su fecha. Una lectura menor corrige las mayores anteriores. En el código, `reading`.
+_Avoid_: Registro de kilometraje, medición

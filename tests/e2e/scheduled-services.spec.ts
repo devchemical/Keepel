@@ -85,7 +85,8 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
       await page.clock.setFixedTime(new Date("2026-11-05T01:00:00Z"))
       await loginWithPassword(page)
       const list = page.getByRole("list", { name: "Previsiones" })
-      await expect(list.getByRole("listitem")).toHaveCount(4)
+      const upcoming = page.getByRole("region", { name: "Próximos mantenimientos" })
+      await expect(list.getByRole("listitem")).toHaveCount(3)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dos previsiones vencidas")
       await expect(list.getByRole("listitem", { name: "Ayer", exact: true })).toContainText("1 día de retraso")
       await expect(list.getByRole("listitem", { name: "Hoy local", exact: true })).toContainText("Hoy")
@@ -93,7 +94,15 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
         "data-urgency",
         "today"
       )
-      await expect(list.getByRole("listitem", { name: "Límite", exact: true })).toContainText("30 días")
+      await expect(upcoming.getByRole("listitem", { name: "Límite", exact: true })).toContainText("en 30 días")
+      await expect(upcoming.getByRole("listitem", { name: "Límite", exact: true })).toHaveAttribute(
+        "data-urgency",
+        "upcoming"
+      )
+      await expect(upcoming.getByRole("listitem", { name: "Fuera", exact: true })).toHaveAttribute(
+        "data-urgency",
+        "later"
+      )
       await expect(list.getByRole("listitem", { name: "Umbral", exact: true })).toContainText("100 km ya cumplidos")
       await page.getByRole("button", { name: "Completar Ayer", exact: true }).click()
       const dialog = page.getByRole("dialog", { name: "Completar previsión" })
@@ -102,7 +111,7 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
       await dialog.getByRole("combobox").first().selectOption({ label: "Otro" })
       await dialog.getByRole("button", { name: "Guardar mantenimiento", exact: true }).click()
       await expect(dialog).toBeHidden()
-      await expect(list.getByRole("listitem")).toHaveCount(3)
+      await expect(list.getByRole("listitem")).toHaveCount(2)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Una previsión vencida")
       const saved = await readStoredData(request)
       const performed = saved.records.at(-1)
@@ -110,7 +119,7 @@ for (const [timezoneId, today, yesterday, horizon, outside] of [
       expect(saved.schedules[0]).toMatchObject({ status: "completed", completed_record_id: performed.id })
       expect(saved.schedules[1].status).toBe("pending") // same type never implies completion
       await page.reload()
-      await expect(page.getByRole("list", { name: "Previsiones" }).getByRole("listitem")).toHaveCount(3)
+      await expect(page.getByRole("list", { name: "Previsiones" }).getByRole("listitem")).toHaveCount(2)
       await page.goto(`/vehicles/${vehicleId}/maintenance`)
       const performedDay = timezoneId === "America/Los_Angeles" ? "3 nov" : "4 nov"
       await expect(
@@ -299,7 +308,7 @@ test.describe("later forecasts", () => {
     })
   }
 
-  test("a forecast 60 days out and a mileage-only forecast are listed under Más adelante, cancellable and out of the headline", async ({
+  test("what is not due yet is listed by month and then by mileage, cancellable and out of the headline", async ({
     page,
     request,
   }) => {
@@ -307,61 +316,52 @@ test.describe("later forecasts", () => {
     await page.clock.setFixedTime(new Date("2026-11-05T10:00:00Z"))
     await loginWithPassword(page)
     const headline = page.getByRole("heading", { level: 1 })
-    const reminders = page.getByRole("list", { name: "Previsiones" })
-    await expect(reminders.getByRole("listitem")).toHaveCount(1)
-    await expect(reminders.getByRole("listitem")).toHaveAttribute("data-urgency", /^(overdue|today|upcoming)$/)
     await expect(headline).toHaveText("Todo al día")
+    await expect(page.getByRole("list", { name: "Previsiones" })).toHaveCount(0)
 
-    const toggle = page.getByRole("button", { name: "Más adelante (2)" })
-    await expect(toggle).toHaveAttribute("aria-expanded", "false")
-    const later = page.getByRole("list", { name: "Más adelante" })
-    await expect(later).toHaveCount(0)
-    await toggle.focus()
-    await page.keyboard.press("Enter")
-    await expect(toggle).toHaveAttribute("aria-expanded", "true")
-    await expect(later.getByRole("listitem").nth(0)).toHaveAttribute("data-urgency", "later")
-    await expect(later.getByRole("listitem").nth(0)).toHaveAccessibleName("En 60 días")
-    await expect(later.getByRole("listitem").nth(1)).toHaveAccessibleName("Por kilometraje")
-    await expect(later.getByRole("listitem", { name: "Por kilometraje" })).toContainText("15.000 km")
+    const upcoming = page.getByRole("region", { name: "Próximos mantenimientos" })
+    await expect(upcoming.getByRole("heading", { level: 3 })).toHaveText(["Noviembre", "Enero 2027", "Por kilómetros"])
+    const month = (name: string) => upcoming.getByRole("list", { name, exact: true }).getByRole("listitem")
+    await expect(month("Noviembre")).toHaveAccessibleName("Próxima semana")
+    await expect(month("Noviembre")).toContainText("en 5 días")
+    await expect(month("Enero de 2027")).toHaveAccessibleName("En 60 días")
+    await expect(month("Enero de 2027")).toContainText("en 2 meses")
+    await expect(month("Por kilómetros")).toHaveAccessibleName("Por kilometraje")
+    await expect(month("Por kilómetros")).toContainText("15.000 km faltan 14.900 km")
 
-    await expect(later.getByRole("button", { name: "Completar En 60 días", exact: true })).toBeVisible()
-    await later.getByRole("button", { name: "Acciones de En 60 días", exact: true }).click()
-    await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
-    await expect(later.getByRole("listitem", { name: "En 60 días" })).toHaveCount(0)
-    await later.getByRole("button", { name: "Acciones de Por kilometraje", exact: true }).click()
-    await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
-    await expect(later).toHaveCount(0)
-    await expect(page.getByRole("button", { name: /Más adelante/ })).toHaveCount(0)
-    await expect(reminders.getByRole("listitem")).toHaveCount(1)
+    for (const name of ["En 60 días", "Por kilometraje"]) {
+      await upcoming.getByRole("button", { name: `Acciones de ${name}`, exact: true }).click()
+      await page.getByRole("menuitem", { name: "Cancelar previsión", exact: true }).click()
+      await expect(upcoming.getByRole("listitem", { name })).toHaveCount(0)
+      await expect(upcoming.getByRole("group", { name: "Próximas previsiones" })).toBeFocused()
+    }
+    await expect(upcoming.getByRole("heading", { level: 3 })).toHaveText(["Noviembre"])
     await expect(headline).toHaveText("Todo al día")
 
     const saved = await readStoredData(request)
     expect(saved.schedules.map((row: { status: string }) => row.status)).toEqual(["cancelled", "cancelled", "pending"])
   })
-  test("completing a later forecast removes it from Más adelante and leaves the reminders and headline unchanged", async ({
+
+  test("completing a forecast to come takes it off the section and leaves the headline unchanged", async ({
     page,
     request,
   }) => {
     await seedLaterForecasts(request)
     await page.clock.setFixedTime(new Date("2026-11-05T10:00:00Z"))
     await loginWithPassword(page)
-    const headline = page.getByRole("heading", { level: 1 })
-    const reminders = page.getByRole("list", { name: "Previsiones" })
-    await expect(reminders.getByRole("listitem")).toHaveCount(1)
-    await page.getByRole("button", { name: "Más adelante (2)" }).click()
-    const later = page.getByRole("list", { name: "Más adelante" })
-    await later.getByRole("button", { name: "Completar En 60 días", exact: true }).click()
+    const upcoming = page.getByRole("region", { name: "Próximos mantenimientos" })
+    await expect(upcoming.getByRole("listitem")).toHaveCount(3)
+    await upcoming.getByRole("button", { name: "Acciones de En 60 días", exact: true }).click()
+    await page.getByRole("menuitem", { name: "Completar", exact: true }).click()
     const dialog = page.getByRole("dialog", { name: "Completar previsión" })
     await expect(dialog).toContainText("Registra el mantenimiento que completa En 60 días.")
     await dialog.getByRole("combobox").first().selectOption({ label: "Otro" })
     await dialog.getByRole("button", { name: "Guardar mantenimiento", exact: true }).click()
     await expect(dialog).toBeHidden()
 
-    await expect(later.getByRole("listitem", { name: "En 60 días" })).toHaveCount(0)
-    await expect(later.getByRole("listitem")).toHaveCount(1)
-    await expect(page.getByRole("button", { name: "Más adelante (1)" })).toBeVisible()
-    await expect(reminders.getByRole("listitem")).toHaveCount(1)
-    await expect(headline).toHaveText("Todo al día")
+    await expect(upcoming.getByRole("listitem", { name: "En 60 días" })).toHaveCount(0)
+    await expect(upcoming.getByRole("listitem")).toHaveCount(2)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Todo al día")
     const saved = await readStoredData(request)
     expect(saved.schedules[1]).toMatchObject({ status: "completed", completed_record_id: saved.records[0].id })
     expect([saved.schedules[0].status, saved.schedules[2].status]).toEqual(["pending", "pending"])

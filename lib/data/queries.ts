@@ -1,6 +1,7 @@
 import type { Database, Tables } from "@/lib/db/database.types"
 import type { DataApi } from "./data-api-client"
 import type { ActivityDay, MaintenanceSummary } from "./maintenance-activity"
+import type { MileageReading } from "./mileage-evolution"
 
 export const HISTORY_PAGE_SIZE = 25
 export type HistoryCursor = { service_date: string; id: string }
@@ -54,6 +55,7 @@ interface DataSnapshot {
   scheduledServices: Tables<"scheduled_services">[]
   totals: MaintenanceTotals
   activity: ActivityDay[]
+  mileageReadings: MileageReading[]
 }
 
 function isSnapshot(value: unknown): value is DataSnapshot {
@@ -64,12 +66,13 @@ function isSnapshot(value: unknown): value is DataSnapshot {
     Array.isArray(snapshot.maintenanceRecords) &&
     Array.isArray(snapshot.scheduledServices) &&
     Array.isArray(snapshot.activity) &&
+    Array.isArray(snapshot.mileageReadings) &&
     typeof snapshot.totals === "object" &&
     snapshot.totals !== null
   )
 }
 
-/** Complete vehicle and pending-forecast collections, the five latest records, account totals and recent activity. */
+/** Complete vehicle and pending-forecast collections, the five latest records, account totals, recent activity and mileage. */
 export async function readDataSnapshot(api: DataApi): Promise<DataSnapshot> {
   const result = await api.call("snapshot", {})
   if (result.error || !isSnapshot(result.data)) throw new Error("No se pudieron cargar los datos")
