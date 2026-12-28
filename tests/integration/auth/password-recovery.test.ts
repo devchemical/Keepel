@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { createBetterAuthPasswordRecoveryAdapter } from "@/lib/auth/better-auth-password-recovery-adapter"
 import { createBetterAuthPasswordLoginAdapter } from "@/lib/auth/better-auth-password-login-adapter"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE } from "@/lib/auth/contracts"
@@ -14,7 +14,7 @@ const OLD_PASSWORD = "secret-password"
 const NEW_PASSWORD = "another-password"
 const CLIENT_IP = "203.0.113.10"
 const SUCCESS = { status: AUTH_COMMAND_STATUS.SUCCESS, data: undefined }
-const failure = (code: string) => ({ status: AUTH_COMMAND_STATUS.ERROR, error: { code } })
+const failure = <Code extends string>(code: Code) => ({ status: AUTH_COMMAND_STATUS.ERROR, error: { code } })
 
 async function recovery({ allowed = true } = {}) {
   const { auth, store, outbox } = createTestAuth()

@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { runPasswordLoginFormAction } from "@/components/auth/password-login-form-action"
 import { createBetterAuthPasswordLoginAdapter } from "@/lib/auth/better-auth-password-login-adapter"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE } from "@/lib/auth/contracts"

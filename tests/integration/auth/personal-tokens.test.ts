@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE, type CurrentUser, type UserId } from "@/lib/auth/contracts"
 import { isPersonalTokenAccount } from "@/lib/auth/personal-token-access"
 import { createPersonalTokenAuthenticator, PERSONAL_TOKEN_AUTH_STATUS } from "@/lib/auth/personal-token-authentication"
@@ -18,7 +18,7 @@ const SAVED = {
   expired: false,
 }
 const INPUT = { name: " Claude ", permission: "read", days: "30" }
-const failure = (code: string) => ({ status: AUTH_COMMAND_STATUS.ERROR, error: { code } })
+const failure = <Code extends string>(code: Code) => ({ status: AUTH_COMMAND_STATUS.ERROR, error: { code } })
 const broken = async () => Promise.reject(new Error("raw-database-message"))
 
 describe("who may use personal tokens", () => {

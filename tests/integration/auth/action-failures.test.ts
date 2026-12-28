@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "bun:test"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE, SIGN_UP_STATUS } from "@/lib/auth/contracts"
 import type { loginAction as LoginAction, signupAction as SignupAction } from "@/app/auth/actions"
 

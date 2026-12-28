@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { afterAll, beforeAll, expect, test } from "vitest"
+import { afterAll, beforeAll, expect, test } from "bun:test"
 import {
   readDataSnapshot,
   readMaintenanceHistory,

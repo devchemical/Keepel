@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { SCHEDULE_URGENCY, classifyScheduledService, selectScheduledServices } from "@/lib/data/scheduled-services"
 import {
   SCHEDULED_SERVICE_EVENT,
@@ -31,7 +31,7 @@ describe("scheduled service lifecycle", () => {
     const expected = ALLOWED[`${from} ${event}`]
     expect(canTransition(from, event)).toBe(expected !== undefined)
     const row = SCHEDULED_SERVICE_TRANSITIONS.find((value) => value.from === from && value.event === event)
-    expect(row?.to).toBe(expected)
+    expect(row?.to).toBe<string | undefined>(expected)
   })
 
   it("lists each allowed transition once", () => {
@@ -79,7 +79,7 @@ describe("schedule urgency", () => {
       { urgency: "later", daysUntil: null },
     ],
   ])("classifies a pending service with %s", (_, criteria, expected) => {
-    expect(classifyScheduledService({ ...pending, ...criteria }, today)).toEqual(expected)
+    expect(classifyScheduledService({ ...pending, ...criteria }, today)).toEqual<unknown>(expected)
   })
 
   it.each(["completed", "cancelled"] as const)("does not classify a %s service", (status) => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { completedForecastWarning } from "@/lib/data/scheduled-service-messages"
 
 describe("completed forecast deletion warning", () => {

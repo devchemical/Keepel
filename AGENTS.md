@@ -8,13 +8,14 @@ Instructions for coding agents working in the Keepel repository. This file follo
 Keepel is a responsive vehicle-maintenance web application. It lets authenticated users manage
 vehicles, maintenance records, schedules, costs, and reports.
 
-- **Runtime:** Node.js 20.9+ and Bun 1.3+
+- **Runtime:** Node.js 20.9+ and Bun 1.5+
 - **Application:** Next.js 16 App Router, React 19, strict TypeScript
 - **UI:** own design system in native CSS (ADR 0006): `components/ui` on browser primitives and CSS Modules
 - **Backend:** self-hosted PostgreSQL 17 with Row Level Security, Better Auth, and a server-only Data API (ADR 0005)
 - **Validation and forms:** Zod, native forms and Server Actions
-- **Tests:** Vitest for unit/integration tests and Playwright for end-to-end tests
-- **Quality tools:** Oxlint and Oxfmt
+- **Tests:** `bun test` for unit/integration tests and Playwright for end-to-end tests
+- **Quality tools:** Bun's built-in `bun lint`, `bun fmt` and `bun check`, reading `.oxlintrc.json`,
+  `.oxfmtrc.json` and `tsconfig.json`
 
 The repository is a single application, not a monorepo. If a nested `AGENTS.md` is added later,
 its instructions take precedence for files in that subtree. An explicit user instruction always
@@ -38,7 +39,9 @@ populated environment file into source control.
 
 ## Commands
 
-Use the package scripts rather than similarly named Bun built-ins.
+`bun lint` and `bun fmt` are Bun built-ins: do not add package scripts with those names. For tests and
+builds use the package scripts, not the bare built-ins: `bun run test` isolates each file and `bun run build`
+runs Next.js.
 
 ```bash
 bun dev                    # Start the development server
@@ -46,23 +49,23 @@ bun run build              # Create a production build
 bun start                  # Serve the production build
 
 bun fmt:check              # Check formatting
-bun run fmt                # Format files
-bun lint                   # Run Oxlint
-bun type-check             # Run TypeScript without emitting
+bun fmt                    # Format files
+bun lint                   # Run Bun's linter
+bun type-check             # Type check with bun check
 
-bun run test               # Run all Vitest unit/integration tests
+bun run test               # Run all unit/integration tests
 bun run test:unit          # Run unit tests
 bun run test:integration   # Run integration tests
 bun run test:e2e           # Run Playwright tests
 bun run test:db            # Run tests/db against a disposable Postgres container (Docker)
-bun run test:watch         # Run Vitest in watch mode
+bun run test:watch         # Run unit/integration tests in watch mode
 bun run db:migrate         # Apply db/migrations (MIGRATION_DATABASE_URL = owner connection)
 ```
 
-For a focused Vitest run, pass the relevant file after `--`:
+For a focused run, pass the relevant file:
 
 ```bash
-bun run test -- tests/unit/auth/example.test.ts
+bun run test tests/unit/auth/example.test.ts
 ```
 
 Before handing off a code change, run the smallest relevant tests while iterating, then run:

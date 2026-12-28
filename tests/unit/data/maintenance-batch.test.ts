@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { isEmptyMaintenanceRow, maintenanceBatchSchema } from "@/lib/data/maintenance-validation"
 
 describe("maintenance batch validation", () => {

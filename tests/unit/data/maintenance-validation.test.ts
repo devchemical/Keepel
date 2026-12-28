@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import {
   nullableCalendarDaySchema,
   nullableCostSchema,
@@ -7,13 +7,25 @@ import {
 } from "@/lib/data/maintenance-validation"
 
 describe("nullable maintenance numbers", () => {
-  it.each(["12oops", "1e3", "0x10", "1,25", "Infinity", "NaN", -1, NaN, Infinity, -Infinity, true, {}, []])(
-    "rejects malformed or nonnegative-number violations: %s",
-    (value) => {
-      expect(nullableCostSchema.safeParse(value).success).toBe(false)
-      expect(nullableMileageSchema.safeParse(value).success).toBe(false)
-    }
-  )
+  // `it.each` spreads array rows, so the empty array has to be wrapped like the rest.
+  it.each([
+    ["12oops"],
+    ["1e3"],
+    ["0x10"],
+    ["1,25"],
+    ["Infinity"],
+    ["NaN"],
+    [-1],
+    [NaN],
+    [Infinity],
+    [-Infinity],
+    [true],
+    [{}],
+    [[]],
+  ])("rejects malformed or nonnegative-number violations: %s", (value) => {
+    expect(nullableCostSchema.safeParse(value).success).toBe(false)
+    expect(nullableMileageSchema.safeParse(value).success).toBe(false)
+  })
 })
 
 describe("maintenance absence and zero", () => {

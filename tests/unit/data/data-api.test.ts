@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import type { CurrentUser, UserId } from "@/lib/auth/contracts"
 import { createDataApi, DataApiUnavailableError } from "@/lib/data/data-api-client"
 import { readCompletedForecast } from "@/lib/data/queries"

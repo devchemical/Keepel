@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import {
   EDITOR_POLICY,
   confirmsDraft,
@@ -156,7 +156,7 @@ describe("editor policy", () => {
   })
 
   it("reports the editor's own operation and how it settled once it leaves the pending list", () => {
-    const confirmed = { operationId: "op-1", outcome: "confirmed" }
+    const confirmed = { operationId: "op-1", outcome: "confirmed" } as const
     expect(settledOperation(STATES.unresolved, [operation("vehicle.update", "op-1")], [])).toBeNull()
     expect(settledOperation(STATES.unresolved, [operation("vehicle.update")], [])).toEqual(confirmed)
     expect(settledOperation(STATES["closed(retained)"], [], [])).toEqual(confirmed)

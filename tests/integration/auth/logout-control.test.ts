@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { AUTH_COMMAND_STATUS } from "@/lib/auth/contracts"
 import { runLogoutFormAction } from "@/components/auth/logout-form-action"
 

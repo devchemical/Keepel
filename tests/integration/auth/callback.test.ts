@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { createAuthCallbackHandler } from "@/app/auth/callback/route"
 import { AUTH_INVALIDATION_SEARCH_PARAM } from "@/lib/auth/auth-invalidation"
 

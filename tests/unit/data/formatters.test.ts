@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { formatCurrency, formatDate, formatMileage, formatNumber, formatShortDate } from "@/lib/formatters"
 
 describe("maintenance calendar-day formatting", () => {

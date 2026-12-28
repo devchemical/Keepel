@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { AUTH_ERROR_CODE } from "@/lib/auth/contracts"
 import { createAuthProxy } from "@/lib/auth/proxy"
 import { createAuthServerApi } from "@/lib/auth/server-boundary"

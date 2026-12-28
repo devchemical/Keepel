@@ -163,7 +163,7 @@ dialogs render `error.message` verbatim. Copy and state are fused.
 - `lib/data/operation-machine.ts` — statuses, events, `transitionOperation`, `OPERATION_POLICY`,
   `conflictsWith(pending, candidate)` (today inline at :335-341 and :473-477).
 - One outcome type for every mutation: `OperationOutcome = { status: "confirmed" } | { status:
-"rejected" } | { status: "unknown"; operationId } | { status: "blocked"; reason }` where `reason` is
+  "rejected" } | { status: "unknown"; operationId } | { status: "blocked"; reason }` where `reason` is
   `"conflict" | "journal-unreadable" | "journal-unwritable" | "no-session" | "session-changed"`.
 - `lib/data/operation-messages.ts` — the only place that maps outcome and reason to Spanish copy.
   Strings move verbatim so existing e2e assertions keep passing.
@@ -225,7 +225,7 @@ plus `isFetching: boolean` on every signed-in state.
 - **Scope guard (4)** becomes a named value: `RequestToken = { generation, request, revision }` with
   `isCurrent(scope, token)`. Today the same comparison is written three ways (:179, :197, :200).
 - **History (5)** becomes `history: { status: "none" } | { status: "loading"; vehicleId; cursors } |
-{ status: "ready"; vehicleId; page; hasNext; records; totals; cursors }`, replacing `history` state
+  { status: "ready"; vehicleId; page; hasNext; records; totals; cursors }`, replacing `history` state
   plus `historyRequest` and `committedHistoryRequest`. Atomic publish with the snapshot is preserved.
 - `contexts/data-auth-transition.ts` (12) is deleted; its three cases are rows of the table above and
   its test is replaced by the reducer's.

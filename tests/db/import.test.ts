@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import bcrypt from "bcryptjs"
-import { afterAll, beforeAll, expect, test } from "vitest"
+import { afterAll, beforeAll, expect, test } from "bun:test"
 import { verifyStoredPassword } from "../../lib/auth/better-auth-options"
 import { readDataSnapshot } from "../../lib/data/queries"
 import { importSupabaseExport, parseExport, type SupabaseExport } from "../../scripts/import-supabase-export"

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { createBetterAuthLogoutAdapter } from "@/lib/auth/better-auth-logout-adapter"
 import { mapBetterAuthSession } from "@/lib/auth/better-auth-session-adapter"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE } from "@/lib/auth/contracts"

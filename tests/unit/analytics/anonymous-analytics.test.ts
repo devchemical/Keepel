@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { createAnonymousAnalyticsRecorder } from "@/lib/analytics/anonymous-analytics"
 import { createOpenPanelServerAdapter } from "@/lib/analytics/openpanel-server-adapter"
 import type { PrivacyConsentState } from "@/lib/privacy/consent"
