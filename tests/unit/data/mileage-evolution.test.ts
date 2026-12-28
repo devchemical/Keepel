@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { addMonths, mileageEvolution, vehicleReadings } from "@/lib/data/mileage-evolution"
 
 const TODAY = "2026-12-27"

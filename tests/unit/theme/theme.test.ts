@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { parseTheme, serializeThemeCookie, themeAttribute, themeBarColor } from "@/lib/theme/theme"
 
 describe("theme preference", () => {
@@ -10,7 +10,7 @@ describe("theme preference", () => {
     ["light", "light"],
     ["dark", "dark"],
   ])("reads the cookie value %j as %s", (value, theme) => {
-    expect(parseTheme(value)).toBe(theme)
+    expect(parseTheme(value)).toBe<string>(theme)
   })
 
   it("marks the document only when a theme was chosen", () => {

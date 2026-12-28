@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { THEME_BAR_COLORS } from "@/lib/theme/theme"
 
 const css = readFileSync(new URL("../../../styles/tokens.css", import.meta.url), "utf8")
@@ -78,6 +78,6 @@ describe.each(["light", "dark"] as const)("design tokens in the %s theme", (them
   })
 
   it("gives the browser bar the surface colour", () => {
-    expect(THEME_BAR_COLORS[theme]).toBe(color("surface"))
+    expect(THEME_BAR_COLORS[theme]).toBe<string>(color("surface"))
   })
 })

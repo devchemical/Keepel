@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { NO_ROW_ACTION, transitionRowAction, type RowAction, type RowActionEvent } from "@/lib/ui/row-action"
 
 type Row = { id: string }

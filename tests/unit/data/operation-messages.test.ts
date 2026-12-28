@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { BLOCK_REASON } from "@/lib/data/operation-machine"
 import {
   EDITOR_FAILURE_MESSAGES,

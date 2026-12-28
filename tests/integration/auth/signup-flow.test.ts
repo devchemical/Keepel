@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { runSignupFormAction } from "@/components/auth/signup-form-action"
 import { createBetterAuthSignupAdapter } from "@/lib/auth/better-auth-signup-adapter"
 import { AUTH_ERROR_CODE, SIGN_UP_STATUS } from "@/lib/auth/contracts"

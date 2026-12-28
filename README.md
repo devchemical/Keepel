@@ -188,7 +188,7 @@ Antes de comenzar, asegúrate de tener instalado:
 | Requisito                                                                                        | Versión           | Enlace                                            |
 | ------------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------------- |
 | ![Node.js](https://img.shields.io/badge/Node.js-20.9+-green?logo=node.js&logoColor=white)        | 20.9.0 o superior | [Descargar](https://nodejs.org/)                  |
-| ![bun](https://img.shields.io/badge/bun-Recomendado-orange?logo=bun&logoColor=white)             | 1.3.9 (CI)        | [Instalar](https://bun.com/docs/installation)     |
+| ![bun](https://img.shields.io/badge/bun-Recomendado-orange?logo=bun&logoColor=white)             | 1.5.0 (CI)        | [Instalar](https://bun.com/docs/installation)     |
 | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white) | 17 (o Docker)     | [Descargar](https://www.postgresql.org/download/) |
 
 ## 🚀 Instalación
@@ -329,7 +329,7 @@ conservan solo como historial. Véase [ADR 0005](docs/adr/0005-self-hosted-postg
 
 ### Verificación reproducible
 
-Node.js >=20.9, Bun >=1.3 (CI fija 1.3.9) y Docker.
+Node.js >=20.9, Bun >=1.5 (CI fija 1.5.0; actualiza con `bun upgrade`) y Docker.
 Instale Chromium con `bun x playwright install --with-deps chromium`.
 
 ```bash
@@ -345,7 +345,8 @@ bun run build
 bun run test:db:stop
 ```
 
-`bun run test` invoca Vitest; el comando nativo `bun test` no sustituye esta suite.
+`bun run test` ejecuta `bun test --parallel`, que aísla cada fichero; `bun test` a secas los comparte.
+`bun lint` y `bun fmt` son comandos propios de Bun y leen `.oxlintrc.json` y `.oxfmtrc.json`.
 `test:db` arranca un Postgres 17 desechable (`keepel-test-pg`, solo en loopback), aplica las
 migraciones a una plantilla y da a cada fichero de `tests/db` su propia base clonada: ejecuta el
 handler real de la Data API, la transacción y el SQL con varias cuentas.
@@ -1015,7 +1016,7 @@ Este proyecto sigue la especificación de [all-contributors](https://github.com/
 
 ### 🚀 Próximas Características (v1.1)
 
-- 🧪 Vitest, Playwright y API real implementados; ver la matriz de aceptación
+- 🧪 `bun test`, Playwright y API real implementados; ver la matriz de aceptación
 - 🔄 **API REST completa** para integraciones
 - 📊 **Reportes avanzados** con gráficos mejorados
 - 🌍 **Internacionalización** (i18n) Español/Inglés

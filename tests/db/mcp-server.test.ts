@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test"
 import { createPersonalTokenAuthenticator } from "../../lib/auth/personal-token-authentication"
 import { createPersonalTokenSecret, hashPersonalToken } from "../../lib/auth/personal-token-secret"
 import { createPersonalTokenStore, type PersonalTokenStore } from "../../lib/auth/personal-token-store"

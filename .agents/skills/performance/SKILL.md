@@ -175,13 +175,7 @@ debounce(fn, 300)
 ```css
 /* System font stack as fallback */
 body {
-  font-family:
-    "Custom Font",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: "Custom Font", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Prevent invisible text */

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import {
   createBetterAuthPasswordLoginAdapter,
   mapBetterAuthPasswordLoginResult,
@@ -63,7 +63,9 @@ describe("Better Auth signup adapter", () => {
     expect(mapBetterAuthSignupResult({ token: null, user: { id: "u", email: "a@example.com", name: "Ada" } })).toEqual({
       status: SIGN_UP_STATUS.CONFIRMATION_REQUIRED,
     })
-    expect(mapBetterAuthSignupResult({ token: "t", user: { id: "u", email: "a@example.com", name: "Ada" } })).toEqual({
+    expect(
+      mapBetterAuthSignupResult({ token: "t", user: { id: "u", email: "a@example.com", name: "Ada" } })
+    ).toEqual<unknown>({
       status: SIGN_UP_STATUS.AUTHENTICATED,
       user: { id: "u", email: "a@example.com", displayName: "Ada" },
     })

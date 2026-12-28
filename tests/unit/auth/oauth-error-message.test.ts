@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { getOAuthErrorMessage } from "@/lib/auth/oauth-error-message"
 
 const GENERIC = "Ocurrió un error no especificado durante la autenticación."

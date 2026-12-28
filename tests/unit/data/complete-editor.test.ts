@@ -1,4 +1,4 @@
-import { expect, test } from "vitest"
+import { expect, test } from "bun:test"
 import { vehicleValuesSchema, maintenanceValuesSchema, dataCommandSchema } from "@/lib/data/data-command"
 import { scheduledServiceSchema } from "@/lib/data/scheduled-command"
 
@@ -26,13 +26,13 @@ for (const { schema, action, required, optional } of cases) {
   test(`${action} requires every editor property and accepts explicit clears`, () => {
     expect(schema.safeParse(required).success).toBe(false)
     const complete = { ...required, ...optional }
-    expect(schema.parse(complete)).toEqual(complete)
+    expect(schema.parse(complete)).toEqual<unknown>(complete)
     for (const key of Object.keys(optional)) {
       const sparse: Record<string, unknown> = { ...complete }
       delete sparse[key]
       expect(schema.safeParse(sparse).success).toBe(false)
       expect(schema.safeParse({ ...complete, [key]: undefined }).success).toBe(false)
-      expect(schema.parse({ ...complete, [key]: " " })).toEqual(complete)
+      expect(schema.parse({ ...complete, [key]: " " })).toEqual<unknown>(complete)
       expect(
         dataCommandSchema.safeParse({
           operationId: "00000000-0000-4000-8000-000000000001",

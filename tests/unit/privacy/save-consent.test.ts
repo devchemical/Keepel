@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { createSavePrivacyConsent } from "@/lib/privacy/save-consent"
 import type { PrivacyConsentChoice, PrivacyConsentState } from "@/lib/privacy/consent"
 

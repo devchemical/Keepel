@@ -1,6 +1,6 @@
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { AuthProjectionProvider, useAuthProjection } from "@/contexts/AuthProjectionContext"
 import { AUTH_ERROR_CODE, AUTH_STATE_STATUS } from "@/lib/auth/contracts"
 import { createAuthServerApi } from "@/lib/auth/server-boundary"
@@ -30,7 +30,7 @@ describe("server authentication boundary", () => {
 
     const user = await auth.getCurrentUser()
 
-    expect(user).toEqual({
+    expect(user).toEqual<unknown>({
       id: "user-1",
       email: "driver@example.com",
       displayName: "Ada Driver",

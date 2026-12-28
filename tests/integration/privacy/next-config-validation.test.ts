@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 
 const projectRoot = fileURLToPath(new URL("../../..", import.meta.url))
 const expectedConsentError = "KEEPEL_CONSENT_SIGNING_SECRET must be defined and contain at least 32 characters."

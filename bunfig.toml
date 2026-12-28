@@ -1,0 +1,5 @@
+[test]
+preload = ["./tests/support/server-only.ts"]
+# tests/e2e belongs to Playwright. tests/db needs the disposable container of `bun run test:db`,
+# which replaces this list to include it.
+pathIgnorePatterns = ["tests/e2e/**", "tests/db/**"]

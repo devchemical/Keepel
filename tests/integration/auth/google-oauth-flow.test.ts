@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { createAuthCallbackHandler } from "@/app/auth/callback/route"
 import { createGoogleOAuthHandler } from "@/app/auth/google/route"
 import { GoogleSignInButton } from "@/components/auth/google-signin-button"
@@ -35,7 +35,7 @@ describe("Google OAuth flow", () => {
     expect(authorizationUrl.searchParams.get("redirect_uri")).toBe(`${TEST_AUTH_ORIGIN}/api/auth/callback/google`)
     expect(authorizationUrl.searchParams.get("code_challenge_method")).toBe("S256")
     expect(authorizationUrl.searchParams.get("state")).toEqual(expect.any(String))
-    expect(receivedCallback).toBe(`${TEST_AUTH_ORIGIN}/auth/callback?next=%2F`)
+    expect(receivedCallback).toBe<string>(`${TEST_AUTH_ORIGIN}/auth/callback?next=%2F`)
     expect(await response.text()).toBe("")
   })
 

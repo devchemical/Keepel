@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { afterAll, beforeAll, expect, test } from "vitest"
+import { afterAll, beforeAll, expect, test } from "bun:test"
 import { executeDataCommand, queryDataOperation, type DataCommand } from "../../lib/data/data-command"
 import { createAccount, createTestDatabase, firstRecordId, rpc, type TestAccount, type TestDatabase } from "./support"
 

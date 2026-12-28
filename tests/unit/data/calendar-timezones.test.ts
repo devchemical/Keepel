@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 
 // Separate processes make TZ meaningful even when Vitest uses worker threads.
 const probe = `

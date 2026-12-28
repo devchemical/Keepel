@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 
 const projectRoot = process.cwd()
 const sourceRoots = ["app", "components", "contexts", "hooks", "lib"]

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import {
   AUTH_ERROR_CODE,
   SIGN_UP_RATE_LIMIT_SCOPE,

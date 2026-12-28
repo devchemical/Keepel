@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { maintenanceTypeLabel } from "@/lib/data/maintenance-types"
 
 describe("maintenanceTypeLabel", () => {

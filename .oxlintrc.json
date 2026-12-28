@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "nextjs", "unicorn", "oxc"],
   "categories": {
     "correctness": "error",
@@ -24,6 +23,9 @@
     "typescript/consistent-type-imports": "warn",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
+    "react/set-state-in-effect": "warn",
+    "react/refs": "warn",
+    "react/purity": "warn",
     "react/jsx-no-target-blank": "error",
     "react/no-danger": "error",
     "react/no-array-index-key": "warn",

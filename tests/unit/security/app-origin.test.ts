@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { resolveAppOrigin } from "@/lib/http/app-origin"
 
 describe("trusted application origin", () => {

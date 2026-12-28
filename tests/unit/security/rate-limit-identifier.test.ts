@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import { readClientIp } from "@/lib/security/client-ip"
 import { createRateLimitIdentifier } from "@/lib/security/rate-limit-identifier"
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "bun:test"
 import {
   PRIVACY_CONSENT_MAX_AGE_SECONDS,
   UNKNOWN_PRIVACY_CONSENT,

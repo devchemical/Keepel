@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { runLogoutFormAction } from "@/components/auth/logout-form-action"
 import { runPasswordLoginFormAction } from "@/components/auth/password-login-form-action"
 import {

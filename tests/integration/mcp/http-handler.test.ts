@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import type { UserId } from "@/lib/auth/contracts"
 import type { PersonalTokenAuthentication } from "@/lib/auth/personal-token-authentication"
 import type { DataApi } from "@/lib/data/data-api-client"

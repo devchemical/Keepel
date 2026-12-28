@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest"
+import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test"
 import { hashPersonalToken } from "../../lib/auth/personal-token-secret"
 import { createPersonalTokenStore, type PersonalTokenStore } from "../../lib/auth/personal-token-store"
 import { createAccount, createTestDatabase, type TestAccount, type TestDatabase } from "./support"

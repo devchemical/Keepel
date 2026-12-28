@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, vi } from "bun:test"
 import { AUTH_COMMAND_STATUS, AUTH_ERROR_CODE } from "@/lib/auth/contracts"
 import { createPrivateAuthCommand } from "@/lib/auth/private-command"
 import { createSessionExpiredRecovery } from "@/lib/auth/session-expiry-recovery"

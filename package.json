@@ -6,26 +6,24 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
-    "test": "vitest run",
-    "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
+    "test": "bun test --parallel",
+    "test:unit": "bun test --parallel tests/unit",
+    "test:integration": "bun test --parallel tests/integration",
     "test:e2e": "playwright test",
-    "test:watch": "vitest",
-    "type-check": "tsc --noEmit",
+    "test:watch": "bun test --isolate --watch",
+    "type-check": "bun check",
     "clean": "bun dlx rimraf .next out node_modules/.cache",
     "clean:install": "bun clean && bun install",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "fmt:check": "bun fmt --check",
+    "lint:fix": "bun lint --fix",
     "db:migrate": "bun scripts/db-migrate.ts",
     "test:db": "bun tests/db/run.ts",
     "test:db:stop": "bun tests/db/run.ts stop"
   },
-  "packageManager": "bun@1.3.9",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=20.9.0",
-    "bun": ">=1.3.0"
+    "bun": ">=1.5.0"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.6.0",
@@ -47,16 +45,13 @@
   "devDependencies": {
     "@modelcontextprotocol/client": "2.6.0",
     "@playwright/test": "^1.61.1",
+    "@types/bun": "^1.5.0",
     "@types/node": "^22.19.21",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "oxfmt": "^0.43.0",
-    "oxlint": "^1.69.0",
-    "typescript": "^5.9.3",
-    "vite": "6.4.3",
-    "vitest": "4.1.9"
+    "typescript": "^5.9.3"
   },
   "overrides": {
     "postcss": "^8.5.15"
